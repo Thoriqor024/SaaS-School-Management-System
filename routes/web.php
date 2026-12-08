@@ -11,6 +11,11 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\IntegrationController;
 use App\Http\Controllers\LabelController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\PpdbDashboardController;
+use App\Http\Controllers\PpdbImportController;
+use App\Http\Controllers\PpdbReportController;
+use App\Http\Controllers\PpdbTargetSchoolController;
+use App\Http\Controllers\PpdbVisitController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\SchoolController;
@@ -159,6 +164,29 @@ Route::middleware('auth')->group(function () {
     Route::post('/cafeteria/meal-logs', [CafeteriaController::class, 'storeMealLog'])->name('cafeteria.meal-logs.store')->middleware('permission:cafeteria.manage');
     Route::put('/cafeteria/meal-logs/{log}', [CafeteriaController::class, 'updateMealLog'])->name('cafeteria.meal-logs.update')->middleware('permission:cafeteria.manage');
     Route::delete('/cafeteria/meal-logs/{log}', [CafeteriaController::class, 'destroyMealLog'])->name('cafeteria.meal-logs.destroy')->middleware('permission:cafeteria.manage');
+
+    // PPDB monitoring
+    Route::get('/ppdb', PpdbDashboardController::class)->name('ppdb.dashboard')->middleware('permission:ppdb.view');
+    Route::get('/ppdb/reports', [PpdbReportController::class, 'index'])->name('ppdb.reports')->middleware('permission:ppdb.view');
+    Route::get('/ppdb/reports/export', [PpdbReportController::class, 'export'])->name('ppdb.reports.export')->middleware('permission:ppdb.view');
+
+    Route::get('/ppdb/targets', [PpdbTargetSchoolController::class, 'index'])->name('ppdb.targets.index')->middleware('permission:ppdb.view');
+    Route::post('/ppdb/targets', [PpdbTargetSchoolController::class, 'store'])->name('ppdb.targets.store')->middleware('permission:ppdb.manage');
+    Route::put('/ppdb/targets/{target}', [PpdbTargetSchoolController::class, 'update'])->name('ppdb.targets.update')->middleware('permission:ppdb.manage');
+    Route::delete('/ppdb/targets/{target}', [PpdbTargetSchoolController::class, 'destroy'])->name('ppdb.targets.destroy')->middleware('permission:ppdb.manage');
+
+    Route::get('/ppdb/visits', [PpdbVisitController::class, 'index'])->name('ppdb.visits.index')->middleware('permission:ppdb.view');
+    Route::post('/ppdb/visits', [PpdbVisitController::class, 'store'])->name('ppdb.visits.store')->middleware('permission:ppdb.visit,ppdb.manage');
+    Route::post('/ppdb/visits/{visit}/verify', [PpdbVisitController::class, 'verify'])->name('ppdb.visits.verify')->middleware('permission:ppdb.manage');
+    Route::delete('/ppdb/visits/{visit}', [PpdbVisitController::class, 'destroy'])->name('ppdb.visits.destroy')->middleware('permission:ppdb.visit,ppdb.manage');
+
+    Route::get('/ppdb/imports', [PpdbImportController::class, 'index'])->name('ppdb.imports.index')->middleware('permission:ppdb.view');
+    Route::post('/ppdb/imports', [PpdbImportController::class, 'store'])->name('ppdb.imports.store')->middleware('permission:ppdb.manage');
+    Route::get('/ppdb/imports/{import}', [PpdbImportController::class, 'show'])->name('ppdb.imports.show')->middleware('permission:ppdb.view');
+    Route::patch('/ppdb/imports/{import}/rows/{row}', [PpdbImportController::class, 'updateRow'])->name('ppdb.imports.rows.update')->middleware('permission:ppdb.manage');
+    Route::delete('/ppdb/imports/{import}/rows/{row}', [PpdbImportController::class, 'destroyRow'])->name('ppdb.imports.rows.destroy')->middleware('permission:ppdb.manage');
+    Route::post('/ppdb/imports/{import}/rematch', [PpdbImportController::class, 'rematch'])->name('ppdb.imports.rematch')->middleware('permission:ppdb.manage');
+    Route::delete('/ppdb/imports/{import}', [PpdbImportController::class, 'destroy'])->name('ppdb.imports.destroy')->middleware('permission:ppdb.manage');
 
     // Reports & integration
     Route::get('/reports', ReportController::class)->name('reports.index')->middleware('permission:reports.view');

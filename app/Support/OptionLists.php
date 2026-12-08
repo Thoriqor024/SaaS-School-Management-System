@@ -37,6 +37,20 @@ class OptionLists
             ->get(['id', 'school_id', 'branch_id', 'full_name', 'nisn', 'grade_level', 'classroom']);
     }
 
+    /**
+     * Accounts that may be assigned a PPDB target school (they hold ppdb.visit).
+     */
+    public static function ppdbOfficers(?User $user, int $limit = 200): Collection
+    {
+        return User::query()
+            ->where('is_active', true)
+            ->whereHas('roles.permissions', fn ($q) => $q->where('slug', 'ppdb.visit'))
+            ->when($user && ! $user->hasGroupScope(), fn ($q) => $q->where('school_id', $user->school_id))
+            ->orderBy('name')
+            ->limit($limit)
+            ->get(['id', 'school_id', 'name']);
+    }
+
     public static function employees(?User $user, ?array $types = null, int $limit = 500): Collection
     {
         return Employee::query()

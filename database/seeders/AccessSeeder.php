@@ -28,6 +28,9 @@ class AccessSeeder extends Seeder
             ['Manage clinic', 'clinic.manage', 'clinic'],
             ['View cafeteria', 'cafeteria.view', 'cafeteria'],
             ['Manage cafeteria', 'cafeteria.manage', 'cafeteria'],
+            ['View PPDB monitoring', 'ppdb.view', 'ppdb'],
+            ['Manage PPDB target schools & imports', 'ppdb.manage', 'ppdb'],
+            ['Submit PPDB visit check-ins', 'ppdb.visit', 'ppdb'],
             ['View reports', 'reports.view', 'reports'],
             ['View integration console', 'integrations.view', 'integrations'],
         ];
@@ -87,6 +90,13 @@ class AccessSeeder extends Seeder
                 'description' => 'Tata Usaha: physical inventory, equipment condition and locations across every school.',
                 'level' => 60,
                 'permissions' => ['dashboard.view', 'assets.view', 'assets.manage', 'reports.view'],
+            ],
+            [
+                'name' => 'Petugas PPDB',
+                'slug' => 'ppdb_officer',
+                'description' => 'Field officer: geotagged visit check-ins for assigned feeder schools.',
+                'level' => 60,
+                'permissions' => ['dashboard.view', 'ppdb.view', 'ppdb.visit', 'students.view'],
             ],
             [
                 'name' => 'Clinic Officer',
