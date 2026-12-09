@@ -27,6 +27,10 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'appName' => config('app.name'),
+            // Token terbaru ikut setiap respons Inertia. Tag <meta> di dokumen
+            // tidak ikut berubah saat Inertia berpindah halaman, jadi token di
+            // sana bisa kedaluwarsa setelah sesi diperbarui (mis. sesudah login).
+            'csrfToken' => $request->session()->token(),
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,

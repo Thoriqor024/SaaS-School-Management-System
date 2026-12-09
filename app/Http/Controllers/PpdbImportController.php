@@ -98,7 +98,7 @@ class PpdbImportController extends Controller
 
         return redirect()
             ->route('ppdb.imports.show', $import)
-            ->with('success', $import->matched_rows.' of '.$import->total_rows.' rows matched a target school. The raw file was deleted after extraction.');
+            ->with('success', $import->matched_rows.' dari '.$import->total_rows.' baris cocok dengan sekolah sasaran. Berkas asli sudah dihapus setelah dibaca.');
     }
 
     public function show(Request $request, PpdbOriginImport $import): Response
@@ -183,7 +183,7 @@ class PpdbImportController extends Controller
 
         $this->refreshCounters($import);
 
-        return back()->with('success', 'Row mapping saved.');
+        return back()->with('success', 'Pemetaan baris disimpan dan dipakai pada impor berikutnya.');
     }
 
     public function destroyRow(Request $request, PpdbOriginImport $import, PpdbOriginRow $row): RedirectResponse
@@ -194,7 +194,7 @@ class PpdbImportController extends Controller
         $row->delete();
         $this->refreshCounters($import);
 
-        return back()->with('success', 'Row removed from the import.');
+        return back()->with('success', 'Baris dihapus dari impor.');
     }
 
     public function rematch(Request $request, PpdbOriginImport $import): RedirectResponse
@@ -217,7 +217,7 @@ class PpdbImportController extends Controller
             $this->refreshCounters($import);
         });
 
-        return back()->with('success', 'Re-match finished: '.$import->fresh()->matched_rows.' of '.$import->total_rows.' rows matched.');
+        return back()->with('success', 'Pencocokan ulang selesai: '.$import->fresh()->matched_rows.' dari '.$import->total_rows.' baris cocok.');
     }
 
     public function destroy(Request $request, PpdbOriginImport $import): RedirectResponse
@@ -230,7 +230,7 @@ class PpdbImportController extends Controller
 
         $import->delete();
 
-        return redirect()->route('ppdb.imports.index')->with('success', 'Import and its rows were deleted.');
+        return redirect()->route('ppdb.imports.index')->with('success', 'Impor beserta seluruh barisnya dihapus.');
     }
 
     /**

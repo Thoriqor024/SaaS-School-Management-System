@@ -18,22 +18,22 @@ export function Card({ className = '', children }) {
 
 export function CardHeader({ title, description, action }) {
     return (
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
-            <div>
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+            <div className="min-w-0">
                 <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-                {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
+                {description && <p className="mt-1 text-xs leading-relaxed text-slate-500">{description}</p>}
             </div>
-            {action}
+            {action && <div className="shrink-0">{action}</div>}
         </div>
     );
 }
 
 export function PageHeader({ title, description, children }) {
     return (
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-                <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
-                {description && <p className="mt-1 max-w-2xl text-sm text-slate-500">{description}</p>}
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
+                <h1 className="text-[22px] font-semibold leading-tight tracking-tight text-slate-900">{title}</h1>
+                {description && <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-500">{description}</p>}
             </div>
             {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
         </div>
@@ -112,26 +112,20 @@ export function StatusBadge({ value }) {
 
 /* --------------------------------------------------------------- stat card */
 
-export function StatCard({ label, value, hint, icon: Icon, tone = 'indigo', href }) {
+export function StatCard({ label, value, hint, icon: Icon, href }) {
     const body = (
-        <div className="card h-full p-4 transition hover:shadow-lift">
-            <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                    <p className="truncate text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
-                    <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">{value}</p>
-                </div>
-                {Icon && (
-                    <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1', STAT_TONES[tone])}>
-                        <Icon className="h-[18px] w-[18px]" />
-                    </span>
-                )}
+        <div className={cx('card h-full p-5', href && 'transition-colors hover:border-slate-300')}>
+            <div className="flex items-start justify-between gap-3">
+                <p className="truncate text-xs font-medium text-slate-600">{label}</p>
+                {Icon && <Icon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />}
             </div>
-            {hint && <p className="mt-2 truncate text-xs text-slate-500">{hint}</p>}
+            <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-slate-900">{value}</p>
+            {hint && <p className="mt-1 truncate text-xs text-slate-500">{hint}</p>}
         </div>
     );
 
     return href ? (
-        <Link href={href} className="block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+        <Link href={href} className="block h-full rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2">
             {body}
         </Link>
     ) : (
@@ -141,14 +135,14 @@ export function StatCard({ label, value, hint, icon: Icon, tone = 'indigo', href
 
 /* -------------------------------------------------------------- data table */
 
-export function EmptyState({ icon: Icon = Inbox, title = 'Nothing here yet', description, action }) {
+export function EmptyState({ icon: Icon = Inbox, title = 'Belum ada data', description, action }) {
     return (
-        <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-                <Icon className="h-6 w-6" />
+        <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-50 text-slate-400 ring-1 ring-slate-200">
+                <Icon className="h-5 w-5" />
             </span>
-            <p className="mt-3 text-sm font-semibold text-slate-800">{title}</p>
-            {description && <p className="mt-1 max-w-sm text-sm text-slate-500">{description}</p>}
+            <p className="mt-3 text-sm font-medium text-slate-800">{title}</p>
+            {description && <p className="mt-1 max-w-sm text-sm leading-relaxed text-slate-500">{description}</p>}
             {action && <div className="mt-4">{action}</div>}
         </div>
     );
@@ -194,7 +188,7 @@ export function DataTable({ columns, rows, empty, rowKey = 'id' }) {
                                 .filter((column) => !column.hideOnMobile)
                                 .map((column, index) => (
                                     <div key={column.key ?? index} className="flex items-start justify-between gap-3">
-                                        <dt className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                                        <dt className="shrink-0 text-xs text-slate-500">
                                             {column.label}
                                         </dt>
                                         <dd className="min-w-0 text-right text-sm text-slate-700">
@@ -219,12 +213,10 @@ export function Pagination({ paginator }) {
 
     return (
         <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 sm:flex-row">
-            <p className="text-xs text-slate-500">
-                Showing <span className="font-semibold text-slate-700">{paginator.from ?? 0}</span>–
-                <span className="font-semibold text-slate-700">{paginator.to ?? 0}</span> of{' '}
-                <span className="font-semibold text-slate-700">{paginator.total}</span>
+            <p className="text-xs tabular-nums text-slate-500">
+                {paginator.from ?? 0}–{paginator.to ?? 0} dari {paginator.total}
             </p>
-            <nav className="flex flex-wrap items-center gap-1" aria-label="Pagination">
+            <nav className="flex flex-wrap items-center gap-1" aria-label="Halaman">
                 {paginator.links.map((link, index) => {
                     const isPrevious = index === 0;
                     const isNext = index === paginator.links.length - 1;
@@ -249,7 +241,7 @@ export function Pagination({ paginator }) {
                             className={cx(
                                 'inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs font-medium transition',
                                 link.active
-                                    ? 'bg-brand-600 text-white shadow-sm'
+                                    ? 'bg-brand-600 text-white'
                                     : 'text-slate-600 hover:bg-slate-100'
                             )}
                         >
@@ -447,12 +439,13 @@ export function Alert({ tone = 'amber', children }) {
         amber: 'border-amber-200 bg-amber-50 text-amber-900',
         rose: 'border-rose-200 bg-rose-50 text-rose-900',
         brand: 'border-brand-200 bg-brand-50 text-brand-900',
+        emerald: 'border-emerald-200 bg-emerald-50 text-emerald-900',
     };
 
     return (
-        <div className={cx('flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm', tones[tone])}>
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>{children}</div>
+        <div className={cx('flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm leading-relaxed', tones[tone])}>
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="min-w-0">{children}</div>
         </div>
     );
 }

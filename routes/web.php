@@ -27,6 +27,10 @@ use App\Http\Controllers\TransportRouteController;
 use App\Http\Controllers\TransportVehicleController;
 use Illuminate\Support\Facades\Route;
 
+// Token CSRF terbaru untuk permintaan fetch (mis. pemilih sekolah PPDB) setelah
+// sesi berganti atau halaman dipulihkan dari cache browser.
+Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()]))->name('csrf.token');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');

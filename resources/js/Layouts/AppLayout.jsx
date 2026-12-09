@@ -74,12 +74,12 @@ const NAV = [
     {
         label: 'PPDB',
         items: [
-            { label: 'My tasks', href: '/ppdb/tasks', icon: ClipboardCheck, permission: 'ppdb.visit' },
-            { label: 'PPDB monitoring', href: '/ppdb', icon: MapPin, permission: 'ppdb.view', exact: true },
-            { label: 'Target schools', href: '/ppdb/targets', icon: Target, permission: 'ppdb.manage' },
-            { label: 'Field visits', href: '/ppdb/visits', icon: ClipboardCheck, permission: 'ppdb.view' },
-            { label: 'Applicant import', href: '/ppdb/imports', icon: FileSpreadsheet, permission: 'ppdb.manage' },
-            { label: 'PPDB report', href: '/ppdb/reports', icon: BarChart3, permission: 'ppdb.manage' },
+            { label: 'Tugas saya', href: '/ppdb/tasks', icon: ClipboardCheck, permission: 'ppdb.visit' },
+            { label: 'Monitoring PPDB', href: '/ppdb', icon: MapPin, permission: 'ppdb.view', exact: true },
+            { label: 'Sekolah sasaran', href: '/ppdb/targets', icon: Target, permission: 'ppdb.manage' },
+            { label: 'Kunjungan lapangan', href: '/ppdb/visits', icon: ClipboardCheck, permission: 'ppdb.view' },
+            { label: 'Impor pendaftar', href: '/ppdb/imports', icon: FileSpreadsheet, permission: 'ppdb.manage' },
+            { label: 'Laporan PPDB', href: '/ppdb/reports', icon: BarChart3, permission: 'ppdb.manage' },
         ],
     },
     {
@@ -134,22 +134,22 @@ export default function AppLayout({ title, children }) {
     const sidebar = (
         <div className="flex h-full flex-col">
             <div className="flex items-center gap-3 px-5 py-5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lg shadow-brand-600/20">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
                     <GraduationCap className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                    <p className="truncate text-sm font-bold tracking-tight text-slate-900">{appName ?? 'SiswaHub'}</p>
-                    <p className="truncate text-[11px] text-slate-500">Core school database</p>
+                    <p className="truncate text-sm font-semibold tracking-tight text-slate-900">{appName ?? 'SiswaHub'}</p>
+                    <p className="truncate text-xs text-slate-500">Basis data sekolah</p>
                 </div>
             </div>
 
-            <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-6">
+            <nav className="flex-1 space-y-6 overflow-y-auto px-3 pb-6">
                 {navGroups.map((group) => (
                     <div key={group.label}>
-                        <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                        <p className="px-3 pb-2 text-[11px] font-medium text-slate-400">
                             {group.label}
                         </p>
-                        <ul className="space-y-0.5">
+                        <ul className="space-y-1">
                             {group.items.map((item) => {
                                 const Icon = item.icon;
                                 const active = item.exact
@@ -158,7 +158,7 @@ export default function AppLayout({ title, children }) {
 
                                 return (
                                     <li key={item.href}>
-                                        <Link href={item.href} className={cx('nav-link', active && 'nav-link-active')}>
+                                        <Link href={item.href} className={cx('nav-link h-9', active && 'nav-link-active')}>
                                             <Icon className="h-4 w-4 shrink-0" />
                                             <span className="truncate">{item.label}</span>
                                         </Link>
@@ -177,15 +177,15 @@ export default function AppLayout({ title, children }) {
                     </span>
                     <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-semibold text-slate-800">{user?.name}</p>
-                        <p className="truncate text-[11px] text-slate-500">
-                            {user?.roles?.[0]?.name ?? 'No role'}
+                        <p className="truncate text-xs text-slate-500">
+                            {user?.roles?.[0]?.name ?? 'Tanpa peran'}
                         </p>
                     </div>
                     <button
                         type="button"
                         onClick={() => router.post('/logout')}
-                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white hover:text-rose-600"
-                        title="Sign out"
+                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white hover:text-rose-600"
+                        title="Keluar"
                     >
                         <LogOut className="h-4 w-4" />
                     </button>
@@ -222,7 +222,7 @@ export default function AppLayout({ title, children }) {
             )}
 
             <div className="flex min-h-screen flex-col lg:pl-64">
-                <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+                <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
                     <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
                         <button
                             type="button"
@@ -235,8 +235,8 @@ export default function AppLayout({ title, children }) {
 
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold text-slate-800">{activeItem?.label ?? 'Dashboard'}</p>
-                            <p className="hidden truncate text-[11px] text-slate-500 sm:block">
-                                {user?.school?.name ?? 'All schools'} {user?.branch ? `· ${user.branch.name}` : ''}
+                            <p className="hidden truncate text-xs text-slate-500 sm:block">
+                                {user?.school?.name ?? 'Semua sekolah'} {user?.branch ? `· ${user.branch.name}` : ''}
                             </p>
                         </div>
 
@@ -273,10 +273,10 @@ export default function AppLayout({ title, children }) {
                                         <button
                                             type="button"
                                             onClick={() => router.post('/logout')}
-                                            className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-slate-700 transition hover:bg-slate-50"
+                                            className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-slate-700 transition-colors hover:bg-slate-50"
                                         >
                                             <LogOut className="h-4 w-4 text-slate-400" />
-                                            Sign out
+                                            Keluar
                                         </button>
                                     </div>
                                 </>
@@ -288,9 +288,8 @@ export default function AppLayout({ title, children }) {
                 <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
 
                 <footer className="border-t border-slate-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
-                    <p className="text-center text-[11px] text-slate-400">
-                        {appName ?? 'SiswaHub'} · Core student, staff &amp; operations database · Financial and dormitory
-                        modules stay in your legacy systems.
+                    <p className="text-center text-xs text-slate-400">
+                        {appName ?? 'SiswaHub'} · Basis data siswa, pegawai, dan operasional sekolah
                     </p>
                 </footer>
             </div>
@@ -299,10 +298,8 @@ export default function AppLayout({ title, children }) {
                 <div className="fixed bottom-4 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 sm:left-auto sm:right-6 sm:translate-x-0">
                     <div
                         className={cx(
-                            'flex items-start gap-2.5 rounded-xl border px-4 py-3 shadow-lg',
-                            toast.type === 'error'
-                                ? 'border-rose-200 bg-rose-50 text-rose-800'
-                                : 'border-emerald-200 bg-white text-slate-800'
+                            'flex items-start gap-2.5 rounded-lg border bg-white px-4 py-3 shadow-card',
+                            toast.type === 'error' ? 'border-rose-200 text-slate-800' : 'border-slate-200 text-slate-800'
                         )}
                     >
                         <span

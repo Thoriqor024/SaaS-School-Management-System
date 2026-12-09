@@ -1,10 +1,11 @@
 import { Link, router } from '@inertiajs/react';
 import { FileDown, FileText, Printer } from 'lucide-react';
 import AppLayout from '../../Layouts/AppLayout';
-import { Bar, Badge, Card, CardHeader, DataTable, PageHeader, Select } from '../../Components/ui';
-import { formatDate, formatNumber, titleCase } from '../../lib/format';
+import { Bar, Badge, Card, CardHeader, DataTable, PageHeader, Select, StatCard } from '../../Components/ui';
+import { formatDate, formatNumber } from '../../lib/format';
 
 const STATE_TONE = { visited: 'emerald', out_of_range: 'amber', pending: 'slate' };
+const STATE_LABEL = { visited: 'Sudah dikunjungi', out_of_range: 'Di luar radius', pending: 'Belum dikunjungi' };
 
 export default function PpdbReports({ summary, schools, petugas, topSchools, unmatchedNames, import: originImport, imports, ppdbSchools, filters, generatedAt, radius }) {
     const maxApplicants = Math.max(1, ...schools.map((school) => school.applicants));
@@ -20,19 +21,19 @@ export default function PpdbReports({ summary, schools, petugas, topSchools, unm
     const suffix = query.toString() ? `&${query.toString()}` : '';
 
     return (
-        <AppLayout title="PPDB report">
+        <AppLayout title="Laporan PPDB">
             <PageHeader
-                title="PPDB monitoring report"
-                description={`Visit coverage and applicant return rate from the imported soft file. Visit radius ${radius} m.`}
+                title="Laporan monitoring PPDB"
+                description={`Cakupan kunjungan dan asal pendaftar dari berkas yang diimpor. Radius kunjungan ${radius} m.`}
             >
-                <Select value={filters.school_id ?? ''} onChange={(event) => changeFilter('school_id', event.target.value)} className="no-print w-full sm:w-48">
-                    <option value="">All schools</option>
+                <Select value={filters.school_id ?? ''} onChange={(event) => changeFilter('school_id', event.target.value)} className="no-print w-full sm:w-48" aria-label="Sekolah PPDB">
+                    <option value="">Semua sekolah</option>
                     {ppdbSchools.map((school) => (
                         <option key={school.id} value={school.id}>{school.name}</option>
                     ))}
                 </Select>
-                <Select value={filters.import_id ?? originImport?.id ?? ''} onChange={(event) => changeFilter('import_id', event.target.value)} className="no-print w-full sm:w-64">
-                    {imports.length === 0 && <option value="">No file</option>}
+                <Select value={filters.import_id ?? originImport?.id ?? ''} onChange={(event) => changeFilter('import_id', event.target.value)} className="no-print w-full sm:w-64" aria-label="Berkas pendaftar">
+                    {imports.length === 0 && <option value="">Belum ada berkas</option>}
                     {imports.map((file) => (
                         <option key={file.id} value={file.id}>{file.period_label} · {file.original_name}</option>
                     ))}
@@ -44,111 +45,111 @@ export default function PpdbReports({ summary, schools, petugas, topSchools, unm
                     <FileText className="h-4 w-4" /> PDF
                 </a>
                 <button type="button" onClick={() => window.print()} className="btn-secondary no-print">
-                    <Printer className="h-4 w-4" /> Print
+                    <Printer className="h-4 w-4" /> Cetak
                 </button>
             </PageHeader>
 
             <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <Metric label="Target schools" value={formatNumber(summary.targets)} hint={`${summary.pending} pending`} />
-                <Metric label="Visited" value={`${summary.visited} (${summary.coverage}%)`} hint={`${summary.out_of_range} out-of-radius`} />
-                <Metric label="Brochures distributed" value={formatNumber(summary.brochures)} hint={`${formatNumber(summary.audience)} students addressed`} />
-                <Metric label="Applicants in file" value={formatNumber(summary.applicants)} hint={originImport?.original_name ?? 'No file'} />
-                <Metric label="From visited schools" value={formatNumber(summary.applicants_from_visited)} hint={`${formatNumber(summary.applicants_from_unvisited)} other`} />
-                <Metric
-                    label="Brochure conversion"
+                <StatCard label="Sekolah sasaran" value={formatNumber(summary.targets)} hint={`${summary.pending} belum dikunjungi`} />
+                <StatCard label="Sudah dikunjungi" value={`${summary.visited} (${summary.coverage}%)`} hint={`${summary.out_of_range} check-in di luar radius`} />
+                <StatCard label="Brosur dibagikan" value={formatNumber(summary.brochures)} hint={`${formatNumber(summary.audience)} siswa ditemui`} />
+                <StatCard label="Pendaftar di berkas" value={formatNumber(summary.applicants)} hint={originImport?.original_name ?? 'Belum ada berkas'} />
+                <StatCard label="Dari sekolah yang dikunjungi" value={formatNumber(summary.applicants_from_visited)} hint={`${formatNumber(summary.applicants_from_unvisited)} dari sekolah lain`} />
+                <StatCard
+                    label="Konversi brosur"
                     value={summary.conversion !== null ? `${summary.conversion}%` : '—'}
-                    hint={`Visit effectiveness ${summary.effectiveness}%`}
+                    hint={`Efektivitas kunjungan ${summary.effectiveness}%`}
                 />
             </div>
 
             <div className="mb-4 grid gap-4 lg:grid-cols-3">
                 <Card className="lg:col-span-2">
-                    <CardHeader title="Visit coverage" description="Verified geotag check-ins per target school." />
-                    <div className="max-h-80 space-y-3 overflow-y-auto p-4">
-                        {schools.length === 0 && <p className="text-sm text-slate-500">No target schools.</p>}
+                    <CardHeader title="Cakupan kunjungan" description="Check-in geotag terverifikasi per sekolah sasaran." />
+                    <div className="max-h-80 space-y-4 overflow-y-auto p-5">
+                        {schools.length === 0 && <p className="text-sm text-slate-500">Belum ada sekolah sasaran.</p>}
                         {schools.slice(0, 20).map((school) => (
                             <Bar
                                 key={school.id}
-                                label={`${school.name} · ${titleCase(school.state)}`}
+                                label={`${school.name} · ${STATE_LABEL[school.state] ?? school.state}`}
                                 value={school.verified_visits}
                                 max={Math.max(1, school.visits || 1)}
-                                suffix={` ${school.verified_visits}/${school.visits || 0} verified`}
-                                tone={school.state === 'visited' ? 'bg-emerald-500' : 'bg-slate-300'}
+                                suffix={` ${school.verified_visits}/${school.visits || 0} terverifikasi`}
+                                tone={school.state === 'visited' ? 'bg-emerald-600' : 'bg-slate-300'}
                             />
                         ))}
-                        <div className="pt-2">
-                            <Bar label="Schools visited overall" value={summary.visited} max={coverageMax} suffix={` / ${summary.targets}`} tone="bg-brand-500" />
+                        <div className="border-t border-slate-100 pt-4">
+                            <Bar label="Total sekolah dikunjungi" value={summary.visited} max={coverageMax} suffix={` / ${summary.targets}`} tone="bg-brand-600" />
                         </div>
                     </div>
                 </Card>
 
                 <Card>
-                    <CardHeader title="Applicants per school" description={`Top feeder schools. ${formatNumber(summary.applicants_unmatched)} applicants unmatched.`} />
-                    <div className="max-h-80 space-y-3 overflow-y-auto p-4">
+                    <CardHeader title="Pendaftar per sekolah" description={`Sekolah asal terbanyak. ${formatNumber(summary.applicants_unmatched)} pendaftar belum cocok.`} />
+                    <div className="max-h-80 space-y-4 overflow-y-auto p-5">
                         {topSchools.map((school) => (
-                            <Bar key={school.id} label={`${school.name} · ${school.share}%`} value={school.applicants} max={maxApplicants} />
+                            <Bar key={school.id} label={`${school.name} · ${school.share}%`} value={school.applicants} max={maxApplicants} tone="bg-brand-600" />
                         ))}
-                        {topSchools.length === 0 && <p className="text-sm text-slate-500">No applicant rows yet.</p>}
+                        {topSchools.length === 0 && <p className="text-sm text-slate-500">Belum ada baris pendaftar.</p>}
                     </div>
                 </Card>
             </div>
 
             <Card className="mb-4 overflow-hidden">
-                <CardHeader title="Return rate per target school" description="Applicants matched from the imported file, and the share that comes from a verified visit." />
+                <CardHeader title="Asal pendaftar per sekolah sasaran" description="Pendaftar yang cocok dari berkas, dan bagian yang datang setelah kunjungan terverifikasi." />
                 <DataTable
                     columns={[
                         {
                             key: 'name',
-                            label: 'School',
+                            label: 'Sekolah',
                             render: (row) => (
                                 <div>
                                     <p className="font-medium text-slate-800">{row.name}</p>
-                                    <p className="text-[11px] text-slate-500">{row.district ?? '—'} · {row.npsn ? `NPSN ${row.npsn}` : 'No NPSN'}</p>
+                                    <p className="mt-0.5 text-xs text-slate-500">{row.district ?? 'Kecamatan belum diisi'} · {row.npsn ? `NPSN ${row.npsn}` : 'Tanpa NPSN'}</p>
                                 </div>
                             ),
                         },
                         {
                             key: 'state',
-                            label: 'Visit',
+                            label: 'Kunjungan',
                             render: (row) => (
                                 <div className="space-y-1">
-                                    <Badge tone={STATE_TONE[row.state] ?? 'slate'}>{titleCase(row.state)}</Badge>
-                                    {row.last_visit && <p className="text-[11px] text-slate-500">{formatDate(row.last_visit)}</p>}
+                                    <Badge tone={STATE_TONE[row.state] ?? 'slate'}>{STATE_LABEL[row.state] ?? row.state}</Badge>
+                                    {row.last_visit && <p className="text-xs text-slate-500">{formatDate(row.last_visit)}</p>}
                                 </div>
                             ),
                         },
-                        { key: 'officers', label: 'Officer', render: (row) => (row.officers?.length ? row.officers.join(', ') : row.pic ?? '—'), hideOnMobile: true },
-                        { key: 'brochures', label: 'Brochures', render: (row) => formatNumber(row.brochures) },
-                        { key: 'applicants', label: 'Applicants', render: (row) => formatNumber(row.applicants) },
-                        { key: 'conversion', label: 'Conversion', render: (row) => (row.conversion !== null ? `${row.conversion}%` : '—') },
-                        { key: 'penetration', label: 'Coverage', render: (row) => (row.penetration !== null ? `${row.penetration}%` : '—'), hideOnMobile: true },
+                        { key: 'officers', label: 'Petugas', render: (row) => (row.officers?.length ? row.officers.join(', ') : row.pic ?? '—'), hideOnMobile: true },
+                        { key: 'brochures', label: 'Brosur', className: 'text-right tabular-nums', render: (row) => formatNumber(row.brochures) },
+                        { key: 'applicants', label: 'Pendaftar', className: 'text-right tabular-nums', render: (row) => formatNumber(row.applicants) },
+                        { key: 'conversion', label: 'Konversi', className: 'text-right tabular-nums', render: (row) => (row.conversion !== null ? `${row.conversion}%` : '—') },
+                        { key: 'penetration', label: 'Cakupan', className: 'text-right tabular-nums', render: (row) => (row.penetration !== null ? `${row.penetration}%` : '—'), hideOnMobile: true },
                     ]}
                     rows={schools}
-                    empty={<p className="px-4 py-8 text-center text-sm text-slate-500">No target schools yet.</p>}
+                    empty={<p className="px-5 py-10 text-center text-sm text-slate-500">Belum ada sekolah sasaran.</p>}
                 />
             </Card>
 
             <div className="grid gap-4 lg:grid-cols-2">
                 <Card className="overflow-hidden">
-                    <CardHeader title="Officer performance" description="Verified visits and their applicant contribution." />
+                    <CardHeader title="Kinerja petugas" description="Kunjungan terverifikasi dan sumbangan pendaftarnya." />
                     <DataTable
                         columns={[
-                            { key: 'name', label: 'Officer' },
-                            { key: 'verified', label: 'Verified', render: (row) => formatNumber(row.verified) },
-                            { key: 'out_of_range', label: 'Out of radius', render: (row) => formatNumber(row.out_of_range), hideOnMobile: true },
-                            { key: 'brochures', label: 'Brochures', render: (row) => formatNumber(row.brochures), hideOnMobile: true },
-                            { key: 'applicants', label: 'Applicants', render: (row) => formatNumber(row.applicants) },
-                            { key: 'conversion', label: 'Conversion', render: (row) => (row.conversion !== null ? `${row.conversion}%` : '—') },
+                            { key: 'name', label: 'Petugas' },
+                            { key: 'verified', label: 'Terverifikasi', className: 'text-right tabular-nums', render: (row) => formatNumber(row.verified) },
+                            { key: 'out_of_range', label: 'Di luar radius', className: 'text-right tabular-nums', render: (row) => formatNumber(row.out_of_range), hideOnMobile: true },
+                            { key: 'brochures', label: 'Brosur', className: 'text-right tabular-nums', render: (row) => formatNumber(row.brochures), hideOnMobile: true },
+                            { key: 'applicants', label: 'Pendaftar', className: 'text-right tabular-nums', render: (row) => formatNumber(row.applicants) },
+                            { key: 'conversion', label: 'Konversi', className: 'text-right tabular-nums', render: (row) => (row.conversion !== null ? `${row.conversion}%` : '—') },
                         ]}
                         rows={petugas}
-                        empty={<p className="px-4 py-8 text-center text-sm text-slate-500">No visits recorded.</p>}
+                        empty={<p className="px-5 py-10 text-center text-sm text-slate-500">Belum ada kunjungan yang tercatat.</p>}
                     />
                 </Card>
 
                 <Card>
-                    <CardHeader title="Rows that need mapping" description="Applicants whose origin school could not be matched to the target list." />
-                    <div className="p-4">
-                        {unmatchedNames.length === 0 && <p className="text-sm text-slate-500">Every row is matched.</p>}
+                    <CardHeader title="Baris yang perlu dipetakan" description="Pendaftar yang sekolah asalnya belum cocok dengan daftar sasaran." />
+                    <div className="p-5">
+                        {unmatchedNames.length === 0 && <p className="text-sm text-slate-500">Semua baris sudah cocok.</p>}
                         <ul className="space-y-2">
                             {unmatchedNames.map((name) => (
                                 <li key={name} className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
@@ -156,23 +157,13 @@ export default function PpdbReports({ summary, schools, petugas, topSchools, unm
                                 </li>
                             ))}
                         </ul>
-                        <Link href="/ppdb/imports" className="mt-3 inline-block text-xs font-semibold text-brand-700 hover:underline">
-                            Fix mappings
+                        <Link href="/ppdb/imports" className="mt-4 inline-block text-xs font-medium text-brand-700 hover:underline">
+                            Perbaiki pemetaan
                         </Link>
-                        <p className="mt-3 text-[11px] text-slate-400">Report generated {formatDate(generatedAt)}</p>
+                        <p className="mt-3 text-xs text-slate-400">Laporan dibuat {formatDate(generatedAt)}</p>
                     </div>
                 </Card>
             </div>
         </AppLayout>
-    );
-}
-
-function Metric({ label, value, hint }) {
-    return (
-        <div className="card p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
-            <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">{value}</p>
-            {hint && <p className="mt-1 truncate text-xs text-slate-500">{hint}</p>}
-        </div>
     );
 }

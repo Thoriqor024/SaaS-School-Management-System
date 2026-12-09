@@ -7,6 +7,8 @@ import {
 } from '../../Components/ui';
 import { formatNumber, titleCase } from '../../lib/format';
 
+const levelLabel = (level) => (level === 'mts' ? 'MTs' : 'SMP');
+
 export default function PpdbTargets({ targets, filters, districts, schools, officers, canManage, counts }) {
     const [editing, setEditing] = useState(null);
     const [search, setSearch] = useState(filters.search ?? '');
@@ -22,16 +24,16 @@ export default function PpdbTargets({ targets, filters, districts, schools, offi
     }, [search]);
 
     return (
-        <AppLayout title="PPDB target schools">
+        <AppLayout title="Sekolah sasaran PPDB">
             <PageHeader
-                title="PPDB target schools"
-                description="Feeder schools to visit, with coordinates for the geotag check-in and aliases used to match the applicant file."
+                title="Sekolah sasaran"
+                description="Sekolah asal yang akan dikunjungi tim PPDB. Koordinat dipakai untuk memeriksa check-in petugas di lapangan."
             >
                 <Link href="/ppdb" className="btn-secondary">
                     <Target className="h-4 w-4" /> Monitoring
                 </Link>
                 <Link href="/ppdb/imports" className="btn-secondary">
-                    <FileSpreadsheet className="h-4 w-4" /> Import data
+                    <FileSpreadsheet className="h-4 w-4" /> Impor pendaftar
                 </Link>
                 {canManage && (
                     <Link href="/ppdb/targets/discover" className="btn-secondary">
@@ -40,45 +42,46 @@ export default function PpdbTargets({ targets, filters, districts, schools, offi
                 )}
                 {canManage && (
                     <button type="button" onClick={() => setEditing('new')} className="btn-primary">
-                        <Plus className="h-4 w-4" /> Add school
+                        <Plus className="h-4 w-4" /> Tambah sekolah
                     </button>
                 )}
             </PageHeader>
 
             <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <StatCard label="Target schools" value={formatNumber(counts.targets)} icon={Target} tone="indigo" />
-                <StatCard label="Visited" value={formatNumber(counts.visited)} icon={Target} tone="emerald" hint="At least one verified check-in" />
-                <StatCard label="With coordinates" value={formatNumber(counts.with_coordinates)} icon={Target} tone="sky" hint="Required for geotag validation" />
-                <StatCard label="Estimated students" value={formatNumber(counts.estimated_students)} icon={Target} tone="violet" />
+                <StatCard label="Sekolah sasaran" value={formatNumber(counts.targets)} />
+                <StatCard label="Sudah dikunjungi" value={formatNumber(counts.visited)} hint="Minimal satu check-in terverifikasi" />
+                <StatCard label="Punya koordinat" value={formatNumber(counts.with_coordinates)} hint="Syarat verifikasi check-in" />
+                <StatCard label="Perkiraan siswa" value={formatNumber(counts.estimated_students)} hint="Jumlah siswa kelas akhir" />
             </div>
 
             <Card className="overflow-hidden">
-                <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3">
+                <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4">
                     <Input
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search name, NPSN or district…"
+                        placeholder="Cari nama, NPSN, atau kecamatan"
                         className="w-full sm:w-64"
+                        aria-label="Cari sekolah sasaran"
                     />
-                    <Select value={filters.district ?? ''} onChange={(event) => apply({ district: event.target.value })} className="w-full sm:w-44">
-                        <option value="">All districts</option>
+                    <Select value={filters.district ?? ''} onChange={(event) => apply({ district: event.target.value })} className="w-full sm:w-48" aria-label="Kecamatan">
+                        <option value="">Semua kecamatan</option>
                         {districts.map((district) => (
                             <option key={district} value={district}>{district}</option>
                         ))}
                     </Select>
-                    <Select value={filters.level ?? ''} onChange={(event) => apply({ level: event.target.value })} className="w-full sm:w-36">
-                        <option value="">All levels</option>
+                    <Select value={filters.level ?? ''} onChange={(event) => apply({ level: event.target.value })} className="w-full sm:w-44" aria-label="Jenjang">
+                        <option value="">Semua jenjang</option>
                         <option value="smp">SMP</option>
                         <option value="mts">MTs</option>
                     </Select>
-                    <Select value={filters.status ?? ''} onChange={(event) => apply({ status: event.target.value })} className="w-full sm:w-36">
-                        <option value="">All status</option>
+                    <Select value={filters.status ?? ''} onChange={(event) => apply({ status: event.target.value })} className="w-full sm:w-44" aria-label="Status sekolah">
+                        <option value="">Semua status</option>
                         <option value="negeri">Negeri</option>
                         <option value="swasta">Swasta</option>
                     </Select>
                     {schools.length > 1 && (
-                        <Select value={filters.school_id ?? ''} onChange={(event) => apply({ school_id: event.target.value })} className="w-full sm:w-48">
-                            <option value="">All schools</option>
+                        <Select value={filters.school_id ?? ''} onChange={(event) => apply({ school_id: event.target.value })} className="w-full sm:w-48" aria-label="Sekolah PPDB">
+                            <option value="">Semua sekolah</option>
                             {schools.map((school) => (
                                 <option key={school.id} value={school.id}>{school.name}</option>
                             ))}
@@ -90,12 +93,12 @@ export default function PpdbTargets({ targets, filters, districts, schools, offi
                     columns={[
                         {
                             key: 'name',
-                            label: 'School',
+                            label: 'Sekolah',
                             render: (row) => (
                                 <div>
                                     <p className="font-medium text-slate-800">{row.name}</p>
-                                    <p className="text-[11px] text-slate-500">
-                                        {row.npsn ? `NPSN ${row.npsn}` : 'No NPSN'} · {row.district ?? '—'}
+                                    <p className="mt-0.5 text-xs text-slate-500">
+                                        {row.npsn ? `NPSN ${row.npsn}` : 'Tanpa NPSN'} · {row.district ?? 'Kecamatan belum diisi'}
                                         {row.source === 'kemendikdasmen' ? ' · data Kemendikdasmen' : ''}
                                     </p>
                                 </div>
@@ -103,30 +106,30 @@ export default function PpdbTargets({ targets, filters, districts, schools, offi
                         },
                         {
                             key: 'level',
-                            label: 'Level',
+                            label: 'Jenjang',
                             render: (row) => (
                                 <div className="flex flex-wrap gap-1">
-                                    <Badge tone="indigo">{row.level.toUpperCase()}</Badge>
+                                    <Badge tone="slate">{levelLabel(row.level)}</Badge>
                                     <Badge tone={row.status === 'negeri' ? 'sky' : 'amber'}>{titleCase(row.status)}</Badge>
                                 </div>
                             ),
                         },
-                        { key: 'pic', label: 'Officer', render: (row) => row.pic ?? '—' },
+                        { key: 'pic', label: 'Petugas', render: (row) => row.pic ?? '—' },
                         {
                             key: 'verified_visits_count',
-                            label: 'Visits',
+                            label: 'Kunjungan',
                             render: (row) => (
                                 <Badge tone={row.verified_visits_count > 0 ? 'emerald' : 'slate'}>
-                                    {row.verified_visits_count > 0 ? `${row.verified_visits_count} verified` : `${row.visits_count} logged`}
+                                    {row.verified_visits_count > 0 ? `${row.verified_visits_count} terverifikasi` : `${row.visits_count} tercatat`}
                                 </Badge>
                             ),
                         },
                         {
                             key: 'latitude',
-                            label: 'Coordinates',
+                            label: 'Koordinat',
                             render: (row) => (row.latitude !== null && row.longitude !== null
-                                ? <span className="text-[11px] text-slate-500">{row.latitude.toFixed(5)}, {row.longitude.toFixed(5)}</span>
-                                : <span className="text-[11px] text-rose-600">Not set</span>),
+                                ? <span className="whitespace-nowrap text-xs tabular-nums text-slate-500">{row.latitude.toFixed(5)}, {row.longitude.toFixed(5)}</span>
+                                : <span className="text-xs text-rose-600">Belum diisi</span>),
                             hideOnMobile: true,
                         },
                         {
@@ -135,14 +138,21 @@ export default function PpdbTargets({ targets, filters, districts, schools, offi
                             hideOnMobile: true,
                             render: (row) => (canManage ? (
                                 <div className="flex justify-end gap-1">
-                                    <button type="button" onClick={() => setEditing(row)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand-700" title="Edit">
+                                    <button
+                                        type="button"
+                                        onClick={() => setEditing(row)}
+                                        className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                                        title="Ubah sekolah"
+                                        aria-label={`Ubah ${row.name}`}
+                                    >
                                         <Pencil className="h-3.5 w-3.5" />
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => confirmDelete(`/ppdb/targets/${row.id}`, `Delete ${row.name} and its visit reports?`)}
-                                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                                        title="Delete"
+                                        onClick={() => confirmDelete(`/ppdb/targets/${row.id}`, `Hapus ${row.name} beserta laporan kunjungannya?`)}
+                                        className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                                        title="Hapus sekolah"
+                                        aria-label={`Hapus ${row.name}`}
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
                                     </button>
@@ -151,7 +161,11 @@ export default function PpdbTargets({ targets, filters, districts, schools, offi
                         },
                     ]}
                     rows={targets.data}
-                    empty={<p className="px-4 py-10 text-center text-sm text-slate-500">No target schools yet. Add the feeder schools your team will visit.</p>}
+                    empty={(
+                        <p className="px-5 py-10 text-center text-sm text-slate-500">
+                            Belum ada sekolah sasaran. Tambahkan sekolah asal yang akan dikunjungi tim Anda.
+                        </p>
+                    )}
                 />
 
                 <Pagination paginator={targets} />
@@ -208,20 +222,20 @@ function TargetModal({ target, schools, officers, onClose }) {
         <Modal
             open
             onClose={onClose}
-            title={isEdit ? 'Edit target school' : 'Add target school'}
-            description="Coordinates are used to validate officer check-ins within the visit radius."
+            title={isEdit ? 'Ubah sekolah sasaran' : 'Tambah sekolah sasaran'}
+            description="Koordinat dipakai untuk memeriksa apakah check-in petugas benar terjadi di sekolah."
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={onClose} className="btn-secondary">Batal</button>
                     <button type="submit" form="ppdb-target-form" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                        {isEdit ? 'Save' : 'Create'}
+                        {isEdit ? 'Simpan perubahan' : 'Simpan sekolah'}
                     </button>
                 </div>
             }
         >
             <form id="ppdb-target-form" onSubmit={submit} className="space-y-4">
-                <Field label="PPDB school" error={errors.school_id} required>
+                <Field label="Sekolah PPDB" error={errors.school_id} required>
                     <Select value={data.school_id} onChange={(event) => setData('school_id', event.target.value)}>
                         {schools.map((school) => (
                             <option key={school.id} value={school.id}>{school.name}</option>
@@ -229,17 +243,17 @@ function TargetModal({ target, schools, officers, onClose }) {
                     </Select>
                 </Field>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                    <Field label="School name" error={errors.name} required className="sm:col-span-2">
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Nama sekolah" error={errors.name} required className="sm:col-span-2">
                         <Input value={data.name} onChange={(event) => setData('name', event.target.value)} placeholder="SMP Negeri 1 Pekalongan" required />
                     </Field>
-                    <Field label="NPSN" error={errors.npsn} hint="Optional, 8 digits. Used for exact matching.">
+                    <Field label="NPSN" error={errors.npsn} hint="Opsional, 8 angka. Membantu pencocokan data pendaftar.">
                         <Input value={data.npsn} onChange={(event) => setData('npsn', event.target.value)} />
                     </Field>
-                    <Field label="Estimated final-year students" error={errors.estimated_students}>
+                    <Field label="Perkiraan siswa kelas akhir" error={errors.estimated_students}>
                         <Input type="number" min="0" value={data.estimated_students} onChange={(event) => setData('estimated_students', event.target.value)} />
                     </Field>
-                    <Field label="Level" error={errors.level} required>
+                    <Field label="Jenjang" error={errors.level} required>
                         <Select value={data.level} onChange={(event) => setData('level', event.target.value)}>
                             <option value="smp">SMP</option>
                             <option value="mts">MTs</option>
@@ -251,13 +265,13 @@ function TargetModal({ target, schools, officers, onClose }) {
                             <option value="swasta">Swasta</option>
                         </Select>
                     </Field>
-                    <Field label="District" error={errors.district}>
+                    <Field label="Kecamatan" error={errors.district}>
                         <Input value={data.district} onChange={(event) => setData('district', event.target.value)} />
                     </Field>
-                    <Field label="City / regency" error={errors.city}>
+                    <Field label="Kabupaten/kota" error={errors.city}>
                         <Input value={data.city} onChange={(event) => setData('city', event.target.value)} />
                     </Field>
-                    <Field label="Address" error={errors.address} className="sm:col-span-2">
+                    <Field label="Alamat" error={errors.address} className="sm:col-span-2">
                         <Input value={data.address} onChange={(event) => setData('address', event.target.value)} />
                     </Field>
                     <Field label="Latitude" error={errors.latitude}>
@@ -268,18 +282,18 @@ function TargetModal({ target, schools, officers, onClose }) {
                     </Field>
                     <div className="sm:col-span-2">
                         <button type="button" onClick={useCurrentLocation} className="btn-secondary text-xs">
-                            Use my current location
+                            Pakai lokasi saya sekarang
                         </button>
                     </div>
-                    <Field label="Assigned officer" error={errors.pic_user_id} className="sm:col-span-2">
+                    <Field label="Petugas" error={errors.pic_user_id} className="sm:col-span-2">
                         <Select value={data.pic_user_id} onChange={(event) => setData('pic_user_id', event.target.value)}>
-                            <option value="">Unassigned</option>
+                            <option value="">Belum ditugaskan</option>
                             {officers.map((officer) => (
                                 <option key={officer.id} value={officer.id}>{officer.name}</option>
                             ))}
                         </Select>
                     </Field>
-                    <Field label="Notes" error={errors.notes} className="sm:col-span-2">
+                    <Field label="Catatan" error={errors.notes} className="sm:col-span-2">
                         <Textarea rows={2} value={data.notes} onChange={(event) => setData('notes', event.target.value)} />
                     </Field>
                 </div>

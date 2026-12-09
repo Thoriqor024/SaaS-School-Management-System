@@ -3,15 +3,15 @@ import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef } from 'react';
 
 const COLORS = {
-    visited: '#059669',
-    out_of_range: '#d97706',
-    pending: '#dc2626',
+    visited: '#047857',
+    out_of_range: '#b45309',
+    pending: '#b91c1c',
 };
 
 const LABELS = {
-    visited: 'Visited (verified)',
-    out_of_range: 'Check-in outside radius',
-    pending: 'Not visited yet',
+    visited: 'Sudah dikunjungi dan terverifikasi',
+    out_of_range: 'Check-in di luar radius',
+    pending: 'Belum dikunjungi',
 };
 
 function escapeHtml(value) {
@@ -62,7 +62,7 @@ export default function PpdbMap({ points = [], height = 360 }) {
 
         located.forEach((point) => {
             L.circleMarker([point.latitude, point.longitude], {
-                radius: 8,
+                radius: 7,
                 color: '#ffffff',
                 weight: 2,
                 fillColor: COLORS[point.state] ?? COLORS.pending,
@@ -72,7 +72,7 @@ export default function PpdbMap({ points = [], height = 360 }) {
                     `<strong>${escapeHtml(point.name)}</strong><br>`
                     + `${escapeHtml(point.district ?? '')}<br>`
                     + `${escapeHtml(LABELS[point.state] ?? point.state)}<br>`
-                    + `${escapeHtml(point.applicants ?? 0)} applicants`
+                    + `${escapeHtml(point.applicants ?? 0)} pendaftar`
                 )
                 .addTo(layer);
         });
@@ -88,16 +88,16 @@ export default function PpdbMap({ points = [], height = 360 }) {
 
     return (
         <div>
-            <div ref={container} style={{ height }} className="z-0 w-full rounded-xl" />
-            <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-slate-600">
+            <div ref={container} style={{ height }} className="z-0 w-full rounded-lg" />
+            <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-600">
                 {Object.entries(LABELS).map(([state, label]) => (
                     <span key={state} className="inline-flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: COLORS[state] }} />
+                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: COLORS[state] }} />
                         {label}
                     </span>
                 ))}
                 {located.length === 0 && (
-                    <span className="text-slate-500">No target school has coordinates yet.</span>
+                    <span className="text-slate-500">Belum ada sekolah sasaran yang punya koordinat.</span>
                 )}
             </div>
         </div>

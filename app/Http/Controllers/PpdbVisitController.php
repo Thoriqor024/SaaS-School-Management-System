@@ -140,10 +140,10 @@ class PpdbVisitController extends Controller
         ]);
 
         $message = match (true) {
-            $data['outcome'] === 'not_reached' => 'Visit logged as not reached. The school still counts as unvisited.',
-            $verified => 'Visit verified inside the geotag radius.',
-            $target->hasCoordinates() => 'Visit saved as "outside radius / awaiting verification": the check-in is '.number_format((int) $distance).' m away. An admin can verify it manually.',
-            default => 'Visit saved, but the school has no coordinates yet so it cannot be verified.',
+            $data['outcome'] === 'not_reached' => 'Kunjungan dicatat sebagai tidak tercapai. Sekolah ini masih dihitung belum dikunjungi.',
+            $verified => 'Kunjungan tersimpan dan terverifikasi karena check-in berada di dalam radius.',
+            $target->hasCoordinates() => 'Kunjungan tersimpan, tetapi check-in berjarak '.number_format((int) $distance).' m dari sekolah. Admin bisa memverifikasinya secara manual.',
+            default => 'Kunjungan tersimpan, tetapi sekolah ini belum punya koordinat sehingga belum bisa diverifikasi.',
         };
 
         return back()->with($verified ? 'success' : 'error', $message);
@@ -156,7 +156,7 @@ class PpdbVisitController extends Controller
         abort_unless($user->hasPermission('ppdb.manage'), 403);
 
         if ($visit->outcome !== 'visited' && ! $visit->is_verified) {
-            return back()->with('error', 'A "not reached" report cannot be verified as a school visit.');
+            return back()->with('error', 'Laporan “tidak tercapai” tidak bisa diverifikasi sebagai kunjungan sekolah.');
         }
 
         $visit->update([
@@ -166,8 +166,8 @@ class PpdbVisitController extends Controller
         ]);
 
         return back()->with('success', $visit->is_verified
-            ? 'Visit manually verified by admin.'
-            : 'Manual verification removed.');
+            ? 'Kunjungan sudah diverifikasi secara manual.'
+            : 'Verifikasi manual dibatalkan. Kunjungan kembali menunggu pemeriksaan.');
     }
 
     public function destroy(Request $request, PpdbVisit $visit): RedirectResponse
@@ -181,7 +181,7 @@ class PpdbVisitController extends Controller
         Media::deletePhoto($visit->photo_path);
         $visit->delete();
 
-        return back()->with('success', 'Visit report was deleted.');
+        return back()->with('success', 'Laporan kunjungan dihapus.');
     }
 
     protected function ensureOfficerMayVisit(User $user, PpdbTargetSchool $target): void
@@ -190,6 +190,6 @@ class PpdbVisitController extends Controller
             return;
         }
 
-        abort_unless($target->pic_user_id === null || $target->pic_user_id === $user->id, 403, 'This target school is assigned to another officer.');
+        abort_unless($target->pic_user_id === null || $target->pic_user_id === $user->id, 403, 'Sekolah sasaran ini ditugaskan ke petugas lain.');
     }
 }

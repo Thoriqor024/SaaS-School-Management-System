@@ -87,7 +87,7 @@ class PpdbTargetSchoolController extends Controller
 
         PpdbTargetSchool::create($data);
 
-        return back()->with('success', $data['name'].' was added to the PPDB target list.');
+        return back()->with('success', $data['name'].' ditambahkan ke daftar sasaran PPDB.');
     }
 
     /**
@@ -143,8 +143,12 @@ class PpdbTargetSchoolController extends Controller
 
         $skipped = $refs->count() - $created;
 
+        // Kembali ke halaman asal pengguna. `redirect()->route()` menyusun URL absolut
+        // dari host permintaan, yang di balik reverse proxy bisa berupa alamat internal.
+        $back = $request->headers->get('referer') ?: route('ppdb.targets.index');
+
         if ($created === 0) {
-            return redirect()->route('ppdb.targets.index')->with(
+            return redirect()->to($back)->with(
                 'error',
                 $skipped > 0
                     ? 'Semua sekolah yang dipilih sudah ada di daftar sasaran.'
@@ -152,7 +156,7 @@ class PpdbTargetSchoolController extends Controller
             );
         }
 
-        return redirect()->route('ppdb.targets.index')->with(
+        return redirect()->to($back)->with(
             'success',
             $created.' sekolah sasaran ditambahkan dari data Kemendikdasmen'.($skipped > 0 ? ', '.$skipped.' sudah ada di daftar.' : '.'),
         );
@@ -167,7 +171,7 @@ class PpdbTargetSchoolController extends Controller
 
         $target->update($data);
 
-        return back()->with('success', $target->name.' was updated.');
+        return back()->with('success', 'Data '.$target->name.' sudah diperbarui.');
     }
 
     public function destroy(Request $request, PpdbTargetSchool $target): RedirectResponse
@@ -176,7 +180,7 @@ class PpdbTargetSchoolController extends Controller
 
         $target->delete();
 
-        return back()->with('success', 'Target school and its visits were removed.');
+        return back()->with('success', 'Sekolah sasaran beserta laporan kunjungannya dihapus.');
     }
 
     /**
@@ -191,7 +195,7 @@ class PpdbTargetSchoolController extends Controller
         abort_unless(
             User::whereKey($officerId)->where('school_id', $schoolId)->exists(),
             403,
-            'You cannot assign an officer from another school.',
+            'Petugas dari sekolah lain tidak bisa ditugaskan di sini.',
         );
     }
 
