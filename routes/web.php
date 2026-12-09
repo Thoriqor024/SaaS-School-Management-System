@@ -14,6 +14,7 @@ use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\PpdbDashboardController;
 use App\Http\Controllers\PpdbImportController;
 use App\Http\Controllers\PpdbReportController;
+use App\Http\Controllers\PpdbSchoolDiscoveryController;
 use App\Http\Controllers\PpdbTargetSchoolController;
 use App\Http\Controllers\PpdbVisitController;
 use App\Http\Controllers\ReportController;
@@ -171,6 +172,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/ppdb/reports/export', [PpdbReportController::class, 'export'])->name('ppdb.reports.export')->middleware('permission:ppdb.view');
 
     Route::get('/ppdb/targets', [PpdbTargetSchoolController::class, 'index'])->name('ppdb.targets.index')->middleware('permission:ppdb.view');
+
+    // Target schools picked from the Kemendikdasmen master data (district -> schools -> add).
+    Route::get('/ppdb/targets/discover', [PpdbSchoolDiscoveryController::class, 'index'])->name('ppdb.targets.discover')->middleware('permission:ppdb.manage');
+    Route::post('/ppdb/targets/bulk', [PpdbTargetSchoolController::class, 'bulk'])->name('ppdb.targets.bulk')->middleware('permission:ppdb.manage');
+    Route::post('/ppdb/api/regencies', [PpdbSchoolDiscoveryController::class, 'regencies'])->name('ppdb.api.regencies')->middleware('permission:ppdb.manage');
+    Route::post('/ppdb/api/districts', [PpdbSchoolDiscoveryController::class, 'districts'])->name('ppdb.api.districts')->middleware('permission:ppdb.manage');
+    Route::post('/ppdb/api/candidates', [PpdbSchoolDiscoveryController::class, 'candidates'])->name('ppdb.api.candidates')->middleware('permission:ppdb.manage');
+
     Route::post('/ppdb/targets', [PpdbTargetSchoolController::class, 'store'])->name('ppdb.targets.store')->middleware('permission:ppdb.manage');
     Route::put('/ppdb/targets/{target}', [PpdbTargetSchoolController::class, 'update'])->name('ppdb.targets.update')->middleware('permission:ppdb.manage');
     Route::delete('/ppdb/targets/{target}', [PpdbTargetSchoolController::class, 'destroy'])->name('ppdb.targets.destroy')->middleware('permission:ppdb.manage');

@@ -1,5 +1,5 @@
 import { Link, router, useForm } from '@inertiajs/react';
-import { FileSpreadsheet, Loader2, Pencil, Plus, Target, Trash2 } from 'lucide-react';
+import { FileSpreadsheet, Loader2, MapPin, Pencil, Plus, Target, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import {
@@ -33,6 +33,11 @@ export default function PpdbTargets({ targets, filters, districts, schools, offi
                 <Link href="/ppdb/imports" className="btn-secondary">
                     <FileSpreadsheet className="h-4 w-4" /> Import data
                 </Link>
+                {canManage && (
+                    <Link href="/ppdb/targets/discover" className="btn-secondary">
+                        <MapPin className="h-4 w-4" /> Pilih dari data Kemendikdasmen
+                    </Link>
+                )}
                 {canManage && (
                     <button type="button" onClick={() => setEditing('new')} className="btn-primary">
                         <Plus className="h-4 w-4" /> Add school
@@ -91,6 +96,7 @@ export default function PpdbTargets({ targets, filters, districts, schools, offi
                                     <p className="font-medium text-slate-800">{row.name}</p>
                                     <p className="text-[11px] text-slate-500">
                                         {row.npsn ? `NPSN ${row.npsn}` : 'No NPSN'} · {row.district ?? '—'}
+                                        {row.source === 'kemendikdasmen' ? ' · data Kemendikdasmen' : ''}
                                     </p>
                                 </div>
                             ),

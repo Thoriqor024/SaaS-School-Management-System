@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PpdbSchoolRef;
 use App\Models\PpdbTargetSchool;
+use App\Models\User;
 use App\Support\OptionLists;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,6 +60,7 @@ class PpdbTargetSchoolController extends Controller
                 'pic_user_id' => $target->pic_user_id,
                 'pic' => $target->pic?->name,
                 'notes' => $target->notes,
+                'source' => $target->source,
                 'aliases' => $target->aliasList(),
                 'visits_count' => $target->visits_count,
                 'verified_visits_count' => $target->verified_visits_count,
@@ -87,6 +90,74 @@ class PpdbTargetSchoolController extends Controller
         return back()->with('success', $data['name'].' was added to the PPDB target list.');
     }
 
+    /**
+     * Add the schools an admin picked from the Kemendikdasmen master data.
+     */
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'school_id' => ['required', 'uuid', 'exists:schools,id'],
+            'npsn' => ['required', 'array', 'min:1', 'max:200'],
+            'npsn.*' => ['string', 'max:16'],
+            'pic_user_id' => ['nullable', 'uuid', 'exists:users,id'],
+        ]);
+
+        $this->ensureRecordScope($request, $data['school_id']);
+        $this->ensureOfficerBelongsToSchool($request, $data['pic_user_id'] ?? null, $data['school_id']);
+
+        $refs = PpdbSchoolRef::query()
+            ->whereIn('npsn', collect($data['npsn'])->filter()->unique()->values()->all())
+            ->whereIn('level', ['smp', 'mts'])
+            ->get();
+
+        $existing = PpdbTargetSchool::query()
+            ->where('school_id', $data['school_id'])
+            ->whereIn('npsn', $refs->pluck('npsn'))
+            ->pluck('npsn')
+            ->all();
+
+        $created = 0;
+
+        foreach ($refs as $ref) {
+            if (in_array($ref->npsn, $existing, true)) {
+                continue;
+            }
+
+            PpdbTargetSchool::create([
+                'school_id' => $data['school_id'],
+                'name' => $ref->name,
+                'npsn' => $ref->npsn,
+                'level' => $ref->level,
+                'status' => $ref->status,
+                'district' => $ref->district,
+                'city' => $ref->city,
+                'address' => $ref->address,
+                'latitude' => $ref->latitude,
+                'longitude' => $ref->longitude,
+                'pic_user_id' => $data['pic_user_id'] ?? null,
+                'source' => 'kemendikdasmen',
+            ]);
+
+            $created++;
+        }
+
+        $skipped = $refs->count() - $created;
+
+        if ($created === 0) {
+            return redirect()->route('ppdb.targets.index')->with(
+                'error',
+                $skipped > 0
+                    ? 'Semua sekolah yang dipilih sudah ada di daftar sasaran.'
+                    : 'Tidak ada sekolah yang bisa ditambahkan.',
+            );
+        }
+
+        return redirect()->route('ppdb.targets.index')->with(
+            'success',
+            $created.' sekolah sasaran ditambahkan dari data Kemendikdasmen'.($skipped > 0 ? ', '.$skipped.' sudah ada di daftar.' : '.'),
+        );
+    }
+
     public function update(Request $request, PpdbTargetSchool $target): RedirectResponse
     {
         abort_unless($this->canAccess($request, $target->school_id), 403);
@@ -106,6 +177,22 @@ class PpdbTargetSchoolController extends Controller
         $target->delete();
 
         return back()->with('success', 'Target school and its visits were removed.');
+    }
+
+    /**
+     * A non group-wide account may only assign officers of its own school.
+     */
+    protected function ensureOfficerBelongsToSchool(Request $request, ?string $officerId, string $schoolId): void
+    {
+        if ($officerId === null || $request->user()->hasGroupScope()) {
+            return;
+        }
+
+        abort_unless(
+            User::whereKey($officerId)->where('school_id', $schoolId)->exists(),
+            403,
+            'You cannot assign an officer from another school.',
+        );
     }
 
     protected function validated(Request $request, ?PpdbTargetSchool $target = null): array

@@ -17,7 +17,7 @@ class PpdbTargetSchool extends Model
 
     protected $fillable = [
         'school_id', 'branch_id', 'name', 'npsn', 'level', 'status', 'district', 'city',
-        'address', 'latitude', 'longitude', 'estimated_students', 'pic_user_id', 'aliases', 'notes',
+        'address', 'latitude', 'longitude', 'estimated_students', 'pic_user_id', 'aliases', 'notes', 'source',
     ];
 
     protected function casts(): array
