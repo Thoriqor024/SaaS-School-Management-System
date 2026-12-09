@@ -74,11 +74,12 @@ const NAV = [
     {
         label: 'PPDB',
         items: [
+            { label: 'My tasks', href: '/ppdb/tasks', icon: ClipboardCheck, permission: 'ppdb.visit' },
             { label: 'PPDB monitoring', href: '/ppdb', icon: MapPin, permission: 'ppdb.view', exact: true },
-            { label: 'Target schools', href: '/ppdb/targets', icon: Target, permission: 'ppdb.view' },
+            { label: 'Target schools', href: '/ppdb/targets', icon: Target, permission: 'ppdb.manage' },
             { label: 'Field visits', href: '/ppdb/visits', icon: ClipboardCheck, permission: 'ppdb.view' },
-            { label: 'Applicant import', href: '/ppdb/imports', icon: FileSpreadsheet, permission: 'ppdb.view' },
-            { label: 'PPDB report', href: '/ppdb/reports', icon: BarChart3, permission: 'ppdb.view' },
+            { label: 'Applicant import', href: '/ppdb/imports', icon: FileSpreadsheet, permission: 'ppdb.manage' },
+            { label: 'PPDB report', href: '/ppdb/reports', icon: BarChart3, permission: 'ppdb.manage' },
         ],
     },
     {
@@ -101,7 +102,9 @@ export default function AppLayout({ title, children }) {
     const [toast, setToast] = useState(null);
 
     const permissions = user?.permissions ?? [];
-    const can = (permission) => permissions.includes(permission);
+    // A super admin can open every module, even when an older database does not
+    // have the newer permission rows attached to the role yet.
+    const can = (permission) => Boolean(user?.is_super_admin) || permissions.includes(permission);
 
     useEffect(() => {
         setMobileOpen(false);

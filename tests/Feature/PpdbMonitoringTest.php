@@ -398,6 +398,36 @@ class PpdbMonitoringTest extends TestCase
         $this->get('/ppdb/reports/export?format=pdf')->assertOk();
     }
 
+    public function test_officer_task_page_lists_reachable_schools_only(): void
+    {
+        $school = School::orderBy('code')->firstOrFail();
+        $officerAccount = $this->officer($school);
+
+        $this->target($school, ['name' => 'Assigned school', 'pic_user_id' => $officerAccount->id]);
+        $this->target($school, ['name' => 'Unassigned school', 'npsn' => '20331902']);
+
+        $otherSchool = School::whereKeyNot($school->id)->firstOrFail();
+        $this->target($otherSchool, ['name' => 'Other school', 'npsn' => '20331903']);
+
+        $this->actingAs($officerAccount);
+        $props = $this->pageProps('/ppdb/tasks');
+        $names = collect($props['targets'])->pluck('name')->all();
+
+        $this->assertContains('Assigned school', $names);
+        $this->assertContains('Unassigned school', $names);
+        $this->assertNotContains('Other school', $names);
+        $this->assertSame(2, $props['stats']['total']);
+    }
+
+    public function test_task_page_requires_ppdb_visit(): void
+    {
+        $school = School::orderBy('code')->firstOrFail();
+        $teacher = $this->officer($school, 'teacher.ppdb@siswahub.test');
+        $teacher->roles()->sync([Role::where('slug', 'teacher')->firstOrFail()->id]);
+
+        $this->actingAs($teacher)->get('/ppdb/tasks')->assertForbidden();
+    }
+
     /**
      * Minimal single-page PDF with a real text layer, so the parser is tested against
      * deterministic content instead of whatever a PDF writer happens to split into runs.

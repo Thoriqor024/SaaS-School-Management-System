@@ -187,7 +187,7 @@ export default function PpdbVisits({ targets, visits, canVisit, canManage, metho
     );
 }
 
-function VisitModal({ targets, target, methods, radius, today, onClose }) {
+export function VisitModal({ targets, target, methods, radius, today, onClose }) {
     const [locating, setLocating] = useState(false);
     const [locationError, setLocationError] = useState(null);
 

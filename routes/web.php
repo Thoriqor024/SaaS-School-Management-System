@@ -15,6 +15,7 @@ use App\Http\Controllers\PpdbDashboardController;
 use App\Http\Controllers\PpdbImportController;
 use App\Http\Controllers\PpdbReportController;
 use App\Http\Controllers\PpdbSchoolDiscoveryController;
+use App\Http\Controllers\PpdbTaskController;
 use App\Http\Controllers\PpdbTargetSchoolController;
 use App\Http\Controllers\PpdbVisitController;
 use App\Http\Controllers\ReportController;
@@ -183,6 +184,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/ppdb/targets', [PpdbTargetSchoolController::class, 'store'])->name('ppdb.targets.store')->middleware('permission:ppdb.manage');
     Route::put('/ppdb/targets/{target}', [PpdbTargetSchoolController::class, 'update'])->name('ppdb.targets.update')->middleware('permission:ppdb.manage');
     Route::delete('/ppdb/targets/{target}', [PpdbTargetSchoolController::class, 'destroy'])->name('ppdb.targets.destroy')->middleware('permission:ppdb.manage');
+
+    Route::get('/ppdb/tasks', [PpdbTaskController::class, 'index'])->name('ppdb.tasks')->middleware('permission:ppdb.visit');
 
     Route::get('/ppdb/visits', [PpdbVisitController::class, 'index'])->name('ppdb.visits.index')->middleware('permission:ppdb.view');
     Route::post('/ppdb/visits', [PpdbVisitController::class, 'store'])->name('ppdb.visits.store')->middleware('permission:ppdb.visit,ppdb.manage');
