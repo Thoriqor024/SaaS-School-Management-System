@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\Http;
  *
  * Reverse-engineered from the portal traffic:
  *   POST /referensi/wilayah              {"keyword":"kebumen"}  -> regency codes
- *   GET  /sekolah/full-detail/{npsn}     -> school profile incl. lintang/bujur
+ *   POST /sekolah/cari-sekolah           {"page":0,"size":10,"keyword":"<npsn>"}
+ *                                        -> sekolah_id for the NPSN
+ *   GET  /sekolah/full-detail/{sekolah_id} -> school profile incl. lintang/bujur
  *
  * The data-induk listing has no coordinates at all, so the picker joins the two
  * sources on NPSN.
@@ -60,7 +62,13 @@ class SekolahKitaClient
             return null;
         }
 
-        $response = $this->request()->get($this->baseUrl.'/sekolah/full-detail/'.rawurlencode($npsn));
+        $sekolahId = $this->sekolahId($npsn);
+
+        if ($sekolahId === null) {
+            return null;
+        }
+
+        $response = $this->request()->get($this->baseUrl.'/sekolah/full-detail/'.rawurlencode($sekolahId));
 
         if (! $response->successful()) {
             return null;
@@ -69,6 +77,28 @@ class SekolahKitaClient
         $school = $response->json('data.sekolah.0');
 
         return is_array($school) ? $school : null;
+    }
+
+    /**
+     * The full-detail endpoint needs the Sekolah Kita id, not the NPSN: asking it
+     * with a NPSN answers 200 with an empty school list. Search by NPSN first.
+     */
+    protected function sekolahId(string $npsn): ?string
+    {
+        $response = $this->request()->post($this->baseUrl.'/sekolah/cari-sekolah', [
+            'page' => 0,
+            'size' => 10,
+            'keyword' => $npsn,
+        ]);
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $row = collect($response->json('data', []))->firstWhere('npsn', $npsn);
+        $id = trim((string) (is_array($row) ? ($row['sekolah_id'] ?? '') : ''));
+
+        return $id !== '' ? $id : null;
     }
 
     /**

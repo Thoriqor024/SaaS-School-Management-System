@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PpdbTargetSchool;
 use App\Models\PpdbVisit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,7 +41,9 @@ class PpdbTaskController extends Controller
                 'has_coordinates' => $target->hasCoordinates(),
                 'verified_visits_count' => $target->verified_visits_count,
                 'last_visit_date' => $target->last_visit_date,
-                'done_today' => $target->my_last_visit_date === $today,
+                // withMax() returns the raw date-time, so compare only the day part.
+                'done_today' => $target->my_last_visit_date !== null
+                    && Carbon::parse($target->my_last_visit_date)->toDateString() === $today,
             ])
             ->sortBy([['done_today', 'asc'], ['assigned_to_me', 'desc'], ['name', 'asc']])
             ->values();

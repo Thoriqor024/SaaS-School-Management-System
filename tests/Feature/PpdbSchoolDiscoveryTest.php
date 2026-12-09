@@ -87,8 +87,24 @@ class PpdbSchoolDiscoveryTest extends TestCase
                 ]);
             }
 
+            if (str_contains($url, '/sekolah/cari-sekolah')) {
+                $npsn = (string) ($request->data()['keyword'] ?? '');
+
+                return Http::response([
+                    'status_code' => 200,
+                    'message' => 'success',
+                    'total' => 1,
+                    'data' => $npsn === '' ? [] : [[
+                        'npsn' => $npsn,
+                        'nama' => 'Sekolah '.$npsn,
+                        // The portal needs this internal id for the detail call.
+                        'sekolah_id' => 'SK-'.$npsn,
+                    ]],
+                ]);
+            }
+
             if (str_contains($url, '/sekolah/full-detail/')) {
-                $npsn = basename(parse_url($url, PHP_URL_PATH));
+                $npsn = str_replace('SK-', '', basename(parse_url($url, PHP_URL_PATH)));
 
                 // One school has an unfilled position, which the portal reports as 0/0.
                 $lintang = $npsn === '20331902' ? 0 : -7.7517;

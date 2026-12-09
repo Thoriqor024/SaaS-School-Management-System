@@ -78,6 +78,11 @@ export default function PpdbDiscover({ schools, officers }) {
     };
 
     const searchRegencies = async (term = keyword) => {
+        if (!schoolId) {
+            setError('Akun ini belum terhubung ke sekolah PPDB. Hubungi admin untuk menautkan sekolah.');
+            return;
+        }
+
         if (term.trim().length < 3) {
             setError('Ketik minimal 3 huruf nama kabupaten/kota.');
             return;
@@ -123,6 +128,11 @@ export default function PpdbDiscover({ schools, officers }) {
 
         if (!code) return;
 
+        if (!forSchool) {
+            setError('Pilih sekolah PPDB dulu sebelum memuat sekolah sasaran.');
+            return;
+        }
+
         const result = await call('candidates', '/ppdb/api/candidates', {
             kode_kecamatan: code,
             school_id: forSchool,
@@ -154,13 +164,20 @@ export default function PpdbDiscover({ schools, officers }) {
     const submit = () => {
         setError('');
 
+        if (!schoolId) {
+            setError('Akun ini belum terhubung ke sekolah PPDB. Hubungi admin untuk menautkan sekolah.');
+            return;
+        }
+
         router.post('/ppdb/targets/bulk', {
             school_id: schoolId,
             pic_user_id: officerId || null,
             npsn: selected,
         }, {
             preserveScroll: true,
-            onError: () => setError('Sekolah sasaran gagal disimpan. Periksa data lalu coba lagi.'),
+            onError: (errors) => setError(
+                errors.school_id ?? errors.npsn ?? 'Sekolah sasaran gagal disimpan. Periksa data lalu coba lagi.'
+            ),
         });
     };
 
@@ -180,6 +197,32 @@ export default function PpdbDiscover({ schools, officers }) {
                     <Alert tone="rose">{error}</Alert>
                 </div>
             )}
+
+            <Card className="mb-4 p-4">
+                {schools.length === 0 ? (
+                    <Alert tone="amber">
+                        Akun ini belum terhubung ke sekolah PPDB. Sasaran selalu disimpan untuk satu sekolah, jadi minta admin menautkan akun Anda ke sekolah atau membuat sekolah dulu.
+                    </Alert>
+                ) : (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <Field label="Sekolah PPDB" hint="Sasaran yang dipilih disimpan untuk sekolah ini.">
+                            <Select value={schoolId} onChange={(event) => chooseSchool(event.target.value)} disabled={schools.length < 2}>
+                                {schools.map((school) => (
+                                    <option key={school.id} value={school.id}>{school.name}</option>
+                                ))}
+                            </Select>
+                        </Field>
+                        <Field label="Petugas (opsional)" hint="Sekolah yang dipilih langsung ditugaskan ke petugas ini.">
+                            <Select value={officerId} onChange={(event) => setOfficerId(event.target.value)}>
+                                <option value="">Belum ditugaskan</option>
+                                {officers.map((officer) => (
+                                    <option key={officer.id} value={officer.id}>{officer.name}</option>
+                                ))}
+                            </Select>
+                        </Field>
+                    </div>
+                )}
+            </Card>
 
             <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard label="Kabupaten/kota" value={regency?.kabupaten ?? '—'} icon={MapPin} tone="indigo" hint={regency?.provinsi ?? 'Belum dipilih'} />
@@ -211,7 +254,7 @@ export default function PpdbDiscover({ schools, officers }) {
                             <button
                                 type="button"
                                 onClick={() => searchRegencies()}
-                                disabled={busy === 'regencies'}
+                                disabled={busy === 'regencies' || schools.length === 0}
                                 className="btn-primary shrink-0"
                             >
                                 {busy === 'regencies' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
@@ -250,7 +293,7 @@ export default function PpdbDiscover({ schools, officers }) {
                         <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Langkah 2</p>
                         <h2 className="mb-2 text-sm font-semibold text-slate-900">Kecamatan</h2>
 
-                        <Select value={districtCode} onChange={(event) => chooseDistrict(event.target.value)} disabled={!regency || busy === 'districts'}>
+                        <Select value={districtCode} onChange={(event) => chooseDistrict(event.target.value)} disabled={!regency || schools.length === 0 || busy === 'districts'}>
                             <option value="">{regency ? 'Pilih kecamatan…' : 'Pilih kabupaten/kota dulu'}</option>
                             {districts.map((row) => (
                                 <option key={row.code} value={row.code}>{row.name} ({row.schools})</option>
@@ -364,26 +407,6 @@ export default function PpdbDiscover({ schools, officers }) {
                     {candidates.length > 0 && (
                         <div className="space-y-3 border-t border-slate-100 p-4">
                             <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Langkah 3</p>
-
-                            <div className="grid gap-3 sm:grid-cols-2">
-                                {schools.length > 1 && (
-                                    <Field label="Sekolah PPDB">
-                                        <Select value={schoolId} onChange={(event) => chooseSchool(event.target.value)}>
-                                            {schools.map((school) => (
-                                                <option key={school.id} value={school.id}>{school.name}</option>
-                                            ))}
-                                        </Select>
-                                    </Field>
-                                )}
-                                <Field label="Petugas (opsional)">
-                                    <Select value={officerId} onChange={(event) => setOfficerId(event.target.value)}>
-                                        <option value="">Belum ditugaskan</option>
-                                        {officers.map((officer) => (
-                                            <option key={officer.id} value={officer.id}>{officer.name}</option>
-                                        ))}
-                                    </Select>
-                                </Field>
-                            </div>
 
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <p className="text-xs text-slate-500">

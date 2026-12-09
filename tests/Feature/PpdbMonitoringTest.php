@@ -419,6 +419,29 @@ class PpdbMonitoringTest extends TestCase
         $this->assertSame(2, $props['stats']['total']);
     }
 
+    public function test_task_page_marks_a_visit_logged_today_as_done(): void
+    {
+        $school = School::orderBy('code')->firstOrFail();
+        $officerAccount = $this->officer($school);
+        $target = $this->target($school, ['pic_user_id' => $officerAccount->id]);
+
+        PpdbVisit::create([
+            'school_id' => $school->id,
+            'target_school_id' => $target->id,
+            'user_id' => $officerAccount->id,
+            'outcome' => 'visited',
+            'visit_date' => now()->toDateString(),
+            'is_verified' => true,
+        ]);
+
+        $this->actingAs($officerAccount);
+        $props = $this->pageProps('/ppdb/tasks');
+
+        $this->assertTrue($props['targets'][0]['done_today']);
+        $this->assertSame(1, $props['stats']['done_today']);
+        $this->assertSame(0, $props['stats']['remaining']);
+    }
+
     public function test_task_page_requires_ppdb_visit(): void
     {
         $school = School::orderBy('code')->firstOrFail();

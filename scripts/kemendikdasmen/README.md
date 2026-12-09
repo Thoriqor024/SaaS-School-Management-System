@@ -90,18 +90,27 @@ POST /referensi/wilayah
 Codes come back space padded and only at regency level (a district keyword returns
 an empty list), so districts are derived from the schools the Portal Data returns.
 
-### School profile + coordinates (per NPSN)
+### School profile + coordinates (per sekolah_id)
 
 ```
-GET /sekolah/full-detail/{npsn}
+GET /sekolah/full-detail/{sekolah_id}
 ```
 
 `data.sekolah[0]` contains `lintang`, `bujur`, `alamat_jalan`, `kecamatan`,
 `kabupaten`, `akreditasi`, rombel/peserta-didik stats, …
 
+- The path needs the Sekolah Kita `sekolah_id`, not the NPSN. A NPSN in the path
+  answers `200` with an empty `sekolah` list, so the NPSN is resolved first:
+
+```
+POST /sekolah/cari-sekolah
+{"page": 0, "size": 10, "keyword": "20331637"}
+// data[0].sekolah_id
+```
+
+  `page` is zero based and both `page` and `size` are required.
 - An unfilled position is reported as `lintang: 0, bujur: 0`; the client stores
   `null` instead so it never becomes a real point on the map.
-- `npsn` works in place of `sekolah_id`, which saves the extra search call.
 
 ### Other endpoints seen (not used yet)
 
@@ -118,8 +127,9 @@ GET  /referensi/bentuk-pendidikan
    of the regency from Portal Data into `ppdb_school_refs` (once a day), then
    groups them by district code.
 3. `POST /ppdb/api/candidates` → rows of one district, filling missing coordinates
-   from `/sekolah/full-detail/{npsn}` (cached, budgeted per request). It also tells
-   the page which NPSN already belong to the selected PPDB school.
+   from `/sekolah/cari-sekolah` then `/sekolah/full-detail/{sekolah_id}` (cached,
+   budgeted per request). It also tells the page which NPSN already belong to the
+   selected PPDB school.
 4. `POST /ppdb/targets/bulk` → creates `ppdb_target_schools` rows with
    `source = kemendikdasmen`, skipping NPSN that are already targets of that school.
 
