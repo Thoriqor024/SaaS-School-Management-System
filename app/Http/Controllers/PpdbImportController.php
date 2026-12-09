@@ -256,6 +256,9 @@ class PpdbImportController extends Controller
                 if ($retry['target_school_id'] !== null) {
                     $match = $retry;
                     $count = $split['count'];
+                } elseif ($match['target_school_id'] === null) {
+                    // Still unmatched, but the trailing number is this row's applicant count.
+                    $count = $split['count'];
                 }
             }
 

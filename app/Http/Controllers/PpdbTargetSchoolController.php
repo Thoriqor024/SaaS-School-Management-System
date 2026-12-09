@@ -218,7 +218,10 @@ class PpdbTargetSchoolController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $data['npsn'] = $data['npsn'] !== null && trim($data['npsn']) !== '' ? trim($data['npsn']) : null;
+        // `nullable` fields are absent from validated() when the client omits them.
+        $data['npsn'] = isset($data['npsn']) && trim((string) $data['npsn']) !== ''
+            ? trim((string) $data['npsn'])
+            : null;
 
         return $data;
     }
