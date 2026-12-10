@@ -44,7 +44,7 @@ export default function Books({ books, categories, schools, filters, counts }) {
                         <BookOpen className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
-                        <p className="truncate font-medium text-slate-800">{book.title}</p>
+                        <Link href={`/library/books/${book.id}`} className="block truncate font-medium text-slate-800 hover:text-violet-700 hover:underline">{book.title}</Link>
                         <p className="truncate text-[11px] text-slate-500">{book.author ?? 'Unknown author'} · {book.published_year ?? '—'}</p>
                     </div>
                 </div>
@@ -122,7 +122,7 @@ export default function Books({ books, categories, schools, filters, counts }) {
 
     return (
         <AppLayout title="Library books">
-            <PageHeader title="Book catalog"                 description="Every copy has a barcode; print a label or scan it from the lookup page."
+            <PageHeader title="Book catalog"                 description="Each title has a barcode; print a label or scan it at the circulation desk."
             >
                 <Link href="/library/scan" className="btn-secondary">
                     <ScanLine className="h-4 w-4" /> Scan

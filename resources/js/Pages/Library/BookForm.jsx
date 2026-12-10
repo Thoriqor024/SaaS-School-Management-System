@@ -1,12 +1,14 @@
 import { Link, useForm } from '@inertiajs/react';
-import { ArrowLeft, Loader2, Save, ScanLine } from 'lucide-react';
+import { ArrowLeft, Loader2, Save, ScanLine, Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Badge, Card, CardHeader, Field, Input, PageHeader, Select, Textarea } from '../../Components/ui';
 import { useAuthUser } from '../../lib/auth';
 
-export default function BookForm({ book, categories, schools, branches }) {
+export default function BookForm({ book, prefill = {}, categories, schools, branches }) {
     const isEdit = Boolean(book);
+    const initial = book ?? prefill ?? {};
+    const fromIsbn = !isEdit && Boolean(prefill?.isbn && (prefill?.title || prefill?.author));
     const authUser = useAuthUser();
 
     // Group-wide roles can pick any school; default to the account's own school so
@@ -17,17 +19,17 @@ export default function BookForm({ book, categories, schools, branches }) {
         school_id: book?.school_id ?? defaultSchoolId,
         branch_id: book?.branch_id ?? '',
         book_category_id: book?.book_category_id ?? '',
-        title: book?.title ?? '',
-        author: book?.author ?? '',
-        publisher: book?.publisher ?? '',
-        published_year: book?.published_year ?? '',
-        isbn: book?.isbn ?? '',
+        title: initial.title ?? '',
+        author: initial.author ?? '',
+        publisher: initial.publisher ?? '',
+        published_year: initial.published_year ?? '',
+        isbn: initial.isbn ?? '',
         barcode: book?.barcode ?? '',
-        shelf_location: book?.shelf_location ?? '',
-        language: book?.language ?? 'Indonesian',
+        shelf_location: initial.shelf_location ?? '',
+        language: initial.language ?? 'Indonesian',
         total_copies: book?.total_copies ?? 1,
         available_copies: book?.available_copies ?? 1,
-        description: book?.description ?? '',
+        description: initial.description ?? '',
     });
 
     const visibleBranches = useMemo(() => branches.filter((branch) => branch.school_id === data.school_id), [branches, data.school_id]);
@@ -48,6 +50,16 @@ export default function BookForm({ book, categories, schools, branches }) {
                     <ArrowLeft className="h-4 w-4" /> Back
                 </Link>
             </PageHeader>
+
+            {fromIsbn && (
+                <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-xs text-violet-800">
+                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0" />
+                    <p>
+                        Details for ISBN <span className="font-mono">{prefill.isbn}</span> were pre-filled from{' '}
+                        {prefill.source ?? 'the ISBN lookup'}. Review them before saving.
+                    </p>
+                </div>
+            )}
 
             <form onSubmit={submit} className="space-y-4">
                 <Card>

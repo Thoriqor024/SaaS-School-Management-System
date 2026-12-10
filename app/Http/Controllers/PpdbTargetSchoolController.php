@@ -143,9 +143,10 @@ class PpdbTargetSchoolController extends Controller
 
         $skipped = $refs->count() - $created;
 
-        // Kembali ke halaman asal pengguna. `redirect()->route()` menyusun URL absolut
-        // dari host permintaan, yang di balik reverse proxy bisa berupa alamat internal.
-        $back = $request->headers->get('referer') ?: route('ppdb.targets.index');
+        // Kembali ke halaman asal pengguna. Hanya path-nya yang dipakai, jadi host
+        // dari reverse proxy tidak terbawa dan tautan dari situs lain tidak bisa
+        // dipakai sebagai open redirect.
+        $back = $this->backPath($request);
 
         if ($created === 0) {
             return redirect()->to($back)->with(
@@ -181,6 +182,36 @@ class PpdbTargetSchoolController extends Controller
         $target->delete();
 
         return back()->with('success', 'Sekolah sasaran beserta laporan kunjungannya dihapus.');
+    }
+
+    /**
+     * Path halaman asal yang aman untuk redirect balik.
+     *
+     * Nilai Referer datang dari browser, jadi hanya dipakai bila host-nya sama
+     * dengan host aplikasi. Hanya path dan query yang diambil, sehingga host dari
+     * reverse proxy tidak terbawa dan situs lain tidak bisa mengarahkan redirect.
+     */
+    protected function backPath(Request $request): string
+    {
+        $fallback = route('ppdb.targets.index', absolute: false);
+        $parts = parse_url((string) $request->headers->get('referer'));
+
+        if (! is_array($parts)) {
+            return $fallback;
+        }
+
+        // Referer relatif (mis. dari klien non-browser) tidak punya host, jadi aman.
+        if (isset($parts['host']) && strcasecmp($parts['host'], $request->getHost()) !== 0) {
+            return $fallback;
+        }
+
+        $path = $parts['path'] ?? '';
+
+        if (! is_string($path) || $path === '' || ! str_starts_with($path, '/') || str_starts_with($path, '//')) {
+            return $fallback;
+        }
+
+        return isset($parts['query']) && $parts['query'] !== '' ? $path.'?'.$parts['query'] : $path;
     }
 
     /**
