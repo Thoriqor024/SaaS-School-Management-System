@@ -57,7 +57,10 @@ export default function Inventory({ items, schools, branches, filters, categorie
                 </div>
             ),
         },
-        { key: 'expiry_date', label: 'Expiry', render: (item) => <span className="text-xs text-slate-600">{formatDate(item.expiry_date)}</span> },
+        { key: 'expiry_date', label: 'Expiry', render: (item) => {
+            const soon = item.expiry_date && new Date(item.expiry_date) <= new Date(Date.now() + 14 * 86400000);
+            return <span className={`text-xs ${soon ? 'text-rose-600 font-semibold' : 'text-slate-600'}`}>{formatDate(item.expiry_date)}</span>;
+        } },
         { key: 'last_restocked_at', label: 'Restocked', render: (item) => <span className="text-xs text-slate-500">{formatDate(item.last_restocked_at)}</span> },
         { key: 'branch', label: 'Branch', render: (item) => <span className="text-xs text-slate-600">{item.branch ?? '—'}</span> },
         {

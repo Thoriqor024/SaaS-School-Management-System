@@ -37,6 +37,9 @@ class StudentController extends Controller
             ->when($request->input('branch_id'), fn ($q, $v) => $q->where('branch_id', $v))
             ->when($request->input('grade_level'), fn ($q, $v) => $q->where('grade_level', $v))
             ->when($request->input('status'), fn ($q, $v) => $q->where('status', $v))
+            ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
+            ->orderByDesc('enrollment_year')
+            ->orderBy('classroom')
             ->orderBy('full_name')
             ->paginate(10)
             ->withQueryString()
@@ -89,7 +92,7 @@ class StudentController extends Controller
         unset($data['photo'], $data['remove_photo']);
         $student = Student::create([...$data, 'photo_path' => $photo]);
 
-        return redirect()->route('students.show', $student)->with('success', $student->full_name.' was added to the global student database.');
+        return redirect()->route('students.show', $student)->with('success', $student->full_name.' ditambahkan ke data siswa.');
     }
 
     public function show(Request $request, Student $student): Response
@@ -99,7 +102,6 @@ class StudentController extends Controller
         $student->load([
             'school:id,name,code', 'branch:id,name',
             'medicalRecord',
-            'activeRoute.route',
             'libraryMembers.loans.book:id,title',
             'clinicVisits' => fn ($q) => $q->latest('visit_date')->limit(5),
         ]);
@@ -133,7 +135,6 @@ class StudentController extends Controller
                 'school' => $student->school,
                 'branch' => $student->branch,
                 'medical_record' => $student->medicalRecord,
-                'route' => $student->activeRoute?->route?->only(['id', 'name', 'code']),
                 'photo_url' => Media::photoUrl($student->photo_path),
             ],
             'visits' => $visits,
@@ -161,7 +162,7 @@ class StudentController extends Controller
         unset($data['photo'], $data['remove_photo']);
         $student->update($data);
 
-        return redirect()->route('students.show', $student)->with('success', $student->full_name.' was updated.');
+        return redirect()->route('students.show', $student)->with('success', $student->full_name.' sudah diperbarui.');
     }
 
     public function destroy(Request $request, Student $student): RedirectResponse
@@ -171,7 +172,7 @@ class StudentController extends Controller
         $name = $student->full_name;
         $student->delete();
 
-        return redirect()->route('students.index')->with('success', $name.' was removed from the student database.');
+        return redirect()->route('students.index')->with('success', $name.' dihapus dari data siswa.');
     }
 
     protected function gradeLevels(): array

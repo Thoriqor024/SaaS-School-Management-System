@@ -29,7 +29,7 @@ class SchoolController extends Controller
                 'branches_count' => $school->branches_count,
                 'students_count' => $school->students_count,
                 'employees_count' => $school->employees_count,
-                'branches' => $school->branches()->orderBy('name')->get()->map(fn (Branch $branch) => [
+                'branches' => $school->branches()->orderBy('code')->get()->map(fn (Branch $branch) => [
                     ...$branch->only(['id', 'name', 'code', 'type', 'email', 'phone', 'address', 'city', 'head_name', 'is_active']),
                     'students_count' => $branch->students()->count(),
                     'employees_count' => $branch->employees()->count(),
@@ -70,7 +70,7 @@ class SchoolController extends Controller
         $data['is_active'] = $data['is_active'] ?? true;
         School::create($data);
 
-        return back()->with('success', 'School was created.');
+        return back()->with('success', 'Sekolah berhasil ditambahkan.');
     }
 
     public function update(Request $request, School $school): RedirectResponse
@@ -93,7 +93,7 @@ class SchoolController extends Controller
 
         $school->update($data);
 
-        return back()->with('success', $school->name.' was updated.');
+        return back()->with('success', $school->name.' sudah diperbarui.');
     }
 
     public function destroy(Request $request, School $school): RedirectResponse
@@ -101,12 +101,12 @@ class SchoolController extends Controller
         $this->ensureRecordScope($request, $school->id);
 
         if ($school->students()->exists()) {
-            return back()->with('error', 'Move or remove the school\'s students before deleting it.');
+            return back()->with('error', 'Pindahkan atau hapus siswa sekolah ini sebelum menghapus sekolah.');
         }
 
         $school->delete();
 
-        return back()->with('success', 'School was deleted.');
+        return back()->with('success', 'Sekolah dihapus.');
     }
 
     public function storeBranch(Request $request, School $school): RedirectResponse
@@ -128,7 +128,7 @@ class SchoolController extends Controller
 
         $school->branches()->create([...$data, 'is_active' => $data['is_active'] ?? true]);
 
-        return back()->with('success', 'Branch was added to '.$school->name.'.');
+        return back()->with('success', 'Cabang ditambahkan ke '.$school->name.'.');
     }
 
     public function updateBranch(Request $request, Branch $branch): RedirectResponse
@@ -150,7 +150,7 @@ class SchoolController extends Controller
 
         $branch->update($data);
 
-        return back()->with('success', $branch->name.' was updated.');
+        return back()->with('success', $branch->name.' sudah diperbarui.');
     }
 
     public function destroyBranch(Request $request, Branch $branch): RedirectResponse
@@ -158,11 +158,11 @@ class SchoolController extends Controller
         $this->ensureRecordScope($request, $branch->school_id);
 
         if ($branch->students()->exists()) {
-            return back()->with('error', 'This branch still has students assigned to it.');
+            return back()->with('error', 'Cabang ini masih memiliki siswa yang terdaftar.');
         }
 
         $branch->delete();
 
-        return back()->with('success', 'Branch was deleted.');
+        return back()->with('success', 'Cabang dihapus.');
     }
 }
