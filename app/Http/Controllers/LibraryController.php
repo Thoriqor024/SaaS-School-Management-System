@@ -91,7 +91,7 @@ class LibraryController extends Controller
         $personId = $data['member_type'] === 'student' ? ($data['student_id'] ?? null) : ($data['employee_id'] ?? null);
 
         if (! $personId) {
-            return back()->with('error', 'Select the person this membership belongs to.');
+            return back()->with('error', 'Pilih orang yang akan didaftarkan sebagai anggota.');
         }
 
         $personSchoolId = $data['member_type'] === 'student'
@@ -110,7 +110,7 @@ class LibraryController extends Controller
             ->when($data['member_type'] === 'student', fn ($q) => $q->where('student_id', $personId))
             ->when($data['member_type'] === 'employee', fn ($q) => $q->where('employee_id', $personId))
             ->exists()) {
-            return back()->with('error', 'This person already has a library membership.');
+            return back()->with('error', 'Orang ini sudah terdaftar sebagai anggota perpustakaan.');
         }
 
         LibraryMember::create([
@@ -119,7 +119,7 @@ class LibraryController extends Controller
             'joined_at' => $data['joined_at'] ?? now()->toDateString(),
         ]);
 
-        return back()->with('success', 'Library membership was registered.');
+        return back()->with('success', 'Keanggotaan perpustakaan didaftarkan.');
     }
 
     public function updateMember(Request $request, LibraryMember $member): RedirectResponse
@@ -135,7 +135,7 @@ class LibraryController extends Controller
 
         $member->update($data);
 
-        return back()->with('success', 'Membership was updated.');
+        return back()->with('success', 'Keanggotaan diperbarui.');
     }
 
     public function destroyMember(Request $request, LibraryMember $member): RedirectResponse
@@ -143,12 +143,12 @@ class LibraryController extends Controller
         abort_unless($this->canAccess($request, $member->school_id), 403);
 
         if ($member->activeLoans()->exists()) {
-            return back()->with('error', 'This member still has books on loan.');
+            return back()->with('error', 'Anggota ini masih meminjam buku.');
         }
 
         $member->delete();
 
-        return back()->with('success', 'Membership was deleted.');
+        return back()->with('success', 'Keanggotaan dihapus.');
     }
 
     public function loans(Request $request): Response
@@ -228,19 +228,19 @@ class LibraryController extends Controller
         $this->ensureRecordScope($request, $book->school_id);
 
         if ($member->school_id !== $book->school_id) {
-            return back()->with('error', 'This membership belongs to a different school than the book.');
+            return back()->with('error', 'Keanggotaan ini berasal dari sekolah yang berbeda dengan buku.');
         }
 
         if ($member->status !== 'active') {
-            return back()->with('error', 'This membership is not active.');
+            return back()->with('error', 'Keanggotaan ini tidak aktif.');
         }
 
         if ($book->available_copies < 1) {
-            return back()->with('error', 'No copies of this book are available right now.');
+            return back()->with('error', 'Tidak ada salinan buku ini yang tersedia sekarang.');
         }
 
         if ($member->activeLoans->count() >= $member->max_loans) {
-            return back()->with('error', 'This member has reached the maximum number of concurrent loans.');
+            return back()->with('error', 'Anggota ini sudah mencapai batas pinjaman bersamaan.');
         }
 
         $book->decrement('available_copies');
@@ -252,7 +252,7 @@ class LibraryController extends Controller
             'recorded_by' => $request->user()->id,
         ]);
 
-        return back()->with('success', 'Book issued to '.$member->displayName().'.');
+        return back()->with('success', 'Buku dipinjamkan kepada '.$member->displayName().'.');
     }
 
     public function returnLoan(Request $request, BookLoan $loan): RedirectResponse
@@ -260,7 +260,7 @@ class LibraryController extends Controller
         abort_unless($this->canAccess($request, $loan->school_id), 403);
 
         if ($loan->status === 'returned') {
-            return back()->with('error', 'This loan has already been returned.');
+            return back()->with('error', 'Pinjaman ini sudah dikembalikan.');
         }
 
         $loan->update([
@@ -270,7 +270,7 @@ class LibraryController extends Controller
 
         $loan->book?->increment('available_copies');
 
-        return back()->with('success', 'Book marked as returned.');
+        return back()->with('success', 'Buku ditandai sudah dikembalikan.');
     }
 
     public function destroyLoan(Request $request, BookLoan $loan): RedirectResponse
@@ -283,6 +283,6 @@ class LibraryController extends Controller
 
         $loan->delete();
 
-        return back()->with('success', 'Loan record was deleted.');
+        return back()->with('success', 'Catatan pinjaman dihapus.');
     }
 }

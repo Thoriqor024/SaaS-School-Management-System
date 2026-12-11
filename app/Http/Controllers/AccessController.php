@@ -92,7 +92,7 @@ class AccessController extends Controller
 
         $user->roles()->sync($data['roles']);
 
-        return back()->with('success', 'Login account for '.$user->name.' was created.');
+        return back()->with('success', 'Akun masuk untuk '.$user->name.' dibuat.');
     }
 
     public function updateUser(Request $request, User $user): RedirectResponse
@@ -122,22 +122,22 @@ class AccessController extends Controller
         $user->update($payload);
         $user->roles()->sync($data['roles']);
 
-        return back()->with('success', $user->name.' was updated.');
+        return back()->with('success', $user->name.' sudah diperbarui.');
     }
 
     public function destroyUser(Request $request, User $user): RedirectResponse
     {
         if ($user->id === $request->user()->id) {
-            return back()->with('error', 'You cannot delete your own account.');
+            return back()->with('error', 'Anda tidak bisa menghapus akun sendiri.');
         }
 
         if ($user->isSuperAdmin() && User::whereHas('roles', fn ($q) => $q->where('slug', 'super_admin'))->count() <= 1) {
-            return back()->with('error', 'At least one super admin account must remain.');
+            return back()->with('error', 'Harus ada minimal satu akun super admin yang tersisa.');
         }
 
         $user->delete();
 
-        return back()->with('success', 'The login account was deleted.');
+        return back()->with('success', 'Akun masuk dihapus.');
     }
 
     public function roles(Request $request): Response
@@ -186,6 +186,6 @@ class AccessController extends Controller
 
         $role->permissions()->sync($data['permissions'] ?? []);
 
-        return back()->with('success', 'Permissions for '.$role->name.' were updated.');
+        return back()->with('success', 'Hak akses untuk '.$role->name.' diperbarui.');
     }
 }

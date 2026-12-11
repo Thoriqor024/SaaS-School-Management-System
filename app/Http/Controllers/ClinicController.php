@@ -84,7 +84,7 @@ class ClinicController extends Controller
         $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
         ClinicVisit::create($data);
 
-        return redirect()->route('clinic.visits.index')->with('success', 'Clinic visit was recorded.');
+        return redirect()->route('clinic.visits.index')->with('success', 'Kunjungan klinik dicatat.');
     }
 
     public function editVisit(Request $request, ClinicVisit $visit): Response
@@ -122,7 +122,7 @@ class ClinicController extends Controller
         $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
         $visit->update($data);
 
-        return redirect()->route('clinic.visits.index')->with('success', 'Clinic visit was updated.');
+        return redirect()->route('clinic.visits.index')->with('success', 'Kunjungan klinik diperbarui.');
     }
 
     public function destroyVisit(Request $request, ClinicVisit $visit): RedirectResponse
@@ -136,7 +136,7 @@ class ClinicController extends Controller
             $visit->delete();
         });
 
-        return redirect()->route('clinic.visits.index')->with('success', 'Clinic visit was deleted and dispensed stock restored.');
+        return redirect()->route('clinic.visits.index')->with('success', 'Kunjungan klinik dihapus dan stok obat dikembalikan.');
     }
 
     public function dispense(Request $request, ClinicVisit $visit): RedirectResponse
@@ -153,7 +153,7 @@ class ClinicController extends Controller
         $this->ensureRecordScope($request, $medicine->school_id);
 
         if ($medicine->stock < $data['quantity']) {
-            return back()->with('error', 'Not enough stock of '.$medicine->name.' available.');
+            return back()->with('error', 'Stok '.$medicine->name.' tidak mencukupi.');
         }
 
         DB::transaction(function () use ($visit, $medicine, $data) {
@@ -168,7 +168,7 @@ class ClinicController extends Controller
             $medicine->decrement('stock', $data['quantity']);
         });
 
-        return back()->with('success', 'Medicine issued to the patient.');
+        return back()->with('success', 'Obat diberikan kepada pasien.');
     }
 
     public function medicines(Request $request): Response
@@ -225,7 +225,7 @@ class ClinicController extends Controller
 
         Medicine::create($data);
 
-        return back()->with('success', $data['name'].' was added to the clinic inventory.');
+        return back()->with('success', $data['name'].' ditambahkan ke inventaris klinik.');
     }
 
     public function updateMedicine(Request $request, Medicine $medicine): RedirectResponse
@@ -247,7 +247,7 @@ class ClinicController extends Controller
 
         $medicine->update($data);
 
-        return back()->with('success', $medicine->name.' was updated.');
+        return back()->with('success', $medicine->name.' sudah diperbarui.');
     }
 
     public function destroyMedicine(Request $request, Medicine $medicine): RedirectResponse
@@ -256,7 +256,7 @@ class ClinicController extends Controller
 
         $medicine->delete();
 
-        return back()->with('success', 'Medicine was removed from the inventory.');
+        return back()->with('success', 'Obat dihapus dari inventaris.');
     }
 
     public function records(Request $request): Response
@@ -337,7 +337,7 @@ class ClinicController extends Controller
         $personId = $data['patient_type'] === 'student' ? ($data['student_id'] ?? null) : ($data['employee_id'] ?? null);
 
         if (! $personId) {
-            return back()->with('error', 'Select the patient for this medical record.');
+            return back()->with('error', 'Pilih pasien untuk rekam medis ini.');
         }
 
         $existing = MedicalRecord::where('patient_type', $data['patient_type'])
@@ -346,12 +346,12 @@ class ClinicController extends Controller
             ->first();
 
         if ($existing) {
-            return back()->with('error', 'This person already has a medical record. Edit the existing record instead.');
+            return back()->with('error', 'Orang ini sudah memiliki rekam medis. Ubah rekam yang ada.');
         }
 
         MedicalRecord::create($data);
 
-        return back()->with('success', 'Medical record was created.');
+        return back()->with('success', 'Rekam medis dibuat.');
     }
 
     public function updateRecord(Request $request, MedicalRecord $record): RedirectResponse
@@ -373,7 +373,7 @@ class ClinicController extends Controller
 
         $record->update($data);
 
-        return back()->with('success', 'Medical record was updated.');
+        return back()->with('success', 'Rekam medis diperbarui.');
     }
 
     public function destroyRecord(Request $request, MedicalRecord $record): RedirectResponse
@@ -382,7 +382,7 @@ class ClinicController extends Controller
 
         $record->delete();
 
-        return back()->with('success', 'Medical record was deleted.');
+        return back()->with('success', 'Rekam medis dihapus.');
     }
 
     protected function visitOptions(Request $request): array

@@ -67,7 +67,7 @@ class BookController extends Controller
         $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
         Book::create($data);
 
-        return redirect()->route('library.books.index')->with('success', 'Book "'.$data['title'].'" was added to the catalog.');
+        return redirect()->route('library.books.index')->with('success', 'Buku "'.$data['title'].'" ditambahkan ke katalog.');
     }
 
     public function edit(Request $request, Book $book): Response
@@ -90,7 +90,7 @@ class BookController extends Controller
         $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
         $book->update($data);
 
-        return redirect()->route('library.books.index')->with('success', 'Book was updated.');
+        return redirect()->route('library.books.index')->with('success', 'Buku diperbarui.');
     }
 
     public function destroy(Request $request, Book $book): RedirectResponse
@@ -98,12 +98,12 @@ class BookController extends Controller
         abort_unless($this->canAccess($request, $book->school_id), 403);
 
         if ($book->activeLoans()->exists()) {
-            return back()->with('error', 'This book still has copies on loan.');
+            return back()->with('error', 'Buku ini masih dipinjam.');
         }
 
         $book->delete();
 
-        return redirect()->route('library.books.index')->with('success', 'Book was removed from the catalog.');
+        return redirect()->route('library.books.index')->with('success', 'Buku dihapus dari katalog.');
     }
 
     public function categories(Request $request): Response
@@ -127,7 +127,7 @@ class BookController extends Controller
 
         BookCategory::create($data);
 
-        return back()->with('success', 'Book category was created.');
+        return back()->with('success', 'Kategori buku dibuat.');
     }
 
     public function updateCategory(Request $request, BookCategory $category): RedirectResponse
@@ -140,18 +140,18 @@ class BookController extends Controller
 
         $category->update($data);
 
-        return back()->with('success', 'Book category was updated.');
+        return back()->with('success', 'Kategori buku diperbarui.');
     }
 
     public function destroyCategory(BookCategory $category): RedirectResponse
     {
         if ($category->books()->exists()) {
-            return back()->with('error', 'Reassign the books in this category before deleting it.');
+            return back()->with('error', 'Pindahkan buku di kategori ini sebelum menghapusnya.');
         }
 
         $category->delete();
 
-        return back()->with('success', 'Book category was deleted.');
+        return back()->with('success', 'Kategori buku dihapus.');
     }
 
     protected function validated(Request $request, ?Book $book = null): array

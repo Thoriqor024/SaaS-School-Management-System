@@ -30,7 +30,6 @@ class PageAccessTest extends TestCase
         $student = Student::firstOrFail();
         $employee = Employee::firstOrFail();
         $asset = Asset::firstOrFail();
-        $route = TransportRoute::firstOrFail();
         $book = Book::where('available_copies', '>', 0)->firstOrFail();
         $visit = ClinicVisit::firstOrFail();
 
@@ -40,8 +39,7 @@ class PageAccessTest extends TestCase
             '/employees', '/employees/create', '/employees/'.$employee->id, '/employees/'.$employee->id.'/edit',
             '/schools', '/access/users', '/access/roles',
             '/assets', '/assets/create', '/assets/'.$asset->id.'/edit', '/assets/categories',
-            '/transport/vehicles', '/transport/routes', '/transport/routes/create', '/transport/routes/'.$route->id.'/edit',
-            '/transport/passengers', '/transport/logs',
+            '/transport/vehicles',
             '/library/books', '/library/books/create', '/library/books/'.$book->id.'/edit',
             '/library/members', '/library/loans', '/library/categories', '/library/scan',
             '/library/scan?code='.$book->barcode,

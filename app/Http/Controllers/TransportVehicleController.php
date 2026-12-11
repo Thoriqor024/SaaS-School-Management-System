@@ -77,7 +77,7 @@ class TransportVehicleController extends Controller
 
         TransportVehicle::create($data);
 
-        return back()->with('success', 'Vehicle '.$data['plate_number'].' was added to the fleet.');
+        return back()->with('success', 'Kendaraan '.$data['plate_number'].' ditambahkan ke armada.');
     }
 
     public function update(Request $request, TransportVehicle $vehicle): RedirectResponse
@@ -104,7 +104,7 @@ class TransportVehicleController extends Controller
 
         $vehicle->update($data);
 
-        return back()->with('success', 'Vehicle '.$vehicle->plate_number.' was updated.');
+        return back()->with('success', 'Kendaraan '.$vehicle->plate_number.' sudah diperbarui.');
     }
 
     public function destroy(Request $request, TransportVehicle $vehicle): RedirectResponse
@@ -113,6 +113,6 @@ class TransportVehicleController extends Controller
 
         $vehicle->delete();
 
-        return back()->with('success', 'Vehicle was removed from the fleet.');
+        return back()->with('success', 'Kendaraan dihapus dari armada.');
     }
 }

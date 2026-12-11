@@ -15,7 +15,6 @@ Route::prefix('v1')->middleware('api.key')->group(function () {
     Route::delete('/employees/{employee}', [IntegrationApiController::class, 'destroyEmployee']);
     Route::get('/employees', [IntegrationApiController::class, 'employees']);
     Route::get('/assets', [IntegrationApiController::class, 'assets']);
-    Route::get('/transport/routes', [IntegrationApiController::class, 'routes']);
     Route::get('/library/loans', [IntegrationApiController::class, 'loans']);
     Route::get('/clinic/visits', [IntegrationApiController::class, 'visits']);
     Route::get('/dashboard/summary', [IntegrationApiController::class, 'summary']);

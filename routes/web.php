@@ -21,9 +21,8 @@ use App\Http\Controllers\PpdbVisitController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\SchoolController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StudentController;
-use App\Http\Controllers\TransportPassengerController;
-use App\Http\Controllers\TransportRouteController;
 use App\Http\Controllers\TransportVehicleController;
 use Illuminate\Support\Facades\Route;
 
@@ -94,21 +93,6 @@ Route::middleware('auth')->group(function () {
     Route::put('/transport/vehicles/{vehicle}', [TransportVehicleController::class, 'update'])->name('transport.vehicles.update')->middleware('permission:transport.manage');
     Route::delete('/transport/vehicles/{vehicle}', [TransportVehicleController::class, 'destroy'])->name('transport.vehicles.destroy')->middleware('permission:transport.manage');
 
-    Route::get('/transport/routes', [TransportRouteController::class, 'index'])->name('transport.routes.index')->middleware('permission:transport.view');
-    Route::get('/transport/routes/create', [TransportRouteController::class, 'create'])->name('transport.routes.create')->middleware('permission:transport.manage');
-    Route::post('/transport/routes', [TransportRouteController::class, 'store'])->name('transport.routes.store')->middleware('permission:transport.manage');
-    Route::get('/transport/routes/{route}/edit', [TransportRouteController::class, 'edit'])->name('transport.routes.edit')->middleware('permission:transport.manage');
-    Route::put('/transport/routes/{route}', [TransportRouteController::class, 'update'])->name('transport.routes.update')->middleware('permission:transport.manage');
-    Route::delete('/transport/routes/{route}', [TransportRouteController::class, 'destroy'])->name('transport.routes.destroy')->middleware('permission:transport.manage');
-
-    Route::get('/transport/passengers', [TransportPassengerController::class, 'index'])->name('transport.passengers.index')->middleware('permission:transport.view');
-    Route::post('/transport/passengers', [TransportPassengerController::class, 'store'])->name('transport.passengers.store')->middleware('permission:transport.manage');
-    Route::put('/transport/passengers/{passenger}', [TransportPassengerController::class, 'update'])->name('transport.passengers.update')->middleware('permission:transport.manage');
-    Route::delete('/transport/passengers/{passenger}', [TransportPassengerController::class, 'destroy'])->name('transport.passengers.destroy')->middleware('permission:transport.manage');
-
-    Route::get('/transport/logs', [TransportPassengerController::class, 'logs'])->name('transport.logs')->middleware('permission:transport.view');
-    Route::post('/transport/logs', [TransportPassengerController::class, 'storeLog'])->name('transport.logs.store')->middleware('permission:transport.manage');
-    Route::delete('/transport/logs/{log}', [TransportPassengerController::class, 'destroyLog'])->name('transport.logs.destroy')->middleware('permission:transport.manage');
 
     // Library
     Route::get('/library/scan', [LabelController::class, 'scan'])->name('library.scan')->middleware('permission:library.view');
@@ -208,4 +192,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports', ReportController::class)->name('reports.index')->middleware('permission:reports.view');
     Route::get('/reports/export', ReportExportController::class)->name('reports.export')->middleware('permission:reports.view');
     Route::get('/settings/integration', IntegrationController::class)->name('settings.integration')->middleware('permission:integrations.view');
+    Route::get('/settings/system', [SettingsController::class, 'system'])->name('settings.system')->middleware('permission:users.manage');
+    Route::put('/settings/system', [SettingsController::class, 'updateSystem'])->name('settings.system.update')->middleware('permission:users.manage');
 });

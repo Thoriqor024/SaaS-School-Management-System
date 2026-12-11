@@ -101,12 +101,12 @@ export default function Dashboard({
                         href={can('assets.view') ? '/assets' : undefined}
                     />
                     <StatCard
-                        label="Transport"
-                        value={`${stats.transport.active_routes}/${stats.transport.routes}`}
-                        hint={`${stats.transport.passengers} passengers · ${stats.transport.vehicles} vehicles`}
+                        label="Vehicles"
+                        value={formatNumber(stats.transport.vehicles)}
+                        hint="Fleet vehicles"
                         icon={Bus}
                         tone="teal"
-                        href={can('transport.view') ? '/transport/routes' : undefined}
+                        href={can('transport.view') ? '/transport/vehicles' : undefined}
                     />
                     <StatCard
                         label="Clinic today"
@@ -386,7 +386,7 @@ export default function Dashboard({
                                 label="Meals served"
                                 value={formatNumber(stats.cafeteria.meals_today)}
                             />
-                            <MiniMetric icon={ClipboardList} label="Bus trips logged" value={formatNumber(stats.transport.trips_logged)} />
+                            <MiniMetric icon={Bus} label="Vehicles" value={formatNumber(stats.transport.vehicles)} />
                             <MiniMetric icon={Package} label="Low kitchen stock" value={formatNumber(stats.cafeteria.low_stock)} />
                             <MiniMetric icon={HeartPulse} label="Clinic visits (7d)" value={formatNumber(stats.clinic.visits_week)} />
                         </div>

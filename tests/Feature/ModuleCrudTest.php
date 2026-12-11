@@ -154,45 +154,6 @@ class ModuleCrudTest extends TestCase
         ])->assertRedirect();
         $this->assertDatabaseHas('transport_vehicles', ['id' => $vehicle->id, 'capacity' => 20]);
 
-        $this->post('/transport/routes', [
-            'school_id' => $school->id, 'branch_id' => $branch->id, 'transport_vehicle_id' => $vehicle->id,
-            'code' => 'RT-'.$tag, 'name' => 'Audit Route',
-            'stops' => [
-                ['name' => 'Stop A', 'pickup_time' => '06:30'],
-                ['name' => 'Stop B', 'pickup_time' => '06:45'],
-            ],
-        ])->assertRedirect();
-        $route = TransportRoute::where('code', 'RT-'.$tag)->firstOrFail();
-        $this->assertCount(2, $route->stops()->get());
-
-        $this->put('/transport/routes/'.$route->id, [
-            'school_id' => $school->id, 'transport_vehicle_id' => $vehicle->id, 'code' => 'RT-'.$tag,
-            'name' => 'Audit Route X', 'stops' => [['name' => 'Stop Only']],
-        ])->assertRedirect();
-        $this->assertCount(1, $route->stops()->get());
-        $this->assertDatabaseHas('transport_routes', ['id' => $route->id, 'name' => 'Audit Route X']);
-
-        $this->post('/transport/passengers', [
-            'student_id' => $student->id, 'transport_route_id' => $route->id,
-            'direction' => 'both', 'start_date' => now()->toDateString(), 'is_active' => true,
-        ])->assertRedirect();
-        $passenger = \App\Models\TransportPassenger::where('transport_route_id', $route->id)->firstOrFail();
-        $this->put('/transport/passengers/'.$passenger->id, ['direction' => 'pickup', 'is_active' => false])->assertRedirect();
-        $this->assertDatabaseHas('transport_passengers', ['id' => $passenger->id, 'direction' => 'pickup']);
-        $this->delete('/transport/passengers/'.$passenger->id)->assertRedirect();
-        $this->assertDatabaseMissing('transport_passengers', ['id' => $passenger->id]);
-
-        $this->post('/transport/logs', [
-            'transport_route_id' => $route->id, 'student_id' => $student->id,
-            'log_date' => now()->toDateString(), 'direction' => 'pickup', 'status' => 'picked_up',
-        ])->assertRedirect();
-        $log = \App\Models\PassengerLog::where('transport_route_id', $route->id)->firstOrFail();
-        $this->assertSame($school->id, $log->school_id);
-        $this->delete('/transport/logs/'.$log->id)->assertRedirect();
-        $this->assertDatabaseMissing('passenger_logs', ['id' => $log->id]);
-
-        $this->delete('/transport/routes/'.$route->id)->assertRedirect();
-        $this->assertDatabaseMissing('route_stops', ['transport_route_id' => $route->id]);
         $this->delete('/transport/vehicles/'.$vehicle->id)->assertRedirect();
 
         // ---------- library ----------

@@ -31,7 +31,6 @@ class IntegrationController extends Controller
                 ['method' => 'PUT/PATCH', 'path' => '/api/v1/employees/{uuid}', 'description' => 'Update an employee record.'],
                 ['method' => 'DELETE', 'path' => '/api/v1/employees/{uuid}', 'description' => 'Delete an employee record. Returns 204.'],
                 ['method' => 'GET', 'path' => '/api/v1/assets', 'description' => 'Inventory snapshot with condition and location.'],
-                ['method' => 'GET', 'path' => '/api/v1/transport/routes', 'description' => 'Routes with vehicle, driver and stops.'],
                 ['method' => 'GET', 'path' => '/api/v1/library/loans', 'description' => 'Active and historical loans for reconciliation.'],
                 ['method' => 'GET', 'path' => '/api/v1/clinic/visits', 'description' => 'Clinic visit log.'],
                 ['method' => 'GET', 'path' => '/api/v1/dashboard/summary', 'description' => 'Headcount and operational summary counts.'],

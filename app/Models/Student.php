@@ -26,11 +26,6 @@ class Student extends Model
         ];
     }
 
-    public function transportPassengers()
-    {
-        return $this->hasMany(TransportPassenger::class);
-    }
-
     public function medicalRecord()
     {
         return $this->hasOne(MedicalRecord::class);
@@ -44,16 +39,6 @@ class Student extends Model
     public function libraryMembers()
     {
         return $this->hasMany(LibraryMember::class);
-    }
-
-    public function passengerLogs()
-    {
-        return $this->hasMany(PassengerLog::class);
-    }
-
-    public function activeRoute()
-    {
-        return $this->hasOne(TransportPassenger::class)->where('is_active', true)->with('route');
     }
 
     public function age(): ?int

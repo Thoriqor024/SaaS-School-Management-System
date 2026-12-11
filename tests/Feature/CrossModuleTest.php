@@ -87,15 +87,6 @@ class CrossModuleTest extends TestCase
         ])->assertRedirect();
         $this->assertSame($stock - 3, $medicine->refresh()->stock);
 
-        // Transport: assigning a route shows up on the student profile.
-        $route = TransportRoute::where('school_id', $school->id)->firstOrFail();
-        $this->post('/transport/passengers', [
-            'student_id' => $student->id, 'transport_route_id' => $route->id,
-            'direction' => 'both', 'is_active' => true,
-        ])->assertRedirect();
-        $profile = $this->props('/students/'.$student->id);
-        $this->assertSame($route->id, $profile['student']['route']['id'], 'The student profile must link the assigned route.');
-
         // Cafeteria: a menu can be planned for the student's school.
         $this->post('/cafeteria/menus', [
             'school_id' => $school->id, 'title' => 'Flow Menu',

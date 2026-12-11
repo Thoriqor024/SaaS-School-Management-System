@@ -81,7 +81,7 @@ class AssetController extends Controller
         $this->ensureAssignedEmployeeMatchesSchool($data);
         $asset = Asset::create($data);
 
-        return redirect()->route('assets.index')->with('success', $asset->name.' was added to the inventory.');
+        return redirect()->route('assets.index')->with('success', $asset->name.' ditambahkan ke inventaris.');
     }
 
     public function edit(Request $request, Asset $asset): Response
@@ -103,7 +103,7 @@ class AssetController extends Controller
         $this->ensureAssignedEmployeeMatchesSchool($data);
         $asset->update($data);
 
-        return redirect()->route('assets.index')->with('success', $asset->name.' was updated.');
+        return redirect()->route('assets.index')->with('success', $asset->name.' sudah diperbarui.');
     }
 
     public function destroy(Request $request, Asset $asset): RedirectResponse
@@ -112,7 +112,7 @@ class AssetController extends Controller
 
         $asset->delete();
 
-        return redirect()->route('assets.index')->with('success', 'Asset was removed from the inventory.');
+        return redirect()->route('assets.index')->with('success', 'Aset dihapus dari inventaris.');
     }
 
     public function categories(Request $request): Response
@@ -145,7 +145,7 @@ class AssetController extends Controller
 
         AssetCategory::create($data);
 
-        return back()->with('success', 'Asset category was created.');
+        return back()->with('success', 'Kategori aset dibuat.');
     }
 
     public function updateCategory(Request $request, AssetCategory $category): RedirectResponse
@@ -159,18 +159,18 @@ class AssetController extends Controller
 
         $category->update($data);
 
-        return back()->with('success', 'Asset category was updated.');
+        return back()->with('success', 'Kategori aset diperbarui.');
     }
 
     public function destroyCategory(AssetCategory $category): RedirectResponse
     {
         if ($category->assets()->exists()) {
-            return back()->with('error', 'Reassign this category\'s assets before deleting it.');
+            return back()->with('error', 'Pindahkan aset di kategori ini sebelum menghapusnya.');
         }
 
         $category->delete();
 
-        return back()->with('success', 'Asset category was deleted.');
+        return back()->with('success', 'Kategori aset dihapus.');
     }
 
     protected function formOptions(Request $request): array

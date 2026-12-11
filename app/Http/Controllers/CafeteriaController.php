@@ -66,7 +66,7 @@ class CafeteriaController extends Controller
             }
         });
 
-        return back()->with('success', 'Menu was added to the meal planner.');
+        return back()->with('success', 'Menu ditambahkan ke perencana makan.');
     }
 
     public function updateMenu(Request $request, CafeteriaMenu $menu): RedirectResponse
@@ -84,7 +84,7 @@ class CafeteriaController extends Controller
             }
         });
 
-        return back()->with('success', 'Menu was updated.');
+        return back()->with('success', 'Menu diperbarui.');
     }
 
     public function destroyMenu(Request $request, CafeteriaMenu $menu): RedirectResponse
@@ -93,7 +93,7 @@ class CafeteriaController extends Controller
 
         $menu->delete();
 
-        return back()->with('success', 'Menu was deleted.');
+        return back()->with('success', 'Menu dihapus.');
     }
 
     public function inventory(Request $request): Response
@@ -107,7 +107,7 @@ class CafeteriaController extends Controller
             ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
             ->when($request->input('category'), fn ($q, $v) => $q->where('category', $v))
             ->when($request->input('low_stock'), fn ($q) => $q->whereColumn('quantity', '<=', 'min_quantity'))
-            ->orderBy('name')
+            ->orderByDesc('created_at')
             ->get()
             ->map(fn (CafeteriaInventoryItem $item) => [
                 ...$item->only(['id', 'school_id', 'branch_id', 'name', 'category', 'unit', 'quantity', 'min_quantity', 'supplier', 'expiry_date', 'last_restocked_at', 'notes']),
@@ -139,7 +139,7 @@ class CafeteriaController extends Controller
         $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
         CafeteriaInventoryItem::create($data);
 
-        return back()->with('success', 'Inventory item was added.');
+        return back()->with('success', 'Barang inventaris ditambahkan.');
     }
 
     public function updateInventory(Request $request, CafeteriaInventoryItem $item): RedirectResponse
@@ -148,7 +148,7 @@ class CafeteriaController extends Controller
         $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
         $item->update($data);
 
-        return back()->with('success', $item->name.' was updated.');
+        return back()->with('success', $item->name.' sudah diperbarui.');
     }
 
     public function restockInventory(Request $request, CafeteriaInventoryItem $item): RedirectResponse
@@ -160,7 +160,7 @@ class CafeteriaController extends Controller
         $item->increment('quantity', $data['quantity']);
         $item->update(['last_restocked_at' => Carbon::today()]);
 
-        return back()->with('success', $data['quantity'].' '.$item->unit.' was added to '.$item->name.'.');
+        return back()->with('success', $data['quantity'].' '.$item->unit.' ditambahkan ke '.$item->name.'.');
     }
 
     public function destroyInventory(Request $request, CafeteriaInventoryItem $item): RedirectResponse
@@ -169,7 +169,7 @@ class CafeteriaController extends Controller
 
         $item->delete();
 
-        return back()->with('success', 'Inventory item was deleted.');
+        return back()->with('success', 'Barang inventaris dihapus.');
     }
 
     public function mealLogs(Request $request): Response
@@ -248,7 +248,7 @@ class CafeteriaController extends Controller
 
         MealLog::create([...$data, 'guests_served' => $data['guests_served'] ?? 0, 'recorded_by' => $request->user()->id]);
 
-        return back()->with('success', 'Daily meal log was recorded.');
+        return back()->with('success', 'Catatan makan harian disimpan.');
     }
 
     public function updateMealLog(Request $request, MealLog $log): RedirectResponse
@@ -267,7 +267,7 @@ class CafeteriaController extends Controller
 
         $log->update([...$data, 'guests_served' => $data['guests_served'] ?? 0]);
 
-        return back()->with('success', 'Meal log was updated.');
+        return back()->with('success', 'Catatan makan diperbarui.');
     }
 
     public function destroyMealLog(Request $request, MealLog $log): RedirectResponse
@@ -276,7 +276,7 @@ class CafeteriaController extends Controller
 
         $log->delete();
 
-        return back()->with('success', 'Meal log was deleted.');
+        return back()->with('success', 'Catatan makan dihapus.');
     }
 
     protected function validateMenu(Request $request): array

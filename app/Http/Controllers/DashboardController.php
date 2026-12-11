@@ -12,11 +12,8 @@ use App\Models\Employee;
 use App\Models\LibraryMember;
 use App\Models\MealLog;
 use App\Models\Medicine;
-use App\Models\PassengerLog;
 use App\Models\School;
 use App\Models\Student;
-use App\Models\TransportPassenger;
-use App\Models\TransportRoute;
 use App\Models\TransportVehicle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -33,11 +30,7 @@ class DashboardController extends Controller
         $students = Student::query()->visibleTo($user);
         $employees = Employee::query()->visibleTo($user);
         $assets = Asset::query()->visibleTo($user);
-        $routes = TransportRoute::query()->visibleTo($user);
         $vehicles = TransportVehicle::query()->visibleTo($user);
-        $passengers = TransportPassenger::query()
-            ->whereHas('student', fn ($q) => $q->visibleTo($user))
-            ->where('is_active', true);
         $books = Book::query()->visibleTo($user);
         $loans = BookLoan::query()->visibleTo($user);
         $members = LibraryMember::query()->visibleTo($user);
@@ -70,11 +63,7 @@ class DashboardController extends Controller
                 'needs_attention' => (clone $assets)->whereIn('condition', ['minor_damage', 'major_damage', 'broken'])->count(),
             ],
             'transport' => [
-                'routes' => (clone $routes)->count(),
-                'active_routes' => (clone $routes)->where('is_active', true)->count(),
                 'vehicles' => (clone $vehicles)->count(),
-                'passengers' => (clone $passengers)->count(),
-                'trips_logged' => PassengerLog::query()->visibleTo($user)->whereDate('log_date', $today)->count(),
             ],
             'library' => [
                 'titles' => (clone $books)->count(),

@@ -36,7 +36,6 @@ class ApiTest extends TestCase
             '/api/v1/students/'.$student->id,
             '/api/v1/employees?per_page=2',
             '/api/v1/assets?per_page=2',
-            '/api/v1/transport/routes',
             '/api/v1/library/loans?per_page=2',
             '/api/v1/clinic/visits?per_page=2',
             '/api/v1/dashboard/summary',
