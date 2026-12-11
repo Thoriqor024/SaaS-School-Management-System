@@ -1,7 +1,6 @@
 import { Link } from '@inertiajs/react';
 import {
     ArrowLeft,
-    Bus,
     CalendarDays,
     GraduationCap,
     HeartPulse,
@@ -17,7 +16,7 @@ import { Card, CardHeader, EmptyState, PageHeader, StatusBadge } from '../../Com
 import { useCan } from '../../lib/auth';
 import { formatDate, formatDateTime, titleCase } from '../../lib/format';
 
-export default function EmployeeShow({ employee, visits, routes }) {
+export default function EmployeeShow({ employee, visits }) {
     const can = useCan();
     const record = employee.medical_record;
 
@@ -95,26 +94,6 @@ export default function EmployeeShow({ employee, visits, routes }) {
                         </div>
                     </Card>
 
-                    <Card>
-                        <CardHeader title="Driving assignments" />
-                        <div className="px-4 py-4 text-sm sm:px-5">
-                            {routes.length === 0 ? (
-                                <p className="text-xs text-slate-500">Not assigned as a driver on any route.</p>
-                            ) : (
-                                <ul className="space-y-2">
-                                    {routes.map((route) => (
-                                        <li key={route.id} className="flex items-center gap-2">
-                                            <Bus className="h-4 w-4 text-slate-400" />
-                                            <div>
-                                                <p className="font-medium text-slate-800">{route.name}</p>
-                                                <p className="text-[11px] text-slate-500">{route.code}</p>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </div>
-                    </Card>
 
                     {employee.login_account && (
                         <Card>

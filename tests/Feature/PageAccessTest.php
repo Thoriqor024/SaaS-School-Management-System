@@ -7,7 +7,6 @@ use App\Models\Book;
 use App\Models\ClinicVisit;
 use App\Models\Employee;
 use App\Models\Student;
-use App\Models\TransportRoute;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

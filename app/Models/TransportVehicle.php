@@ -31,10 +31,6 @@ class TransportVehicle extends Model
         return $this->belongsTo(Employee::class, 'driver_employee_id');
     }
 
-    public function routes()
-    {
-        return $this->hasMany(TransportRoute::class);
-    }
 
     public function label(): string
     {

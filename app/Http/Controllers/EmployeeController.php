@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\HandlesPhotos;
 use App\Models\Employee;
-use App\Models\TransportRoute;
 use App\Support\EmployeeRules;
 use App\Support\Media;
 use App\Support\OptionLists;
@@ -90,11 +89,6 @@ class EmployeeController extends Controller
             'disposition' => $visit->disposition,
         ]);
 
-        $routes = TransportRoute::query()
-            ->visibleTo($request->user())
-            ->where('driver_employee_id', $employee->id)
-            ->get(['id', 'name', 'code']);
-
         return Inertia::render('Employees/Show', [
             'employee' => [
                 ...$employee->only([
@@ -110,7 +104,6 @@ class EmployeeController extends Controller
                 'photo_url' => Media::photoUrl($employee->photo_path),
             ],
             'visits' => $visits,
-            'routes' => $routes,
         ]);
     }
 
