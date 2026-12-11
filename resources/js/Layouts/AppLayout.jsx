@@ -92,7 +92,7 @@ const NAV = [
 
 export default function AppLayout({ title, children }) {
     const page = usePage();
-    const { auth, flash, appName } = page.props;
+    const { auth, flash, appName, systemSettings } = page.props;
     const user = auth?.user;
     const currentUrl = page.url.split('?')[0];
 
@@ -133,9 +133,13 @@ export default function AppLayout({ title, children }) {
     const sidebar = (
         <div className="flex h-full flex-col">
             <div className="flex items-center gap-3 px-5 py-5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
-                    <GraduationCap className="h-5 w-5" />
-                </span>
+                {systemSettings?.logo_url ? (
+                    <img src={systemSettings.logo_url} alt="Logo" className="h-9 w-9 rounded-lg object-cover" />
+                ) : (
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
+                        <GraduationCap className="h-5 w-5" />
+                    </span>
+                )}
                 <div className="min-w-0">
                     <p className="truncate text-sm font-semibold tracking-tight text-slate-900">{appName ?? 'SiswaHub'}</p>
                     <p className="truncate text-xs text-slate-500">Basis data sekolah</p>
@@ -288,7 +292,7 @@ export default function AppLayout({ title, children }) {
 
                 <footer className="border-t border-slate-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
                     <p className="text-center text-xs text-slate-400">
-                        {appName ?? 'SiswaHub'} · Basis data siswa, pegawai, dan operasional sekolah
+                        {appName ?? 'SiswaHub'}{systemSettings?.academic_year ? ` · Tahun ajaran ${systemSettings.academic_year}` : ''} · Basis data siswa, pegawai, dan operasional sekolah
                     </p>
                 </footer>
             </div>
