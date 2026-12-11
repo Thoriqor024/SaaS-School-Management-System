@@ -8,6 +8,7 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Picqer\Barcode\BarcodeGeneratorSVG;
 
 class Media
@@ -17,17 +18,43 @@ class Media
      */
     public static function storePhoto(UploadedFile $file, string $directory, ?string $current = null): string
     {
-        if ($current) {
-            Storage::disk('public')->delete($current);
+        $disk = Storage::disk('public');
+
+        try {
+            // Make sure the target directory exists even on a fresh deploy where
+            // `storage/app/public` has not been created yet.
+            if (! $disk->exists($directory)) {
+                $disk->makeDirectory($directory, 0755, true);
+            }
+
+            if ($current) {
+                $disk->delete($current);
+            }
+
+            $path = $file->store($directory, 'public');
+        } catch (\Throwable $e) {
+            throw ValidationException::withMessages([
+                'photo' => 'Foto gagal diunggah. Coba lagi.',
+            ]);
         }
 
-        return $file->store($directory, 'public');
+        if (! is_string($path) || $path === '') {
+            throw ValidationException::withMessages([
+                'photo' => 'Foto gagal diunggah. Coba lagi.',
+            ]);
+        }
+
+        return $path;
     }
 
     public static function deletePhoto(?string $path): void
     {
         if ($path) {
-            Storage::disk('public')->delete($path);
+            try {
+                Storage::disk('public')->delete($path);
+            } catch (\Throwable $e) {
+                // Ignore cleanup failures so a missing file never breaks a request.
+            }
         }
     }
 
