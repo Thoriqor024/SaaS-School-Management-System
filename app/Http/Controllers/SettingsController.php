@@ -58,7 +58,7 @@ class SettingsController extends Controller
 
         $settings->system_name = $data['system_name'];
         $settings->academic_year = $data['academic_year'] ?? null;
-        $settings->employee_types = $data['employee_types']
+        $settings->employee_types = ($data['employee_types'] ?? null)
             ? array_map('trim', explode(',', $data['employee_types']))
             : null;
         $settings->seo_title = $data['seo_title'] ?? null;
