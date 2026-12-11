@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             LibrarySeeder::class,
             ClinicSeeder::class,
             CafeteriaSeeder::class,
+            PpdbSeeder::class,
         ]);
     }
 }

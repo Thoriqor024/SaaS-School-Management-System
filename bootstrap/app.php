@@ -6,6 +6,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -34,4 +35,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson()
         );
+
+        // Pesan bawaan Laravel untuk token CSRF tidak menjelaskan apa yang harus
+        // dilakukan pengguna, jadi diganti dengan pesan yang bisa ditindaklanjuti.
+        $exceptions->render(fn (TokenMismatchException $exception, Request $request) => $request->expectsJson()
+            ? response()->json([
+                'message' => 'Sesi Anda sudah kedaluwarsa. Muat ulang halaman ini, lalu coba lagi.',
+            ], 419)
+            : null);
     })->create();

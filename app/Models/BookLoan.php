@@ -13,6 +13,8 @@ class BookLoan extends Model
     protected $fillable = [
         'school_id', 'book_id', 'library_member_id', 'borrowed_at', 'due_at',
         'returned_at', 'status', 'recorded_by', 'notes',
+        'idempotency_key', 'condition_on_return', 'fine_amount', 'fine_paid_at',
+        'renewals',
     ];
 
     protected function casts(): array
@@ -21,6 +23,9 @@ class BookLoan extends Model
             'borrowed_at' => 'date',
             'due_at' => 'date',
             'returned_at' => 'date',
+            'fine_amount' => 'decimal:2',
+            'fine_paid_at' => 'datetime',
+            'renewals' => 'integer',
         ];
     }
 
@@ -39,8 +44,18 @@ class BookLoan extends Model
         return $this->belongsTo(User::class, 'recorded_by');
     }
 
+    public function renewalKeys()
+    {
+        return $this->hasMany(LoanRenewalKey::class);
+    }
+
     public function isOverdue(): bool
     {
-        return $this->status !== 'returned' && $this->due_at?->isPast();
+        return in_array($this->status, ['borrowed', 'overdue'], true) && $this->due_at?->isPast();
+    }
+
+    public function outstandingFine(): float
+    {
+        return $this->fine_paid_at === null ? (float) $this->fine_amount : 0.0;
     }
 }

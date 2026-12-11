@@ -10,15 +10,15 @@ RUN npm run build
 FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-scripts --no-interaction --prefer-dist --no-autoloader
+RUN composer install --no-scripts --no-interaction --prefer-dist --no-autoloader
 COPY . .
-RUN composer dump-autoload --optimize --no-dev --no-interaction
+RUN composer dump-autoload --optimize --no-interaction
 
 # --- Runtime ------------------------------------------------------------------------
-FROM php:8.3-apache
+FROM php:8.4-apache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libpq-dev libpng-dev libzip-dev unzip \
+    && apt-get install -y --no-install-recommends libpq-dev libsqlite3-dev libpng-dev libzip-dev unzip \
     && docker-php-ext-install pdo_pgsql pdo_sqlite gd zip \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*

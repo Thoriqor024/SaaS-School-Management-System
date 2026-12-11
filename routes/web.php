@@ -11,6 +11,13 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\IntegrationController;
 use App\Http\Controllers\LabelController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\PpdbDashboardController;
+use App\Http\Controllers\PpdbImportController;
+use App\Http\Controllers\PpdbReportController;
+use App\Http\Controllers\PpdbSchoolDiscoveryController;
+use App\Http\Controllers\PpdbTaskController;
+use App\Http\Controllers\PpdbTargetSchoolController;
+use App\Http\Controllers\PpdbVisitController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\SchoolController;
@@ -26,6 +33,13 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // Token CSRF terbaru untuk permintaan fetch (mis. pemilih sekolah PPDB) setelah
+    // sesi berganti atau halaman dipulihkan dari cache browser. Hanya untuk akun
+    // yang sudah masuk, dan dibatasi supaya tidak dipakai membanjiri server.
+    Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()]))
+        ->name('csrf.token')
+        ->middleware('throttle:60,1');
+
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
@@ -101,9 +115,15 @@ Route::middleware('auth')->group(function () {
 
     // Library
     Route::get('/library/scan', [LabelController::class, 'scan'])->name('library.scan')->middleware('permission:library.view');
+    Route::get('/library/isbn-lookup', [LabelController::class, 'isbnMetadata'])->name('library.isbn.lookup')->middleware('permission:library.view');
     Route::get('/library/books', [BookController::class, 'index'])->name('library.books.index')->middleware('permission:library.view');
     Route::get('/library/books/{book}/label', [LabelController::class, 'book'])->name('library.books.label')->middleware('permission:library.view');
+    Route::get('/library/import', [BookController::class, 'importForm'])->name('library.import')->middleware('permission:library.manage');
+    Route::post('/library/import', [BookController::class, 'import'])->name('library.import.store')->middleware('permission:library.manage');
+    Route::get('/library/import/template', [BookController::class, 'importTemplate'])->name('library.import.template')->middleware('permission:library.manage');
+    Route::post('/library/import/isbns', [BookController::class, 'importIsbns'])->name('library.import.isbns')->middleware('permission:library.manage');
     Route::get('/library/books/create', [BookController::class, 'create'])->name('library.books.create')->middleware('permission:library.manage');
+    Route::get('/library/books/{book}', [BookController::class, 'show'])->name('library.books.show')->middleware('permission:library.view');
     Route::post('/library/books', [BookController::class, 'store'])->name('library.books.store')->middleware('permission:library.manage');
     Route::get('/library/books/{book}/edit', [BookController::class, 'edit'])->name('library.books.edit')->middleware('permission:library.manage');
     Route::put('/library/books/{book}', [BookController::class, 'update'])->name('library.books.update')->middleware('permission:library.manage');
@@ -115,6 +135,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/library/categories/{category}', [BookController::class, 'destroyCategory'])->name('library.categories.destroy')->middleware('permission:library.manage');
 
     Route::get('/library/members', [LibraryController::class, 'members'])->name('library.members')->middleware('permission:library.view');
+    Route::get('/library/members/{member}/card', [LabelController::class, 'member'])->name('library.members.card')->middleware('permission:library.view');
+    Route::get('/library/members/{member}', [LibraryController::class, 'memberShow'])->name('library.members.show')->middleware('permission:library.view');
     Route::post('/library/members', [LibraryController::class, 'storeMember'])->name('library.members.store')->middleware('permission:library.manage');
     Route::put('/library/members/{member}', [LibraryController::class, 'updateMember'])->name('library.members.update')->middleware('permission:library.manage');
     Route::delete('/library/members/{member}', [LibraryController::class, 'destroyMember'])->name('library.members.destroy')->middleware('permission:library.manage');
@@ -122,7 +144,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/library/loans', [LibraryController::class, 'loans'])->name('library.loans')->middleware('permission:library.view');
     Route::post('/library/loans', [LibraryController::class, 'storeLoan'])->name('library.loans.store')->middleware('permission:library.manage');
     Route::post('/library/loans/{loan}/return', [LibraryController::class, 'returnLoan'])->name('library.loans.return')->middleware('permission:library.manage');
+    Route::post('/library/loans/{loan}/lost', [LibraryController::class, 'markLost'])->name('library.loans.lost')->middleware('permission:library.manage');
+    Route::post('/library/loans/{loan}/renew', [LibraryController::class, 'renewLoan'])->name('library.loans.renew')->middleware('permission:library.manage');
+    Route::post('/library/loans/{loan}/fine', [LibraryController::class, 'payFine'])->name('library.loans.fine')->middleware('permission:library.manage');
     Route::delete('/library/loans/{loan}', [LibraryController::class, 'destroyLoan'])->name('library.loans.destroy')->middleware('permission:library.manage');
+
+    Route::get('/library/tasks', [LibraryController::class, 'tasks'])->name('library.tasks')->middleware('permission:library.view');
+    Route::get('/library/tasks/reminders', [LibraryController::class, 'reminders'])->name('library.tasks.reminders')->middleware('permission:library.view');
+    Route::get('/library/policy', [LibraryController::class, 'policy'])->name('library.policy')->middleware('permission:library.view');
+    Route::put('/library/policy', [LibraryController::class, 'updatePolicy'])->name('library.policy.update')->middleware('permission:library.manage');
 
     // Clinic
     Route::get('/clinic/visits', [ClinicController::class, 'visits'])->name('clinic.visits.index')->middleware('permission:clinic.view');
@@ -159,6 +189,39 @@ Route::middleware('auth')->group(function () {
     Route::post('/cafeteria/meal-logs', [CafeteriaController::class, 'storeMealLog'])->name('cafeteria.meal-logs.store')->middleware('permission:cafeteria.manage');
     Route::put('/cafeteria/meal-logs/{log}', [CafeteriaController::class, 'updateMealLog'])->name('cafeteria.meal-logs.update')->middleware('permission:cafeteria.manage');
     Route::delete('/cafeteria/meal-logs/{log}', [CafeteriaController::class, 'destroyMealLog'])->name('cafeteria.meal-logs.destroy')->middleware('permission:cafeteria.manage');
+
+    // PPDB monitoring
+    Route::get('/ppdb', PpdbDashboardController::class)->name('ppdb.dashboard')->middleware('permission:ppdb.view');
+    Route::get('/ppdb/reports', [PpdbReportController::class, 'index'])->name('ppdb.reports')->middleware('permission:ppdb.view');
+    Route::get('/ppdb/reports/export', [PpdbReportController::class, 'export'])->name('ppdb.reports.export')->middleware('permission:ppdb.view');
+
+    Route::get('/ppdb/targets', [PpdbTargetSchoolController::class, 'index'])->name('ppdb.targets.index')->middleware('permission:ppdb.view');
+
+    // Target schools picked from the Kemendikdasmen master data (district -> schools -> add).
+    Route::get('/ppdb/targets/discover', [PpdbSchoolDiscoveryController::class, 'index'])->name('ppdb.targets.discover')->middleware('permission:ppdb.manage');
+    Route::post('/ppdb/targets/bulk', [PpdbTargetSchoolController::class, 'bulk'])->name('ppdb.targets.bulk')->middleware('permission:ppdb.manage');
+    Route::post('/ppdb/api/regencies', [PpdbSchoolDiscoveryController::class, 'regencies'])->name('ppdb.api.regencies')->middleware('permission:ppdb.manage');
+    Route::post('/ppdb/api/districts', [PpdbSchoolDiscoveryController::class, 'districts'])->name('ppdb.api.districts')->middleware('permission:ppdb.manage');
+    Route::post('/ppdb/api/candidates', [PpdbSchoolDiscoveryController::class, 'candidates'])->name('ppdb.api.candidates')->middleware('permission:ppdb.manage');
+
+    Route::post('/ppdb/targets', [PpdbTargetSchoolController::class, 'store'])->name('ppdb.targets.store')->middleware('permission:ppdb.manage');
+    Route::put('/ppdb/targets/{target}', [PpdbTargetSchoolController::class, 'update'])->name('ppdb.targets.update')->middleware('permission:ppdb.manage');
+    Route::delete('/ppdb/targets/{target}', [PpdbTargetSchoolController::class, 'destroy'])->name('ppdb.targets.destroy')->middleware('permission:ppdb.manage');
+
+    Route::get('/ppdb/tasks', [PpdbTaskController::class, 'index'])->name('ppdb.tasks')->middleware('permission:ppdb.visit');
+
+    Route::get('/ppdb/visits', [PpdbVisitController::class, 'index'])->name('ppdb.visits.index')->middleware('permission:ppdb.view');
+    Route::post('/ppdb/visits', [PpdbVisitController::class, 'store'])->name('ppdb.visits.store')->middleware('permission:ppdb.visit,ppdb.manage');
+    Route::post('/ppdb/visits/{visit}/verify', [PpdbVisitController::class, 'verify'])->name('ppdb.visits.verify')->middleware('permission:ppdb.manage');
+    Route::delete('/ppdb/visits/{visit}', [PpdbVisitController::class, 'destroy'])->name('ppdb.visits.destroy')->middleware('permission:ppdb.visit,ppdb.manage');
+
+    Route::get('/ppdb/imports', [PpdbImportController::class, 'index'])->name('ppdb.imports.index')->middleware('permission:ppdb.view');
+    Route::post('/ppdb/imports', [PpdbImportController::class, 'store'])->name('ppdb.imports.store')->middleware('permission:ppdb.manage');
+    Route::get('/ppdb/imports/{import}', [PpdbImportController::class, 'show'])->name('ppdb.imports.show')->middleware('permission:ppdb.view');
+    Route::patch('/ppdb/imports/{import}/rows/{row}', [PpdbImportController::class, 'updateRow'])->name('ppdb.imports.rows.update')->middleware('permission:ppdb.manage');
+    Route::delete('/ppdb/imports/{import}/rows/{row}', [PpdbImportController::class, 'destroyRow'])->name('ppdb.imports.rows.destroy')->middleware('permission:ppdb.manage');
+    Route::post('/ppdb/imports/{import}/rematch', [PpdbImportController::class, 'rematch'])->name('ppdb.imports.rematch')->middleware('permission:ppdb.manage');
+    Route::delete('/ppdb/imports/{import}', [PpdbImportController::class, 'destroy'])->name('ppdb.imports.destroy')->middleware('permission:ppdb.manage');
 
     // Reports & integration
     Route::get('/reports', ReportController::class)->name('reports.index')->middleware('permission:reports.view');

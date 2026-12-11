@@ -39,4 +39,19 @@ return [
         'key' => env('INTEGRATION_API_KEY'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Kemendikdasmen master data (PPDB target school picker)
+    |--------------------------------------------------------------------------
+    |
+    | Public, read-only JSON APIs behind data.kemendikdasmen.go.id and
+    | sekolah.data.kemendikdasmen.go.id. Override them only if the portal moves.
+    |
+    */
+
+    'kemendikdasmen' => [
+        'data_portal' => env('KEMENDIKDASMEN_DATA_PORTAL', 'https://api.data.belajar.id/data-portal-backend/v2'),
+        'sekolah_kita' => env('KEMENDIKDASMEN_SEKOLAH_KITA', 'https://sekolah.data.kemendikdasmen.go.id/v1/sekolah-service'),
+    ],
+
 ];

@@ -44,7 +44,7 @@ export default function Books({ books, categories, schools, filters, counts }) {
                         <BookOpen className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
-                        <p className="truncate font-medium text-slate-800">{book.title}</p>
+                        <Link href={`/library/books/${book.id}`} className="block truncate font-medium text-slate-800 hover:text-violet-700 hover:underline">{book.title}</Link>
                         <p className="truncate text-[11px] text-slate-500">{book.author ?? 'Unknown author'} · {book.published_year ?? '—'}</p>
                     </div>
                 </div>
@@ -122,7 +122,7 @@ export default function Books({ books, categories, schools, filters, counts }) {
 
     return (
         <AppLayout title="Library books">
-            <PageHeader title="Book catalog"                 description="Every copy has a barcode; print a label or scan it from the lookup page."
+            <PageHeader title="Book catalog"                 description="Each title has a barcode; print a label or scan it at the circulation desk."
             >
                 <Link href="/library/scan" className="btn-secondary">
                     <ScanLine className="h-4 w-4" /> Scan
@@ -147,6 +147,12 @@ export default function Books({ books, categories, schools, filters, counts }) {
             <Card className="overflow-hidden">
                 <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row">
                     <SearchInput value={search} onChange={setSearch} placeholder="Search title, author, ISBN, barcode…" className="sm:max-w-sm" />
+                    <Select value={filters.school_id ?? ''} onChange={(event) => apply({ school_id: event.target.value })} className="sm:max-w-xs">
+                        <option value="">All schools</option>
+                        {schools.map((school) => (
+                            <option key={school.id} value={school.id}>{school.name}</option>
+                        ))}
+                    </Select>
                     <Select value={filters.book_category_id ?? ''} onChange={(event) => apply({ book_category_id: event.target.value })} className="sm:max-w-xs">
                         <option value="">All categories</option>
                         {categories.map((category) => (

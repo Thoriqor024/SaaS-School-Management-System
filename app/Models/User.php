@@ -73,6 +73,26 @@ class User extends Authenticatable
         return $this->hasRole('super_admin');
     }
 
+    /**
+     * Roles that work across the whole group instead of a single school.
+     */
+    public const GROUP_SCOPE_ROLES = ['super_admin', 'asset_manager', 'librarian', 'tu'];
+
+    /**
+     * Whether the account may read and write records in every school.
+     * Super admins always can; asset managers, librarians and TU staff are
+     * group-wide so inventories, library and administrative records can be
+     * maintained for any branch.
+     */
+    public function hasGroupScope(): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        return $this->roles->contains(fn (Role $role) => in_array($role->slug, self::GROUP_SCOPE_ROLES, true));
+    }
+
     public function roleNames(): Collection
     {
         return $this->roles->pluck('name');

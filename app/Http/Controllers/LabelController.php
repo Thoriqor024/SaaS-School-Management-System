@@ -4,8 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Asset;
 use App\Models\Book;
+use App\Models\BookLoan;
+use App\Models\LibraryMember;
+use App\Models\LibraryPolicy;
+use App\Support\BookMetadata;
+use App\Support\Isbn;
 use App\Support\Media;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,11 +28,31 @@ class LabelController extends Controller
             subtitle: $book->author ?: 'Library collection',
             lines: [
                 $book->category?->name,
-                $book->shelf_location ? 'Shelf '.$book->shelf_location : null,
                 $book->isbn ? 'ISBN '.$book->isbn : null,
+                $book->total_copies.' '.($book->total_copies === 1 ? 'copy' : 'copies'),
+                $book->published_year ? 'Published '.$book->published_year : null,
+                $book->shelf_location ? 'Shelf '.$book->shelf_location : null,
             ],
             backUrl: '/library/books',
             backLabel: 'Back to catalog',
+        );
+    }
+
+    public function member(Request $request, LibraryMember $member): Response
+    {
+        abort_unless($this->canAccess($request, $member->school_id), 403);
+
+        return $this->label(
+            code: $member->member_code,
+            title: $member->displayName(),
+            subtitle: $member->student?->classroom ?? $member->employee?->position ?? ucfirst($member->member_type).' member',
+            lines: [
+                'Library member',
+                ucfirst($member->status),
+                $member->expires_at ? 'Valid until '.$member->expires_at->toDateString() : null,
+            ],
+            backUrl: '/library/members',
+            backLabel: 'Back to members',
         );
     }
 
@@ -52,34 +79,84 @@ class LabelController extends Controller
      */
     public function scan(Request $request): Response
     {
-        $code = trim((string) $request->input('code'));
+        $raw = trim((string) $request->input('code'));
+        $code = Isbn::normalizeCode($raw);
+        $isbn = Isbn::candidate($code);
         $user = $request->user();
 
-        $books = [];
-        $assets = [];
+        $books = collect();
+        $members = collect();
+        $assets = collect();
 
         if ($code !== '') {
+            $codes = array_values(array_unique(array_filter([$code, $raw, $isbn])));
+            $digits = Isbn::normalize($code);
+
             $books = Book::query()
                 ->visibleTo($user)
                 ->with(['category:id,name', 'branch:id,name'])
-                ->where(fn ($query) => $query->where('barcode', $code)->orWhere('isbn', $code))
+                ->where(function ($query) use ($codes, $digits) {
+                    $query->whereIn('barcode', $codes)->orWhereIn('isbn', $codes);
+
+                    if ($digits !== '') {
+                        // Stored ISBNs are often printed with hyphens or spaces.
+                        $query->orWhereRaw("REPLACE(REPLACE(isbn, '-', ''), ' ', '') = ?", [$digits]);
+                    }
+                })
                 ->limit(10)
                 ->get()
                 ->map(fn (Book $book) => [
                     'id' => $book->id,
                     'title' => $book->title,
                     'author' => $book->author,
+                    'publisher' => $book->publisher,
+                    'published_year' => $book->published_year,
+                    'isbn' => $book->isbn,
                     'barcode' => $book->barcode,
+                    'shelf_location' => $book->shelf_location,
                     'category' => $book->category?->name,
                     'branch' => $book->branch?->name,
                     'available_copies' => $book->available_copies,
                     'total_copies' => $book->total_copies,
+                    'active_loans' => $book->activeLoans()
+                        ->with(['member.student:id,full_name', 'member.employee:id,full_name'])
+                        ->orderBy('due_at')
+                        ->get()
+                        ->map(fn (BookLoan $loan) => [
+                            'id' => $loan->id,
+                            'member' => $loan->member?->displayName() ?? 'Unknown member',
+                            'member_code' => $loan->member?->member_code,
+                            'due_at' => $loan->due_at?->toDateString(),
+                            'overdue' => $loan->isOverdue(),
+                        ]),
+                ]);
+
+            $members = LibraryMember::query()
+                ->visibleTo($user)
+                ->with(['student:id,full_name,classroom', 'employee:id,full_name,position', 'branch:id,name'])
+                ->withCount(['activeLoans'])
+                ->where(fn ($query) => $query
+                    ->where('member_code', $code)
+                    ->orWhereHas('student', fn ($student) => $student->where('nisn', $code)->orWhere('nis', $code)))
+                ->limit(5)
+                ->get()
+                ->map(fn (LibraryMember $member) => [
+                    'id' => $member->id,
+                    'member_code' => $member->member_code,
+                    'name' => $member->displayName(),
+                    'member_type' => $member->member_type,
+                    'classroom' => $member->student?->classroom,
+                    'branch' => $member->branch?->name,
+                    'status' => $member->status,
+                    'expires_at' => $member->expires_at?->toDateString(),
+                    'max_loans' => $member->max_loans,
+                    'active_loans' => $member->active_loans_count,
                 ]);
 
             $assets = Asset::query()
                 ->visibleTo($user)
                 ->with(['category:id,name', 'branch:id,name'])
-                ->where('asset_code', $code)
+                ->whereIn('asset_code', $codes)
                 ->limit(10)
                 ->get()
                 ->map(fn (Asset $asset) => [
@@ -93,14 +170,37 @@ class LabelController extends Controller
                     'quantity' => $asset->quantity,
                     'unit' => $asset->unit,
                 ]);
+
         }
+
+        $matchedType = $books->isNotEmpty() ? 'book' : ($members->isNotEmpty() ? 'member' : ($assets->isNotEmpty() ? 'asset' : null));
 
         return Inertia::render('Library/Scan', [
             'code' => $code,
+            'isbn' => $isbn,
+            'matched_type' => $matchedType,
             'books' => $books,
+            'members' => $members,
             'assets' => $assets,
+            'default_due_date' => Carbon::today()
+                ->addDays(LibraryPolicy::forSchool($user->school_id)->loan_days)
+                ->toDateString(),
             'canManageBooks' => $user->hasPermission('library.manage'),
             'canManageAssets' => $user->hasPermission('assets.manage'),
+        ]);
+    }
+
+    /**
+     * JSON ISBN metadata lookup used by the scanner page, so the page renders
+     * immediately while the provider is queried in the background.
+     */
+    public function isbnMetadata(Request $request): JsonResponse
+    {
+        $isbn = Isbn::toIsbn13($request->input('isbn')) ?? Isbn::candidate($request->input('isbn'));
+
+        return response()->json([
+            'isbn' => $isbn,
+            'metadata' => $isbn ? BookMetadata::forIsbn($isbn) : null,
         ]);
     }
 

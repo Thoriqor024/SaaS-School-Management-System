@@ -1,5 +1,5 @@
-import { router, useForm } from '@inertiajs/react';
-import { Contact, Loader2, Plus, Trash2, UserPlus, Users } from 'lucide-react';
+import { Link, router, useForm } from '@inertiajs/react';
+import { Contact, Loader2, Plus, QrCode, Trash2, UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import {
@@ -17,7 +17,7 @@ import {
     StatusBadge,
     confirmDelete,
 } from '../../Components/ui';
-import { useCan } from '../../lib/auth';
+import { useAuthUser, useCan } from '../../lib/auth';
 import { formatDate, formatNumber, titleCase } from '../../lib/format';
 
 export default function Members({ members, students, employees, schools, branches, filters, counts }) {
@@ -48,7 +48,7 @@ export default function Members({ members, students, employees, schools, branche
             label: 'Member',
             render: (member) => (
                 <div>
-                    <p className="font-medium text-slate-800">{member.name}</p>
+                    <Link href={`/library/members/${member.id}`} className="font-medium text-slate-800 hover:text-violet-700 hover:underline">{member.name}</Link>
                     <p className="text-[11px] text-slate-500">{member.member_code} · {member.member_type}</p>
                 </div>
             ),
@@ -83,16 +83,26 @@ export default function Members({ members, students, employees, schools, branche
             label: 'Actions',
             className: 'text-right',
             headerClassName: 'text-right',
-            render: (member) =>
-                can('library.manage') ? (
-                    <button
-                        type="button"
-                        onClick={() => confirmDelete(`/library/members/${member.id}`, `Delete the membership for ${member.name}?`)}
-                        className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+            render: (member) => (
+                <div className="flex items-center justify-end gap-1">
+                    <Link
+                        href={`/library/members/${member.id}/card`}
+                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-sky-700"
+                        title="Print member card"
                     >
-                        <Trash2 className="h-4 w-4" />
-                    </button>
-                ) : null,
+                        <QrCode className="h-4 w-4" />
+                    </Link>
+                    {can('library.manage') && (
+                        <button
+                            type="button"
+                            onClick={() => confirmDelete(`/library/members/${member.id}`, `Delete the membership for ${member.name}?`)}
+                            className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
+            ),
         },
     ];
 
@@ -174,8 +184,11 @@ function Tile({ label, value, icon: Icon, tone = 'indigo' }) {
 }
 
 function MemberModal({ students, employees, schools, branches, onClose }) {
+    const authUser = useAuthUser();
+    const defaultSchoolId = authUser?.school?.id ?? schools[0]?.id ?? '';
+
     const { data, setData, post, processing, errors } = useForm({
-        school_id: schools[0]?.id ?? '',
+        school_id: defaultSchoolId,
         branch_id: '',
         member_type: 'student',
         student_id: '',
@@ -188,7 +201,8 @@ function MemberModal({ students, employees, schools, branches, onClose }) {
     });
 
     const visibleBranches = branches.filter((branch) => branch.school_id === data.school_id);
-    const people = data.member_type === 'student' ? students : employees;
+    // A membership may only be linked to a person of the selected school.
+    const people = (data.member_type === 'student' ? students : employees).filter((person) => person.school_id === data.school_id);
 
     const submit = (event) => {
         event.preventDefault();
@@ -221,7 +235,10 @@ function MemberModal({ students, employees, schools, branches, onClose }) {
                     </Select>
                 </Field>
                 <Field label="School" required error={errors.school_id}>
-                    <Select value={data.school_id} onChange={(e) => setData((values) => ({ ...values, school_id: e.target.value, branch_id: '' }))}>
+                    <Select
+                        value={data.school_id}
+                        onChange={(e) => setData((values) => ({ ...values, school_id: e.target.value, branch_id: '', student_id: '', employee_id: '' }))}
+                    >
                         {schools.map((school) => (
                             <option key={school.id} value={school.id}>{school.name}</option>
                         ))}

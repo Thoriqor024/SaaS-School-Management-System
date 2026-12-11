@@ -126,4 +126,88 @@ class TenancyTest extends TestCase
         $dashboard = $this->get('/');
         $dashboard->assertOk();
     }
+
+    public function test_library_membership_cannot_use_a_student_from_another_school(): void
+    {
+        $librarian = User::where('email', 'library@siswahub.test')->firstOrFail();
+        $foreignStudent = Student::where('school_id', '!=', $librarian->school_id)
+            ->whereDoesntHave('libraryMembers')
+            ->firstOrFail();
+
+        $this->actingAs($librarian);
+
+        $response = $this->post('/library/members', [
+            'school_id' => $librarian->school_id,
+            'member_type' => 'student',
+            'student_id' => $foreignStudent->id,
+            'joined_at' => now()->toDateString(),
+            'max_loans' => 3,
+            'status' => 'active',
+        ]);
+
+        $response->assertSessionHasErrors('student_id');
+        $this->assertDatabaseMissing('library_members', ['student_id' => $foreignStudent->id]);
+    }
+
+    public function test_asset_cannot_be_assigned_to_an_employee_from_another_school(): void
+    {
+        $assetManager = User::where('email', 'assets@siswahub.test')->firstOrFail();
+        $foreignEmployee = Employee::where('school_id', '!=', $assetManager->school_id)->firstOrFail();
+
+        $this->actingAs($assetManager);
+
+        $response = $this->post('/assets', [
+            'school_id' => $assetManager->school_id,
+            'asset_code' => 'X-SCHOOL-1',
+            'name' => 'Cross School Assignment',
+            'type' => 'fixed',
+            'quantity' => 1,
+            'unit' => 'unit',
+            'condition' => 'good',
+            'status' => 'in_use',
+            'assigned_to_employee_id' => $foreignEmployee->id,
+        ]);
+
+        $response->assertSessionHasErrors('assigned_to_employee_id');
+        $this->assertDatabaseMissing('assets', ['asset_code' => 'X-SCHOOL-1']);
+    }
+
+    public function test_tu_role_can_create_an_asset_for_another_school(): void
+    {
+        $role = Role::where('slug', 'tu')->firstOrFail();
+        $homeSchool = School::orderBy('code')->firstOrFail();
+        $otherSchool = School::where('id', '!=', $homeSchool->id)->orderBy('code')->firstOrFail();
+
+        $account = User::create([
+            'name' => 'TU Officer',
+            'email' => 'tu@siswahub.test',
+            'password' => Hash::make('password'),
+            'school_id' => $homeSchool->id,
+            'branch_id' => $homeSchool->branches()->value('id'),
+            'is_active' => true,
+        ]);
+        $account->roles()->sync([$role->id]);
+
+        $this->actingAs($account);
+
+        $response = $this->post('/assets', [
+            'school_id' => $otherSchool->id,
+            'branch_id' => $otherSchool->branches()->value('id'),
+            'asset_code' => 'TU-X-1',
+            'name' => 'Cross School Asset',
+            'type' => 'fixed',
+            'quantity' => 2,
+            'unit' => 'unit',
+            'condition' => 'good',
+            'status' => 'in_use',
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect();
+        $this->assertDatabaseHas('assets', [
+            'asset_code' => 'TU-X-1',
+            'name' => 'Cross School Asset',
+            'school_id' => $otherSchool->id,
+        ]);
+    }
 }
