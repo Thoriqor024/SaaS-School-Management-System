@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Employee;
+use App\Models\SystemSetting;
 use Illuminate\Validation\Rule;
 
 class EmployeeRules
@@ -21,7 +22,7 @@ class EmployeeRules
             'religion' => ['nullable', 'string', 'max:32'],
             'marital_status' => ['nullable', 'string', 'max:24'],
             'blood_type' => ['nullable', 'string', 'max:8'],
-            'type' => ['required', Rule::in(['teacher', 'staff', 'general'])],
+            'type' => ['required', Rule::in(SystemSetting::current()->employee_types ?: ['teacher', 'staff', 'general'])],
             'position' => ['nullable', 'string', 'max:80'],
             'department' => ['nullable', 'string', 'max:80'],
             'employment_status' => ['required', Rule::in(['permanent', 'contract', 'part_time', 'intern'])],

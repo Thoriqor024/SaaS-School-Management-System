@@ -46,7 +46,7 @@ class EmployeeController extends Controller
             'filters' => $request->only(['search', 'school_id', 'branch_id', 'type', 'employment_status']),
             'schools' => OptionLists::schools($user),
             'branches' => OptionLists::branches($user),
-            'types' => ['teacher', 'staff', 'general'],
+            'types' => \App\Models\SystemSetting::current()->employee_types ?: ['teacher', 'staff', 'general'],
             'employmentStatuses' => ['permanent', 'contract', 'part_time', 'intern'],
             'counts' => [
                 'total' => Employee::query()->visibleTo($user)->count(),
@@ -154,7 +154,7 @@ class EmployeeController extends Controller
         return [
             'schools' => OptionLists::schools($user),
             'branches' => OptionLists::branches($user),
-            'types' => ['teacher', 'staff', 'general'],
+            'types' => \App\Models\SystemSetting::current()->employee_types ?: ['teacher', 'staff', 'general'],
             'employmentStatuses' => ['permanent', 'contract', 'part_time', 'intern'],
         ];
     }

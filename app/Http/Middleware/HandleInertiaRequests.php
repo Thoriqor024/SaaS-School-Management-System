@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -23,10 +24,17 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
+        $settings = SystemSetting::current();
 
         return [
             ...parent::share($request),
-            'appName' => config('app.name'),
+            'appName' => $settings->system_name ?: config('app.name'),
+            'systemSettings' => [
+                'system_name' => $settings->system_name,
+                'academic_year' => $settings->academic_year,
+                'logo_url' => $settings->logo_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($settings->logo_path) : null,
+                'favicon_url' => $settings->favicon_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($settings->favicon_path) : null,
+            ],
             // Token terbaru ikut setiap respons Inertia. Tag <meta> di dokumen
             // tidak ikut berubah saat Inertia berpindah halaman, jadi token di
             // sana bisa kedaluwarsa setelah sesi diperbarui (mis. sesudah login).
