@@ -73,7 +73,7 @@ class AccessSeeder extends Seeder
             [
                 'name' => 'Transport Manager',
                 'slug' => 'transport_manager',
-                'description' => 'Fleet, routes, drivers and passenger logs.',
+                'description' => 'Fleet and drivers.',
                 'level' => 60,
                 'permissions' => ['dashboard.view', 'transport.view', 'transport.manage', 'students.view', 'employees.view', 'reports.view'],
             ],

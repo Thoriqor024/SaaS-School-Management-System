@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { BarChart3, BookOpen, Boxes, Bus, FileDown, FileText, GraduationCap, HeartPulse, Printer, UsersRound, UtensilsCrossed } from 'lucide-react';
+import { BarChart3, BookOpen, Boxes, FileDown, FileText, GraduationCap, HeartPulse, Printer, UsersRound, UtensilsCrossed } from 'lucide-react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Bar, Card, CardHeader, PageHeader, Select } from '../../Components/ui';
 import { formatDate, formatDateTime, formatNumber } from '../../lib/format';
@@ -14,7 +14,6 @@ export default function Reports({
     employeesByType,
     assetsByCondition,
     assetsByCategory,
-    routeUtilization,
     libraryByCategory,
     clinicByDisposition,
     topComplaints,
@@ -55,7 +54,6 @@ export default function Reports({
                 <Metric icon={GraduationCap} label="Active students" value={summary.students} tone="brand" />
                 <Metric icon={UsersRound} label="Active employees" value={summary.employees} tone="sky" />
                 <Metric icon={Boxes} label="Asset units" value={summary.asset_units} tone="amber" />
-                <Metric icon={Bus} label="Active routes" value={summary.active_routes} hint={`${formatNumber(summary.passengers)} passengers`} tone="teal" />
                 <Metric icon={BookOpen} label="Book copies" value={summary.book_copies} hint={`${summary.active_loans} on loan`} tone="violet" />
             </div>
 
@@ -170,26 +168,6 @@ export default function Reports({
                     </div>
                 </Card>
 
-                <Card>
-                    <CardHeader title="Transport utilisation" description="Active passengers against vehicle capacity." />
-                    <div className="divide-y divide-slate-100">
-                        {routeUtilization.map((route) => (
-                            <div key={route.code} className="px-4 py-3 sm:px-5">
-                                <div className="flex items-center justify-between text-sm">
-                                    <span className="font-medium text-slate-700">{route.route}</span>
-                                    <span className="text-xs text-slate-500">{route.passengers}/{route.capacity || '—'}</span>
-                                </div>
-                                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                                    <div
-                                        className={`h-full rounded-full ${route.utilization > 90 ? 'bg-rose-500' : 'bg-teal-500'}`}
-                                        style={{ width: `${Math.min(100, route.utilization)}%` }}
-                                    />
-                                </div>
-                            </div>
-                        ))}
-                        {routeUtilization.length === 0 && <p className="px-4 py-4 text-xs text-slate-500">No routes yet.</p>}
-                    </div>
-                </Card>
 
                 <Card>
                     <CardHeader title="Clinic dispositions & top complaints" />
@@ -268,7 +246,6 @@ export default function Reports({
                     <div className="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5 lg:grid-cols-4">
                         <Activity icon={HeartPulse} label="Clinic visits (30 days)" value={formatNumber(summary.clinic_visits_30d)} />
                         <Activity icon={BookOpen} label="Active library loans" value={formatNumber(summary.active_loans)} />
-                        <Activity icon={Bus} label="Passengers on routes" value={formatNumber(summary.passengers)} />
                         <Activity icon={UtensilsCrossed} label="Meals (30 days)" value={formatNumber(summary.meals_served_30d)} />
                     </div>
                     <p className="border-t border-slate-100 px-4 py-3 text-[11px] text-slate-400 sm:px-5">

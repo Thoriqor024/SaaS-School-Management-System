@@ -14,8 +14,6 @@ use App\Models\LibraryMember;
 use App\Models\MealLog;
 use App\Models\School;
 use App\Models\Student;
-use App\Models\TransportPassenger;
-use App\Models\TransportRoute;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 
@@ -46,7 +44,6 @@ class ReportData
             'students' => Student::where('school_id', $school->id)->where('status', 'active')->count(),
             'employees' => Employee::where('school_id', $school->id)->where('is_active', true)->count(),
             'assets' => (int) Asset::where('school_id', $school->id)->sum('quantity'),
-            'routes' => TransportRoute::where('school_id', $school->id)->where('is_active', true)->count(),
             'books' => (int) Book::where('school_id', $school->id)->sum('total_copies'),
         ]);
 
@@ -76,20 +73,6 @@ class ReportData
             ->withCount(['assets' => fn ($q) => $scoped($q)])
             ->orderByDesc('assets_count')->limit(8)->get()
             ->map(fn ($category) => ['label' => $category->name, 'value' => $category->assets_count]);
-
-        $routeUtilization = $scoped(TransportRoute::query())
-            ->with('vehicle:id,capacity,plate_number')
-            ->withCount(['passengers' => fn ($q) => $q->where('is_active', true)])
-            ->orderByDesc('passengers_count')->limit(8)->get()
-            ->map(fn (TransportRoute $route) => [
-                'route' => $route->name,
-                'code' => $route->code,
-                'passengers' => $route->passengers_count,
-                'capacity' => $route->vehicle?->capacity ?? 0,
-                'utilization' => $route->vehicle?->capacity
-                    ? round(($route->passengers_count / $route->vehicle->capacity) * 100)
-                    : 0,
-            ]);
 
         $libraryByCategory = BookCategory::query()
             ->withCount(['books' => fn ($q) => $scoped($q)])
@@ -126,8 +109,6 @@ class ReportData
                 'students' => (clone $students)->where('status', 'active')->count(),
                 'employees' => (clone $employees)->where('is_active', true)->count(),
                 'asset_units' => (int) (clone $assets)->sum('quantity'),
-                'active_routes' => $scoped(TransportRoute::query())->where('is_active', true)->count(),
-                'passengers' => TransportPassenger::query()->whereHas('route', fn ($q) => $scoped($q))->where('is_active', true)->count(),
                 'book_copies' => (int) $scoped(Book::query())->sum('total_copies'),
                 'active_loans' => $scoped(BookLoan::query())->whereIn('status', ['borrowed', 'overdue'])->count(),
                 'clinic_visits_30d' => (clone $visits)->where('visit_date', '>=', Carbon::today()->subDays(30))->count(),
@@ -140,7 +121,6 @@ class ReportData
             'employeesByType' => $employeesByType,
             'assetsByCondition' => $assetsByCondition,
             'assetsByCategory' => $assetsByCategory,
-            'routeUtilization' => $routeUtilization,
             'libraryByCategory' => $libraryByCategory,
             'clinicByDisposition' => $clinicByDisposition,
             'topComplaints' => $topComplaints,

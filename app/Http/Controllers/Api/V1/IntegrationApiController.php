@@ -11,7 +11,6 @@ use App\Models\ClinicVisit;
 use App\Models\Employee;
 use App\Models\School;
 use App\Models\Student;
-use App\Models\TransportRoute;
 use App\Support\EmployeeRules;
 use App\Support\Media;
 use App\Support\StudentRules;
@@ -110,29 +109,6 @@ class IntegrationApiController extends Controller
         return response()->json($assets);
     }
 
-    public function routes(): JsonResponse
-    {
-        $routes = TransportRoute::query()
-            ->with(['vehicle:id,plate_number,capacity', 'driver:id,full_name', 'stops:id,transport_route_id,name,sequence,pickup_time'])
-            ->withCount(['passengers' => fn ($q) => $q->where('is_active', true)])
-            ->orderBy('name')
-            ->get()
-            ->map(fn (TransportRoute $route) => [
-                'id' => $route->id,
-                'code' => $route->code,
-                'name' => $route->name,
-                'school_id' => $route->school_id,
-                'branch_id' => $route->branch_id,
-                'vehicle' => $route->vehicle?->plate_number,
-                'capacity' => $route->vehicle?->capacity,
-                'driver' => $route->driver?->full_name,
-                'passengers' => $route->passengers_count,
-                'is_active' => $route->is_active,
-                'stops' => $route->stops,
-            ]);
-
-        return response()->json(['data' => $routes]);
-    }
 
     public function loans(Request $request): JsonResponse
     {
@@ -193,7 +169,6 @@ class IntegrationApiController extends Controller
                     'teachers' => Employee::where('type', 'teacher')->count(),
                     'active' => Employee::where('is_active', true)->count(),
                 ],
-                'active_transport_routes' => TransportRoute::where('is_active', true)->count(),
                 'assets' => Asset::count(),
                 'active_library_loans' => BookLoan::whereIn('status', ['borrowed', 'overdue'])->count(),
                 'clinic_visits_30d' => ClinicVisit::where('visit_date', '>=', now()->subDays(30))->count(),
