@@ -17,6 +17,7 @@ use App\Support\Media;
 use App\Support\StudentRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 
 class IntegrationApiController extends Controller
@@ -137,7 +138,10 @@ class IntegrationApiController extends Controller
     {
         $loans = BookLoan::query()
             ->with(['book:id,title,barcode', 'member:id,member_code,member_type,student_id,employee_id'])
-            ->when($request->input('status'), fn ($q, $v) => $q->where('status', $v))
+            ->when($request->input('status') === 'overdue', fn ($q) => $q
+                ->whereIn('status', ['borrowed', 'overdue'])
+                ->whereDate('due_at', '<', Carbon::today()))
+            ->when($request->input('status') && $request->input('status') !== 'overdue', fn ($q, $v) => $q->where('status', $v))
             ->latest('borrowed_at')
             ->paginate($request->integer('per_page', 50))
             ->through(fn (BookLoan $loan) => [
@@ -148,7 +152,7 @@ class IntegrationApiController extends Controller
                 'borrowed_at' => $loan->borrowed_at?->toDateString(),
                 'due_at' => $loan->due_at?->toDateString(),
                 'returned_at' => $loan->returned_at?->toDateString(),
-                'status' => $loan->status,
+                'status' => $loan->isOverdue() ? 'overdue' : $loan->status,
             ]);
 
         return response()->json($loans);

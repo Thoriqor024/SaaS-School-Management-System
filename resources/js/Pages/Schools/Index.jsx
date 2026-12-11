@@ -233,7 +233,7 @@ function SchoolModal({ school, onClose }) {
                 </Field>
                 <Field label="Level" error={errors.level}>
                     <Select value={data.level} onChange={(e) => setData('level', e.target.value)}>
-                        {['K-12', 'K-9', 'Elementary', 'Secondary', 'Vocational'].map((level) => (
+                        {['Pondok Pesantren', 'Madrasah Tsanawiah', 'Menengah Atas', 'Madrasah Aliah'].map((level) => (
                             <option key={level} value={level}>{level}</option>
                         ))}
                     </Select>
