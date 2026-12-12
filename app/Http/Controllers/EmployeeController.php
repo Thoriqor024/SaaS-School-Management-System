@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\HandlesPhotos;
+use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\SystemSetting;
 use App\Support\EmployeeRules;
@@ -104,7 +105,28 @@ class EmployeeController extends Controller
             'disposition' => $visit->disposition,
         ]);
 
+        // Attendance hangs off the login account, so link it through both keys.
+        $attendance = $request->user()->hasPermission('attendance.view')
+            ? Attendance::query()
+                ->where(fn ($query) => $query
+                    ->where('employee_id', $employee->id)
+                    ->when($employee->user, fn ($q, $user) => $q->orWhere('user_id', $user->id)))
+                ->orderByDesc('work_date')
+                ->limit(10)
+                ->get()
+                ->map(fn (Attendance $row) => [
+                    'id' => $row->id,
+                    'work_date' => $row->work_date?->toDateString(),
+                    'status' => $row->status,
+                    'check_in_at' => $row->check_in_at?->toIso8601String(),
+                    'check_out_at' => $row->check_out_at?->toIso8601String(),
+                    'late_minutes' => $row->late_minutes,
+                    'notes' => $row->notes,
+                ])
+            : collect();
+
         return Inertia::render('Employees/Show', [
+            'attendance' => $attendance,
             'employee' => [
                 ...$employee->only([
                     'id', 'employee_number', 'full_name', 'nickname', 'gender', 'birth_place',
@@ -172,6 +194,6 @@ class EmployeeController extends Controller
 
     protected function validated(Request $request, ?Employee $employee = null): array
     {
-        return $request->validate(EmployeeRules::rules($employee));
+        return $request->validate(EmployeeRules::rules($employee), EmployeeRules::messages());
     }
 }

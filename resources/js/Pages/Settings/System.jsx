@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Card, Field, Input, PageHeader, Textarea } from '../../Components/ui';
+import { compressImage } from '../../lib/image';
 
 export default function System({ settings }) {
     const { data, setData, post, processing, errors, reset, recentlySuccessful } = useForm({
@@ -56,20 +57,20 @@ export default function System({ settings }) {
                     <Field label="Tipe pegawai (pisahkan dengan koma)" error={errors.employee_types}>
                         <Input value={data.employee_types} onChange={(e) => setData('employee_types', e.target.value)} />
                     </Field>
-                    <Field label="Logo" error={errors.logo} hint="JPG, PNG, WEBP, atau SVG. Maksimal 2 MB.">
+                    <Field label="Logo" error={errors.logo} hint="JPG, PNG, WEBP, SVG, atau GIF. Maksimal 2 MB. Gambar besar diperkecil otomatis.">
                         <Input
                             key={`logo-${fileKey}`}
                             type="file"
                             accept="image/*"
-                            onChange={(e) => setData('logo', e.target.files?.[0] ?? null)}
+                            onChange={async (e) => setData('logo', await compressImage(e.target.files?.[0] ?? null))}
                         />
                         {settings.logo_url && <img src={settings.logo_url} alt="Logo" className="mt-2 h-12" />}
                     </Field>
-                    <Field label="Favicon" error={errors.favicon} hint="ICO, PNG, atau SVG. Maksimal 512 KB.">
+                    <Field label="Favicon" error={errors.favicon} hint="ICO, PNG, JPG, WEBP, atau SVG. Maksimal 1 MB.">
                         <Input
                             key={`favicon-${fileKey}`}
                             type="file"
-                            accept=".ico,.png,.svg"
+                            accept=".ico,.png,.jpg,.jpeg,.webp,.svg"
                             onChange={(e) => setData('favicon', e.target.files?.[0] ?? null)}
                         />
                         {settings.favicon_url && <img src={settings.favicon_url} alt="Favicon" className="mt-2 h-8" />}

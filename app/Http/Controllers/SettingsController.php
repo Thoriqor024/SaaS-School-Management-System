@@ -41,11 +41,20 @@ class SettingsController extends Controller
             'work_start_time' => ['nullable', 'date_format:H:i'],
             'work_end_time' => ['nullable', 'date_format:H:i'],
             'employee_types' => ['nullable', 'string', 'max:500'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
-            'favicon' => ['nullable', 'file', 'mimes:ico,png,svg', 'max:512'],
+            'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg,gif', 'max:2048'],
+            'favicon' => ['nullable', 'file', 'mimes:ico,png,jpg,jpeg,webp,gif,svg', 'max:1024'],
             'seo_title' => ['nullable', 'string', 'max:160'],
             'seo_description' => ['nullable', 'string', 'max:500'],
             'seo_keywords' => ['nullable', 'string', 'max:500'],
+        ], [
+            // PHP drops a file that is over its own upload limit, so say what
+            // happened instead of the generic "failed to upload" message.
+            'logo.uploaded' => 'Logo gagal diunggah. Ukuran file melebihi batas server.',
+            'logo.mimes' => 'Logo harus berupa JPG, PNG, WEBP, SVG, atau GIF.',
+            'logo.max' => 'Ukuran logo maksimal 2 MB.',
+            'favicon.uploaded' => 'Favicon gagal diunggah. Ukuran file melebihi batas server.',
+            'favicon.mimes' => 'Favicon harus berupa ICO, PNG, JPG, WEBP, atau SVG.',
+            'favicon.max' => 'Ukuran favicon maksimal 1 MB.',
         ]);
 
         if ($request->hasFile('logo')) {

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Asset;
 use App\Models\AssetCategory;
+use App\Models\Attendance;
 use App\Models\Book;
 use App\Models\BookCategory;
 use App\Models\BookLoan;
@@ -35,6 +36,7 @@ class ReportData
 
         $students = $scoped(Student::query());
         $employees = $scoped(Employee::query());
+        $attendance = $scoped(Attendance::query());
         $assets = $scoped(Asset::query());
         $visits = $scoped(ClinicVisit::query());
         $meals = $scoped(MealLog::query());
@@ -113,6 +115,29 @@ class ReportData
             ];
         });
 
+        // Self attendance across the last week, split the same way as the dashboard.
+        $attendanceTrend = collect(range(6, 0))->map(function (int $daysAgo) use ($attendance) {
+            $day = Carbon::today()->subDays($daysAgo);
+            $base = (clone $attendance)->whereDate('work_date', $day);
+
+            return [
+                'label' => $day->format('D'),
+                'date' => $day->toDateString(),
+                'present' => (clone $base)->whereIn('status', ['present', 'remote'])->count(),
+                'late' => (clone $base)->where('status', 'late')->count(),
+                'leave' => (clone $base)->whereIn('status', ['sick', 'leave', 'holiday'])->count(),
+            ];
+        });
+
+        $attendanceByStatus = (clone $attendance)
+            ->where('work_date', '>=', Carbon::today()->subDays(30)->toDateString())
+            ->selectRaw('status, count(*) as total')->groupBy('status')->orderByDesc('total')->get()
+            ->map(fn ($row) => [
+                'status' => $row->status,
+                'label' => Str::headline($row->status),
+                'value' => (int) $row->total,
+            ]);
+
         $libraryByCategorySummary = LibraryMember::query()->visibleTo($user)->count();
         $lowStockItems = CafeteriaInventoryItem::query()->visibleTo($user)
             ->whereColumn('quantity', '<=', 'min_quantity')->count();
@@ -140,6 +165,8 @@ class ReportData
             'clinicByDisposition' => $clinicByDisposition,
             'topComplaints' => $topComplaints,
             'mealTrend' => $mealTrend,
+            'attendanceTrend' => $attendanceTrend,
+            'attendanceByStatus' => $attendanceByStatus,
             'generatedAt' => now()->toIso8601String(),
             'context' => [
                 'school' => $schoolId ? $schools->firstWhere('id', $schoolId)?->name : null,

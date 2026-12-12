@@ -61,6 +61,18 @@ class ReportExportController extends Controller
             fputcsv($out, []);
 
 
+            fputcsv($out, ['Attendance last 7 days', 'Present', 'Late', 'Sick / leave']);
+            foreach ($data['attendanceTrend'] as $row) {
+                fputcsv($out, [$row['date'], $row['present'], $row['late'], $row['leave']]);
+            }
+            fputcsv($out, []);
+
+            fputcsv($out, ['Attendance by status (30 days)', 'Total']);
+            foreach ($data['attendanceByStatus'] as $row) {
+                fputcsv($out, [$row['label'], $row['value']]);
+            }
+            fputcsv($out, []);
+
             fputcsv($out, ['Clinic disposition', 'Visits']);
             foreach ($data['clinicByDisposition'] as $row) {
                 fputcsv($out, [$row['label'], $row['value']]);

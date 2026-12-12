@@ -112,6 +112,25 @@ class SystemSettingsTest extends TestCase
         Storage::disk('public')->assertExists($settings->logo_path);
     }
 
+    public function test_logo_and_jpeg_favicon_are_saved_together(): void
+    {
+        $this->actingAs($this->admin());
+
+        // The same artwork is often used for both fields. A JPEG favicon used to
+        // fail validation and block the logo as well.
+        $this->post('/settings/system', [
+            'system_name' => 'SiswaHub Logo',
+            'logo' => UploadedFile::fake()->create('logo.jpg', 40, 'image/jpeg'),
+            'favicon' => UploadedFile::fake()->create('favicon.jpg', 10, 'image/jpeg'),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $settings = SystemSetting::current()->fresh();
+        $this->assertNotNull($settings->logo_path);
+        $this->assertNotNull($settings->favicon_path);
+        Storage::disk('public')->assertExists($settings->logo_path);
+        Storage::disk('public')->assertExists($settings->favicon_path);
+    }
+
     public function test_saved_settings_are_shared_with_every_page(): void
     {
         $this->actingAs($this->admin());
@@ -127,8 +146,8 @@ class SystemSettingsTest extends TestCase
 
         $this->assertSame('SiswaHub Baru', $page['props']['appName']);
         $this->assertSame('2027/2028', $page['props']['systemSettings']['academic_year']);
-        $this->assertStringStartsWith('/storage/photos/system/', $page['props']['systemSettings']['logo_url']);
-        $this->assertStringStartsWith('/storage/photos/system/', $page['props']['systemSettings']['favicon_url']);
+        $this->assertStringStartsWith('/media/photos/system/', $page['props']['systemSettings']['logo_url']);
+        $this->assertStringStartsWith('/media/photos/system/', $page['props']['systemSettings']['favicon_url']);
     }
 
     public function test_employee_page_counts_and_filters_use_employee_types_from_settings(): void

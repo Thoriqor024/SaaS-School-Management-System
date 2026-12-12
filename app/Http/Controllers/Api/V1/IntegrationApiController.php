@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Concerns\HandlesPhotos;
 use App\Http\Controllers\Controller;
 use App\Models\Asset;
+use App\Models\Attendance;
 use App\Models\BookLoan;
 use App\Models\Branch;
 use App\Models\ClinicVisit;
@@ -154,6 +155,48 @@ class IntegrationApiController extends Controller
         return response()->json($visits);
     }
 
+    public function attendance(Request $request): JsonResponse
+    {
+        $request->validate([
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'school_id' => ['nullable', 'uuid'],
+            'status' => ['nullable', 'string'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date'],
+        ]);
+
+        $rows = Attendance::query()
+            ->with(['user:id,name,job_title', 'employee:id,full_name,type,position'])
+            ->when($request->input('school_id'), fn ($q, $v) => $q->where('school_id', $v))
+            ->when($request->input('status'), fn ($q, $v) => $q->where('status', $v))
+            ->when($request->input('from'), fn ($q, $v) => $q->whereDate('work_date', '>=', $v))
+            ->when($request->input('to'), fn ($q, $v) => $q->whereDate('work_date', '<=', $v))
+            ->orderByDesc('work_date')
+            ->orderByDesc('check_in_at')
+            ->paginate($request->integer('per_page', 50))
+            ->through(fn (Attendance $row) => [
+                'id' => $row->id,
+                'user_id' => $row->user_id,
+                'user_name' => $row->user?->name,
+                'job_title' => $row->user?->job_title,
+                'employee_id' => $row->employee_id,
+                'employee_name' => $row->employee?->full_name,
+                'employee_type' => $row->employee?->type,
+                'position' => $row->employee?->position,
+                'school_id' => $row->school_id,
+                'branch_id' => $row->branch_id,
+                'work_date' => $row->work_date?->toDateString(),
+                'status' => $row->status,
+                'check_in_at' => $row->check_in_at?->toIso8601String(),
+                'check_out_at' => $row->check_out_at?->toIso8601String(),
+                'late_minutes' => $row->late_minutes,
+                'notes' => $row->notes,
+                'is_complete' => $row->isComplete(),
+            ]);
+
+        return response()->json($rows);
+    }
+
     public function summary(): JsonResponse
     {
         return response()->json([
@@ -179,7 +222,7 @@ class IntegrationApiController extends Controller
 
     public function storeStudent(Request $request): JsonResponse
     {
-        $data = Validator::make($request->all(), StudentRules::rules())->validate();
+        $data = Validator::make($request->all(), StudentRules::rules(), StudentRules::messages())->validate();
 
         $student = Student::create($this->writable($request, $data, 'photos/students', null));
 
@@ -189,7 +232,7 @@ class IntegrationApiController extends Controller
     public function updateStudent(Request $request, Student $student): JsonResponse
     {
         $existing = collect($student->getAttributes())->only(array_keys(StudentRules::rules($student)))->all();
-        $data = Validator::make([...$existing, ...$request->all()], StudentRules::rules($student))->validate();
+        $data = Validator::make([...$existing, ...$request->all()], StudentRules::rules($student), StudentRules::messages())->validate();
 
         $student->update($this->writable($request, $data, 'photos/students', $student->photo_path));
 
@@ -205,7 +248,7 @@ class IntegrationApiController extends Controller
 
     public function storeEmployee(Request $request): JsonResponse
     {
-        $data = Validator::make($request->all(), EmployeeRules::rules())->validate();
+        $data = Validator::make($request->all(), EmployeeRules::rules(), EmployeeRules::messages())->validate();
 
         $employee = Employee::create($this->writable($request, $data, 'photos/employees', null));
 
@@ -215,7 +258,7 @@ class IntegrationApiController extends Controller
     public function updateEmployee(Request $request, Employee $employee): JsonResponse
     {
         $existing = collect($employee->getAttributes())->only(array_keys(EmployeeRules::rules($employee)))->all();
-        $data = Validator::make([...$existing, ...$request->all()], EmployeeRules::rules($employee))->validate();
+        $data = Validator::make([...$existing, ...$request->all()], EmployeeRules::rules($employee), EmployeeRules::messages())->validate();
 
         $employee->update($this->writable($request, $data, 'photos/employees', $employee->photo_path));
 

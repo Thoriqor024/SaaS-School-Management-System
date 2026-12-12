@@ -94,6 +94,39 @@
     <table class="two">
         <tr>
             <td>
+                <h2>Attendance · last 7 days</h2>
+                <table class="data">
+                    <thead>
+                        <tr><th>Date</th><th class="num">Present</th><th class="num">Late</th><th class="num">Sick / leave</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($attendanceTrend as $row)
+                            <tr>
+                                <td>{{ \Illuminate\Support\Carbon::parse($row['date'])->format('d M') }}</td>
+                                <td class="num">{{ number_format($row['present']) }}</td>
+                                <td class="num">{{ number_format($row['late']) }}</td>
+                                <td class="num">{{ number_format($row['leave']) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </td>
+            <td>
+                <h2>Attendance by status · 30 days</h2>
+                <table class="data">
+                    <tbody>
+                        @foreach ($attendanceByStatus as $row)
+                            <tr><td>{{ $row['label'] }}</td><td class="num">{{ number_format($row['value']) }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <table class="two">
+        <tr>
+            <td>
                 <h2>Clinic dispositions</h2>
                 <table class="data">
                     <tbody>

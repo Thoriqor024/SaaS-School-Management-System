@@ -38,11 +38,28 @@ class ApiTest extends TestCase
             '/api/v1/assets?per_page=2',
             '/api/v1/library/loans?per_page=2',
             '/api/v1/clinic/visits?per_page=2',
+            '/api/v1/attendance?per_page=2',
             '/api/v1/dashboard/summary',
         ];
 
         foreach ($endpoints as $endpoint) {
             $this->api()->getJson($endpoint)->assertOk()->assertJsonStructure(['data']);
+        }
+    }
+
+    public function test_attendance_endpoint_returns_the_seeded_records(): void
+    {
+        $page = $this->api()->getJson('/api/v1/attendance?per_page=2')->assertOk()->json();
+
+        $this->assertCount(2, $page['data']);
+        // The seeder only fills past weekdays, never today.
+        $this->assertNotSame(now()->toDateString(), $page['data'][0]['work_date']);
+        $this->assertArrayHasKey('status', $page['data'][0]);
+        $this->assertArrayHasKey('check_in_at', $page['data'][0]);
+
+        $sick = $this->api()->getJson('/api/v1/attendance?status=sick&per_page=5')->assertOk()->json('data');
+        foreach ($sick as $row) {
+            $this->assertSame('sick', $row['status']);
         }
     }
 

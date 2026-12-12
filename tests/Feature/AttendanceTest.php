@@ -15,6 +15,8 @@ class AttendanceTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+        // The sample seeder fills past days; these tests start from a clean table.
+        Attendance::query()->delete();
     }
 
     private function user(string $email): User
@@ -136,6 +138,64 @@ class AttendanceTest extends TestCase
         $this->put('/attendance/'.$row->id, [
             'check_in_at' => now()->subHours(3)->toDateTimeString(),
         ])->assertForbidden();
+    }
+
+    public function test_sample_attendance_is_seeded_without_today(): void
+    {
+        $this->seed(\Database\Seeders\AttendanceSeeder::class);
+
+        $this->assertGreaterThan(0, Attendance::count());
+        $this->assertSame(0, Attendance::query()->whereDate('work_date', now()->toDateString())->count());
+        $this->assertSame(0, Attendance::query()->where('status', 'absent')->count());
+    }
+
+    public function test_reports_include_the_attendance_trend_and_status_recap(): void
+    {
+        $hr = $this->user('hr@siswahub.test');
+        Attendance::create([
+            'user_id' => $hr->id,
+            'school_id' => $hr->school_id,
+            'branch_id' => $hr->branch_id,
+            'work_date' => now()->subDay()->toDateString(),
+            'status' => 'late',
+            'check_in_at' => now()->subDay()->setTime(8, 15),
+            'late_minutes' => 15,
+            'source' => 'self',
+        ]);
+
+        $this->actingAs($this->user('admin@siswahub.test'));
+        $props = $this->get('/reports')->assertOk()->viewData('page')['props'];
+
+        $this->assertCount(7, $props['attendanceTrend']);
+        $this->assertSame(1, collect($props['attendanceTrend'])->sum('late'));
+        $this->assertSame('Late', collect($props['attendanceByStatus'])->firstWhere('status', 'late')['label']);
+
+        $this->get('/reports/export?format=csv')->assertOk();
+        $this->get('/reports/export?format=pdf')->assertOk();
+    }
+
+    public function test_employee_profile_shows_linked_attendance_history(): void
+    {
+        $hr = $this->user('hr@siswahub.test');
+        $employee = \App\Models\Employee::where('type', 'staff')->firstOrFail();
+        $hr->update(['employee_id' => $employee->id]);
+
+        Attendance::create([
+            'user_id' => $hr->id,
+            'employee_id' => $employee->id,
+            'school_id' => $hr->school_id,
+            'work_date' => now()->subDay()->toDateString(),
+            'status' => 'present',
+            'check_in_at' => now()->subDay()->setTime(7, 50),
+            'check_out_at' => now()->subDay()->setTime(16, 5),
+            'source' => 'self',
+        ]);
+
+        $this->actingAs($this->user('admin@siswahub.test'));
+        $props = $this->get('/employees/'.$employee->id)->assertOk()->viewData('page')['props'];
+
+        $this->assertCount(1, $props['attendance']);
+        $this->assertSame('present', $props['attendance'][0]['status']);
     }
 
     public function test_dashboard_shows_today_attendance_and_the_seven_day_trend(): void

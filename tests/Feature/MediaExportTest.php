@@ -50,7 +50,7 @@ class MediaExportTest extends TestCase
         $storedPath = $student->photo_path;
 
         $profile = $this->get('/students/'.$student->id)->assertOk()->viewData('page')['props'];
-        $this->assertStringStartsWith('/storage/photos/students/', $profile['student']['photo_url']);
+        $this->assertStringStartsWith('/media/photos/students/', $profile['student']['photo_url']);
 
         $this->put('/students/'.$student->id, [
             'school_id' => $school->id, 'full_name' => 'Photo Student',
@@ -96,7 +96,7 @@ class MediaExportTest extends TestCase
         $this->assertNotNull($oldPath);
 
         $edit = $this->get('/employees/'.$employee->id.'/edit')->assertOk()->viewData('page')['props'];
-        $this->assertStringStartsWith('/storage/photos/employees/', $edit['employee']['photo_url']);
+        $this->assertStringStartsWith('/media/photos/employees/', $edit['employee']['photo_url']);
 
         $this->post('/employees/'.$employee->id, [
             '_method' => 'put',
@@ -109,6 +109,15 @@ class MediaExportTest extends TestCase
         $this->assertNotSame($oldPath, $employee->photo_path);
         Storage::disk('public')->assertExists($employee->photo_path);
         Storage::disk('public')->assertMissing($oldPath);
+    }
+
+    public function test_uploaded_files_are_served_without_a_storage_symlink(): void
+    {
+        Storage::disk('public')->put('photos/system/logo.png', 'image-bytes');
+
+        $this->get('/media/photos/system/logo.png')->assertOk();
+        $this->get('/media/photos/system/missing.png')->assertNotFound();
+        $this->get('/media/../.env')->assertNotFound();
     }
 
     public function test_barcode_and_qr_labels_render_and_scan_finds_the_record(): void

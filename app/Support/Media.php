@@ -60,7 +60,8 @@ class Media
 
     public static function photoUrl(?string $path): ?string
     {
-        return $path ? '/storage/'.ltrim($path, '/') : null;
+        // Own route, so images load even when `storage:link` is missing.
+        return $path ? '/media/'.ltrim($path, '/') : null;
     }
 
     /**

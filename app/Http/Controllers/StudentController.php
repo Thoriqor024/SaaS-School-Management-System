@@ -197,6 +197,6 @@ class StudentController extends Controller
 
     protected function validated(Request $request, ?Student $student = null): array
     {
-        return $request->validate(StudentRules::rules($student));
+        return $request->validate(StudentRules::rules($student), StudentRules::messages());
     }
 }

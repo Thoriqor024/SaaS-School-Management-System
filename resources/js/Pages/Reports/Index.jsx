@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { BarChart3, BookOpen, Boxes, FileDown, FileText, GraduationCap, HeartPulse, Printer, UsersRound, UtensilsCrossed } from 'lucide-react';
+import { BookOpen, Boxes, CalendarCheck, FileDown, FileText, GraduationCap, HeartPulse, Printer, UsersRound, UtensilsCrossed } from 'lucide-react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Bar, Card, CardHeader, PageHeader, Select } from '../../Components/ui';
 import { formatDate, formatDateTime, formatNumber } from '../../lib/format';
@@ -18,10 +18,13 @@ export default function Reports({
     clinicByDisposition,
     topComplaints,
     mealTrend,
+    attendanceTrend,
+    attendanceByStatus,
     generatedAt,
 }) {
     const maxGrade = Math.max(1, ...byGrade.map((item) => item.value));
     const maxMeal = Math.max(1, ...mealTrend.map((day) => Math.max(day.students, day.staff)));
+    const maxAttendance = Math.max(1, ...attendanceTrend.map((day) => Math.max(day.present, day.late)));
 
     const changeSchool = (value) => {
         router.get('/reports', value ? { school_id: value } : {}, { preserveState: true, preserveScroll: true, replace: true });
@@ -186,6 +189,42 @@ export default function Reports({
                                 </div>
                             ))}
                         </div>
+                    </div>
+                </Card>
+
+                <Card>
+                    <CardHeader title="Attendance · last 7 days" description="Recorded self attendance per day." />
+                    <div className="space-y-3 px-4 py-4 sm:px-5">
+                        {attendanceTrend.map((day) => (
+                            <div key={day.date} className="grid grid-cols-[2.5rem_1fr] items-center gap-2">
+                                <span className="text-[11px] font-medium text-slate-500">{day.label}</span>
+                                <div className="space-y-1">
+                                    <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                                        <div className="h-full rounded-full bg-emerald-500" style={{ width: `${(day.present / maxAttendance) * 100}%` }} />
+                                    </div>
+                                    <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                                        <div className="h-full rounded-full bg-amber-500" style={{ width: `${(day.late / maxAttendance) * 100}%` }} />
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                        <p className="text-[11px] text-slate-400">Green: present / remote · amber: late</p>
+                    </div>
+                </Card>
+
+                <Card>
+                    <CardHeader title="Attendance by status · 30 days" />
+                    <div className="space-y-3 px-4 py-4 sm:px-5">
+                        {attendanceByStatus.map((item) => (
+                            <Bar
+                                key={item.status}
+                                label={item.label}
+                                value={item.value}
+                                max={Math.max(1, ...attendanceByStatus.map((entry) => entry.value))}
+                                tone="bg-teal-500"
+                            />
+                        ))}
+                        {attendanceByStatus.length === 0 && <p className="text-xs text-slate-500">No attendance data.</p>}
                     </div>
                 </Card>
 
