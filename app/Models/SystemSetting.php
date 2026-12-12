@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 class SystemSetting extends Model
 {
     protected $fillable = [
-        'system_name', 'academic_year', 'employee_types', 'logo_path', 'favicon_path',
-        'seo_title', 'seo_description', 'seo_keywords',
+        'system_name', 'academic_year', 'work_start_time', 'work_end_time', 'employee_types',
+        'logo_path', 'favicon_path', 'seo_title', 'seo_description', 'seo_keywords',
     ];
 
     protected function casts(): array

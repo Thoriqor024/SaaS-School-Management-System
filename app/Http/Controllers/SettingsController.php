@@ -19,6 +19,8 @@ class SettingsController extends Controller
             'settings' => [
                 'system_name' => $settings->system_name,
                 'academic_year' => $settings->academic_year,
+                'work_start_time' => $settings->work_start_time ?: '08:00',
+                'work_end_time' => $settings->work_end_time ?: '16:00',
                 'employee_types' => implode(', ', $settings->employee_types ?? ['teacher', 'staff', 'general']),
                 'logo_url' => Media::photoUrl($settings->logo_path),
                 'favicon_url' => Media::photoUrl($settings->favicon_path),
@@ -36,6 +38,8 @@ class SettingsController extends Controller
         $data = $request->validate([
             'system_name' => ['required', 'string', 'max:120'],
             'academic_year' => ['nullable', 'string', 'max:32'],
+            'work_start_time' => ['nullable', 'date_format:H:i'],
+            'work_end_time' => ['nullable', 'date_format:H:i'],
             'employee_types' => ['nullable', 'string', 'max:500'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
             'favicon' => ['nullable', 'file', 'mimes:ico,png,svg', 'max:512'],
@@ -54,6 +58,8 @@ class SettingsController extends Controller
 
         $settings->system_name = $data['system_name'];
         $settings->academic_year = $data['academic_year'] ?? null;
+        $settings->work_start_time = $data['work_start_time'] ?? '08:00';
+        $settings->work_end_time = $data['work_end_time'] ?? '16:00';
         $settings->employee_types = ($data['employee_types'] ?? null)
             ? array_map('trim', explode(',', $data['employee_types']))
             : null;

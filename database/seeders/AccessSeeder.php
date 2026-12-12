@@ -16,6 +16,7 @@ class AccessSeeder extends Seeder
             ['Manage students', 'students.manage', 'students'],
             ['View employees', 'employees.view', 'employees'],
             ['Manage employees', 'employees.manage', 'employees'],
+            ['View attendance recap', 'attendance.view', 'attendance'],
             ['Manage login accounts & roles', 'users.manage', 'access'],
             ['Manage schools & branches', 'schools.manage', 'schools'],
             ['View assets', 'assets.view', 'assets'],
@@ -61,7 +62,7 @@ class AccessSeeder extends Seeder
                 'slug' => 'hr_manager',
                 'description' => 'Owns the global student and employee master data.',
                 'level' => 70,
-                'permissions' => ['dashboard.view', 'students.view', 'students.manage', 'employees.view', 'employees.manage', 'users.manage', 'reports.view', 'integrations.view'],
+                'permissions' => ['dashboard.view', 'students.view', 'students.manage', 'employees.view', 'employees.manage', 'attendance.view', 'users.manage', 'reports.view', 'integrations.view'],
             ],
             [
                 'name' => 'Asset Manager',
@@ -89,7 +90,7 @@ class AccessSeeder extends Seeder
                 'slug' => 'tu',
                 'description' => 'Tata Usaha: physical inventory, equipment condition and locations across every school.',
                 'level' => 60,
-                'permissions' => ['dashboard.view', 'assets.view', 'assets.manage', 'reports.view'],
+                'permissions' => ['dashboard.view', 'assets.view', 'assets.manage', 'attendance.view', 'reports.view'],
             ],
             [
                 'name' => 'Petugas PPDB',

@@ -1,0 +1,152 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Attendance;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AttendanceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+    }
+
+    private function user(string $email): User
+    {
+        return User::where('email', $email)->firstOrFail();
+    }
+
+    public function test_included_account_can_check_in_and_out(): void
+    {
+        $hr = $this->user('hr@siswahub.test');
+        $this->actingAs($hr);
+
+        $this->post('/attendance/check-in')->assertRedirect()->assertSessionHasNoErrors();
+
+        $row = Attendance::where('user_id', $hr->id)->firstOrFail();
+        $this->assertNotNull($row->check_in_at);
+        $this->assertNull($row->check_out_at);
+        $this->assertContains($row->status, ['present', 'late']);
+        $this->assertSame(now()->toDateString(), $row->work_date->toDateString());
+
+        $this->post('/attendance/check-out')->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertNotNull($row->refresh()->check_out_at);
+        $this->assertTrue($row->isComplete());
+    }
+
+    public function test_second_check_in_on_the_same_day_is_refused(): void
+    {
+        $hr = $this->user('hr@siswahub.test');
+        $this->actingAs($hr);
+
+        $this->post('/attendance/check-in')->assertRedirect();
+        $this->post('/attendance/check-in')->assertRedirect()->assertSessionHas('error');
+
+        $this->assertSame(1, Attendance::where('user_id', $hr->id)->count());
+    }
+
+    public function test_check_out_is_refused_after_twenty_four_hours(): void
+    {
+        $hr = $this->user('hr@siswahub.test');
+        $this->actingAs($hr);
+
+        Attendance::create([
+            'user_id' => $hr->id,
+            'work_date' => now()->subDay()->toDateString(),
+            'status' => 'present',
+            'check_in_at' => now()->subHours(25),
+            'source' => 'self',
+        ]);
+
+        $this->post('/attendance/check-out')->assertRedirect()->assertSessionHas('error');
+
+        $this->assertNull(Attendance::where('user_id', $hr->id)->firstOrFail()->check_out_at);
+    }
+
+    public function test_teacher_and_super_admin_are_excluded(): void
+    {
+        foreach (['teacher@siswahub.test', 'admin@siswahub.test'] as $email) {
+            $this->actingAs($this->user($email));
+
+            $this->get('/attendance/me')->assertForbidden();
+            $this->post('/attendance/check-in')->assertForbidden();
+            $this->post('/attendance/leave', ['status' => 'sick', 'notes' => 'Demam'])->assertForbidden();
+        }
+
+        $this->assertSame(0, Attendance::count());
+    }
+
+    public function test_leave_needs_a_note_and_has_no_times(): void
+    {
+        $hr = $this->user('hr@siswahub.test');
+        $this->actingAs($hr);
+
+        $this->post('/attendance/leave', ['status' => 'sick', 'notes' => ''])
+            ->assertSessionHasErrors(['notes']);
+
+        $this->assertSame(0, Attendance::count());
+
+        $this->post('/attendance/leave', ['status' => 'sick', 'notes' => 'Demam tinggi'])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $row = Attendance::where('user_id', $hr->id)->firstOrFail();
+        $this->assertSame('sick', $row->status);
+        $this->assertNull($row->check_in_at);
+        $this->assertNull($row->check_out_at);
+        $this->assertSame('Demam tinggi', $row->notes);
+    }
+
+    public function test_a_missing_day_never_creates_an_absent_row(): void
+    {
+        $hr = $this->user('hr@siswahub.test');
+        $this->actingAs($hr);
+
+        $this->get('/attendance/me')->assertOk();
+
+        $this->assertSame(0, Attendance::query()->where('status', 'absent')->count());
+        $this->assertSame(0, Attendance::count());
+    }
+
+    public function test_owner_can_fix_times_but_another_account_cannot(): void
+    {
+        $hr = $this->user('hr@siswahub.test');
+        $this->actingAs($hr);
+
+        $this->post('/attendance/check-in')->assertRedirect();
+        $row = Attendance::where('user_id', $hr->id)->firstOrFail();
+
+        $this->put('/attendance/'.$row->id, [
+            'check_in_at' => now()->subHours(2)->toDateTimeString(),
+            'check_out_at' => now()->subHour()->toDateTimeString(),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $row->refresh();
+        $this->assertTrue($row->isComplete());
+        $this->assertSame(60, (int) $row->check_in_at->diffInMinutes($row->check_out_at));
+
+        $this->actingAs($this->user('principal@siswahub.test'));
+        $this->put('/attendance/'.$row->id, [
+            'check_in_at' => now()->subHours(3)->toDateTimeString(),
+        ])->assertForbidden();
+    }
+
+    public function test_recap_needs_the_view_permission_and_lists_recorded_rows_only(): void
+    {
+        $hr = $this->user('hr@siswahub.test');
+        $this->actingAs($hr);
+        $this->post('/attendance/check-in')->assertRedirect();
+
+        $this->get('/attendance')->assertOk()->assertSee($hr->name);
+
+        $this->actingAs($this->user('cafeteria@siswahub.test'));
+        $this->get('/attendance')->assertForbidden();
+    }
+}

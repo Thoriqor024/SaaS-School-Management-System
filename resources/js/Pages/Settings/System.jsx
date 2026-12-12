@@ -8,6 +8,8 @@ export default function System({ settings }) {
     const { data, setData, post, processing, errors, reset, recentlySuccessful } = useForm({
         system_name: settings.system_name ?? '',
         academic_year: settings.academic_year ?? '',
+        work_start_time: settings.work_start_time ?? '08:00',
+        work_end_time: settings.work_end_time ?? '16:00',
         employee_types: settings.employee_types ?? '',
         seo_title: settings.seo_title ?? '',
         seo_description: settings.seo_description ?? '',
@@ -43,6 +45,14 @@ export default function System({ settings }) {
                     <Field label="Tahun ajaran" error={errors.academic_year}>
                         <Input value={data.academic_year} onChange={(e) => setData('academic_year', e.target.value)} placeholder="2026/2027" />
                     </Field>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Jam masuk kerja" error={errors.work_start_time} hint="Dipakai untuk menghitung keterlambatan presensi.">
+                            <Input type="time" value={data.work_start_time} onChange={(e) => setData('work_start_time', e.target.value)} />
+                        </Field>
+                        <Field label="Jam pulang kerja" error={errors.work_end_time}>
+                            <Input type="time" value={data.work_end_time} onChange={(e) => setData('work_end_time', e.target.value)} />
+                        </Field>
+                    </div>
                     <Field label="Tipe pegawai (pisahkan dengan koma)" error={errors.employee_types}>
                         <Input value={data.employee_types} onChange={(e) => setData('employee_types', e.target.value)} />
                     </Field>

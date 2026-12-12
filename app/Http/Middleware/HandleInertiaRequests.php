@@ -30,6 +30,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'appName' => $settings->system_name ?: config('app.name'),
+            // Teachers and system admins do not clock in. Students have no account.
+            'attendanceRequired' => $user ? ! $user->isExcludedFromAttendance() : false,
             'systemSettings' => [
                 'system_name' => $settings->system_name,
                 'academic_year' => $settings->academic_year,

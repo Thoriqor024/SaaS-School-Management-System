@@ -79,6 +79,12 @@ class User extends Authenticatable
     public const GROUP_SCOPE_ROLES = ['super_admin', 'asset_manager', 'librarian', 'tu'];
 
     /**
+     * Accounts that do not clock in: system admins, teachers, and students
+     * (students never have a login account in this app).
+     */
+    public const ATTENDANCE_EXCLUDED_ROLES = ['super_admin', 'teacher'];
+
+    /**
      * Whether the account may read and write records in every school.
      * Super admins always can; asset managers, librarians and TU staff are
      * group-wide so inventories, library and administrative records can be
@@ -91,6 +97,18 @@ class User extends Authenticatable
         }
 
         return $this->roles->contains(fn (Role $role) => in_array($role->slug, self::GROUP_SCOPE_ROLES, true));
+    }
+
+    /**
+     * Whether this account is left out of the attendance module.
+     */
+    public function isExcludedFromAttendance(): bool
+    {
+        $excluded = $this->roles->contains(
+            fn (Role $role) => in_array($role->slug, self::ATTENDANCE_EXCLUDED_ROLES, true)
+        );
+
+        return $excluded || $this->employee?->type === 'teacher';
     }
 
     public function roleNames(): Collection
