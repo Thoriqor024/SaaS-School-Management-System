@@ -83,7 +83,6 @@ export default function Reports({
                                 <th className="th">Students</th>
                                 <th className="th">Employees</th>
                                 <th className="th">Asset units</th>
-                                <th className="th">Active routes</th>
                                 <th className="th">Book copies</th>
                             </tr>
                         </thead>
@@ -97,7 +96,6 @@ export default function Reports({
                                     <td className="td tabular-nums">{formatNumber(school.students)}</td>
                                     <td className="td tabular-nums">{formatNumber(school.employees)}</td>
                                     <td className="td tabular-nums">{formatNumber(school.assets)}</td>
-                                    <td className="td tabular-nums">{school.routes}</td>
                                     <td className="td tabular-nums">{formatNumber(school.books)}</td>
                                 </tr>
                             ))}
