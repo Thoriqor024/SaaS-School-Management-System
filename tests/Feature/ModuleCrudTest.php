@@ -19,6 +19,7 @@ use App\Models\Student;
 use App\Models\TransportVehicle;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -30,6 +31,15 @@ class ModuleCrudTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+    }
+
+    public function test_transport_route_tables_are_dropped(): void
+    {
+        $this->assertFalse(Schema::hasTable('passenger_logs'));
+        $this->assertFalse(Schema::hasTable('transport_passengers'));
+        $this->assertFalse(Schema::hasTable('route_stops'));
+        $this->assertFalse(Schema::hasTable('transport_routes'));
+        $this->assertTrue(Schema::hasTable('transport_vehicles'));
     }
 
     public function test_every_module_supports_create_update_and_delete(): void
