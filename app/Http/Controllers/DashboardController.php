@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Asset;
+use App\Models\Attendance;
 use App\Models\Book;
 use App\Models\BookLoan;
 use App\Models\CafeteriaInventoryItem;
@@ -16,6 +17,7 @@ use App\Models\School;
 use App\Models\Student;
 use App\Models\SystemSetting;
 use App\Models\TransportVehicle;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -41,6 +43,16 @@ class DashboardController extends Controller
         $menus = CafeteriaMenu::query()->visibleTo($user);
         $inventory = CafeteriaInventoryItem::query()->visibleTo($user);
         $mealLogs = MealLog::query()->visibleTo($user);
+
+        // Attendance is self service. The denominator counts active accounts that
+        // must clock in: no super admins, no teachers, and no student accounts.
+        $attendanceToday = Attendance::query()->visibleTo($user)->whereDate('work_date', $today);
+        $requiredAccounts = User::query()
+            ->where('is_active', true)
+            ->when(! $user->hasGroupScope(), fn ($q) => $q->where('school_id', $user->school_id))
+            ->whereDoesntHave('roles', fn ($q) => $q->whereIn('slug', User::ATTENDANCE_EXCLUDED_ROLES))
+            ->whereDoesntHave('employee', fn ($q) => $q->where('type', 'teacher'))
+            ->count();
 
         $employeeTypeCounts = Employee::query()
             ->visibleTo($user)
@@ -92,6 +104,14 @@ class DashboardController extends Controller
                 'visits_week' => (clone $visits)->where('visit_date', '>=', $today->copy()->subDays(7))->count(),
                 'low_stock' => (clone $medicines)->whereColumn('stock', '<=', 'min_stock')->count(),
                 'medicines' => (clone $medicines)->count(),
+            ],
+            'attendance' => [
+                'recorded' => (clone $attendanceToday)->count(),
+                'required' => $requiredAccounts,
+                'present' => (clone $attendanceToday)->whereIn('status', ['present', 'remote'])->count(),
+                'late' => (clone $attendanceToday)->where('status', 'late')->count(),
+                'sick_leave' => (clone $attendanceToday)->whereIn('status', ['sick', 'leave'])->count(),
+                'incomplete' => (clone $attendanceToday)->whereNotNull('check_in_at')->whereNull('check_out_at')->count(),
             ],
             'cafeteria' => [
                 'meals_today' => (int) (clone $mealLogs)->whereDate('meal_date', $today)->sum('students_served')
@@ -178,8 +198,24 @@ class DashboardController extends Controller
                 'items' => $menu->items->pluck('name'),
             ]);
 
+        $attendanceTrend = collect(range(6, 0))->map(function (int $daysAgo) use ($user, $requiredAccounts) {
+            $day = Carbon::today()->subDays($daysAgo);
+            $rows = Attendance::query()->visibleTo($user)->whereDate('work_date', $day);
+
+            return [
+                'date' => $day->toDateString(),
+                'label' => $day->format('D'),
+                'required' => $requiredAccounts,
+                'recorded' => (clone $rows)->count(),
+                'present' => (clone $rows)->whereIn('status', ['present', 'remote'])->count(),
+                'late' => (clone $rows)->where('status', 'late')->count(),
+                'incomplete' => (clone $rows)->whereNotNull('check_in_at')->whereNull('check_out_at')->count(),
+            ];
+        });
+
         return Inertia::render('Dashboard', [
             'stats' => $stats,
+            'attendanceTrend' => $attendanceTrend,
             'schoolBreakdown' => $schoolBreakdown,
             'employeesByType' => $employeeTypes->map(fn (string $type) => [
                 'type' => $type,

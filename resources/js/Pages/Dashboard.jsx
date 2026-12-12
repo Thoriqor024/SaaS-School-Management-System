@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
     BookMarked,
+    CalendarCheck,
     Boxes,
     Bus,
     CalendarDays,
@@ -26,6 +27,7 @@ export default function Dashboard({
     stats,
     schoolBreakdown,
     employeesByType,
+    attendanceTrend,
     studentGender,
     recentVisits,
     recentLoans,
@@ -78,7 +80,7 @@ export default function Dashboard({
                     </div>
                 </section>
 
-                <section className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+                <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     <StatCard
                         label="Students"
                         value={formatNumber(stats.students.total)}
@@ -121,6 +123,13 @@ export default function Dashboard({
                         icon={HeartPulse}
                         tone="rose"
                         href={can('clinic.view') ? '/clinic/visits' : undefined}
+                    />
+                    <StatCard
+                        label="Presensi hari ini"
+                        value={`${formatNumber(stats.attendance.recorded)}/${formatNumber(stats.attendance.required)}`}
+                        hint={`${formatNumber(stats.attendance.late)} terlambat · ${formatNumber(stats.attendance.incomplete)} belum lengkap`}
+                        icon={CalendarCheck}
+                        href={can('attendance.view') ? '/attendance' : '/attendance/me'}
                     />
                     <StatCard
                         label="Library loans"
@@ -236,6 +245,23 @@ export default function Dashboard({
                                         <span className="font-semibold text-slate-800">{formatNumber(studentGender[1].value)}</span>
                                     </span>
                                 </div>
+                            </div>
+                        </Card>
+
+                        <Card>
+                            <CardHeader title="Presensi 7 hari" description="Catatan presensi dibanding akun yang wajib presensi." />
+                            <div className="space-y-3 px-4 py-4 sm:px-5">
+                                {attendanceTrend.map((day) => (
+                                    <Bar
+                                        key={day.date}
+                                        label={`${day.label} · ${formatDate(day.date)}`}
+                                        value={day.recorded}
+                                        max={Math.max(1, day.required)}
+                                        tone="bg-emerald-500"
+                                        suffix={` dari ${formatNumber(day.required)}`}
+                                    />
+                                ))}
+                                <p className="text-[11px] text-slate-400">Hari tanpa catatan tidak dihitung alpa.</p>
                             </div>
                         </Card>
                     </div>

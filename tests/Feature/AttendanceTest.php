@@ -138,6 +138,26 @@ class AttendanceTest extends TestCase
         ])->assertForbidden();
     }
 
+    public function test_dashboard_shows_today_attendance_and_the_seven_day_trend(): void
+    {
+        $hr = $this->user('hr@siswahub.test');
+        $this->actingAs($hr);
+
+        $this->post('/attendance/check-in')->assertRedirect();
+
+        $props = $this->get('/')->assertOk()->viewData('page')['props'];
+
+        $this->assertSame(1, $props['stats']['attendance']['recorded']);
+        $this->assertGreaterThanOrEqual(1, $props['stats']['attendance']['required']);
+        // The check-in is either on time or late, depending on the clock.
+        $this->assertSame(1, $props['stats']['attendance']['present'] + $props['stats']['attendance']['late']);
+
+        $trend = collect($props['attendanceTrend']);
+        $this->assertCount(7, $trend);
+        $this->assertSame(now()->toDateString(), $trend->last()['date']);
+        $this->assertSame(1, $trend->last()['recorded']);
+    }
+
     public function test_recap_needs_the_view_permission_and_lists_recorded_rows_only(): void
     {
         $hr = $this->user('hr@siswahub.test');
