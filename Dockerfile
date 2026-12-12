@@ -33,6 +33,8 @@ COPY --from=assets /app/public/build /var/www/html/public/build
 RUN php artisan package:discover --ansi \
     && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views \
         storage/logs storage/fonts bootstrap/cache storage/app/public \
+        storage/app/public/photos/employees storage/app/public/photos/students \
+        storage/app/public/photos/system \
     && chown -R www-data:www-data storage bootstrap/cache
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint

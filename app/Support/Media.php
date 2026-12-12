@@ -20,27 +20,65 @@ class Media
     {
         $disk = Storage::disk('public');
 
+        // Create the target directory directly on disk so a missing or
+        // non-writable parent is reported with the real operating-system
+        // error instead of a silent false from Flysystem.
+        $absoluteDirectory = storage_path('app/public/'.trim($directory, '/'));
+        if (! is_dir($absoluteDirectory)) {
+            error_clear_last();
+            if (! @mkdir($absoluteDirectory, 0755, true) && ! is_dir($absoluteDirectory)) {
+                $error = error_get_last()['message'] ?? 'folder upload tidak dapat dibuat';
+                \Illuminate\Support\Facades\Log::error('Photo upload: cannot create directory', [
+                    'directory' => $absoluteDirectory,
+                    'error' => $error,
+                ]);
+
+                throw ValidationException::withMessages([
+                    'photo' => 'Foto gagal diunggah. '.$error,
+                ]);
+            }
+        }
+
         try {
-            // Make sure the target directory exists even on a fresh deploy where
-            // `storage/app/public` has not been created yet.
             if (! $disk->exists($directory)) {
-                $disk->makeDirectory($directory, 0755, true);
+                $disk->makeDirectory($directory);
             }
 
             if ($current) {
-                $disk->delete($current);
+                try {
+                    $disk->delete($current);
+                } catch (\Throwable $e) {
+                    // Ignore cleanup failures so a missing file never breaks a request.
+                }
             }
 
-            $path = $file->store($directory, 'public');
+            $path = $disk->putFile($directory, $file);
+
+            // Flysystem can return false without throwing when the disk is not
+            // writable. Fall back to a direct move in that case.
+            if (! is_string($path) || $path === '') {
+                error_clear_last();
+                $name = method_exists($file, 'hashName') ? $file->hashName() : uniqid('photo_').'.jpg';
+                if (! @copy($file->getRealPath(), $absoluteDirectory.'/'.$name)) {
+                    $error = error_get_last()['message'] ?? 'file tidak dapat disimpan';
+                    throw new \RuntimeException($error);
+                }
+                $path = trim($directory, '/').'/'.$name;
+            }
         } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Photo upload failed', [
+                'directory' => $directory,
+                'error' => $e->getMessage(),
+            ]);
+
             throw ValidationException::withMessages([
-                'photo' => 'Foto gagal diunggah. Coba lagi.',
+                'photo' => 'Foto gagal diunggah. '.$e->getMessage(),
             ]);
         }
 
         if (! is_string($path) || $path === '') {
             throw ValidationException::withMessages([
-                'photo' => 'Foto gagal diunggah. Coba lagi.',
+                'photo' => 'Foto gagal diunggah. File tidak dapat disimpan.',
             ]);
         }
 
