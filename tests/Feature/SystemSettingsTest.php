@@ -158,5 +158,9 @@ class SystemSettingsTest extends TestCase
 
         $filtered = $this->get('/employees?type=security')->assertOk()->viewData('page')['props'];
         $this->assertSame(['Security Guard'], collect($filtered['employees']['data'])->pluck('full_name')->all());
+
+        $dashboard = collect($this->get('/')->assertOk()->viewData('page')['props']['employeesByType'])->keyBy('type');
+        $this->assertSame('Security', $dashboard['security']['label']);
+        $this->assertSame(1, $dashboard['security']['value']);
     }
 }

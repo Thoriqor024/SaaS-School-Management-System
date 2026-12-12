@@ -19,6 +19,9 @@ import { Badge, Bar, Card, CardHeader, EmptyState, StatCard, StatusBadge } from 
 import { useCan } from '../lib/auth';
 import { formatDate, formatDateTime, formatNumber } from '../lib/format';
 
+// One bar colour per employee type, in the order the types arrive from settings.
+const TYPE_TONES = ['bg-brand-500', 'bg-sky-500', 'bg-amber-500', 'bg-emerald-500', 'bg-violet-500', 'bg-rose-500'];
+
 export default function Dashboard({
     stats,
     schoolBreakdown,
@@ -87,7 +90,10 @@ export default function Dashboard({
                     <StatCard
                         label="Employees"
                         value={formatNumber(stats.employees.total)}
-                        hint={`${stats.employees.teachers} teachers · ${stats.employees.staff} staff · ${stats.employees.general} general`}
+                        hint={
+                            employeesByType.map((item) => `${formatNumber(item.value)} ${item.label.toLowerCase()}`).join(' · ') ||
+                            'No employees yet'
+                        }
                         icon={UsersRound}
                         tone="sky"
                         href={can('employees.view') ? '/employees' : undefined}
@@ -195,19 +201,13 @@ export default function Dashboard({
                         <Card>
                             <CardHeader title="Workforce composition" />
                             <div className="space-y-3 px-4 py-4 sm:px-5">
-                                {employeesByType.map((item) => (
+                                {employeesByType.map((item, index) => (
                                     <Bar
-                                        key={item.label}
+                                        key={item.type}
                                         label={item.label}
                                         value={item.value}
                                         max={totalEmployees}
-                                        tone={
-                                            item.label === 'Teachers'
-                                                ? 'bg-brand-500'
-                                                : item.label === 'Staff'
-                                                  ? 'bg-sky-500'
-                                                  : 'bg-amber-500'
-                                        }
+                                        tone={TYPE_TONES[index % TYPE_TONES.length]}
                                     />
                                 ))}
                             </div>

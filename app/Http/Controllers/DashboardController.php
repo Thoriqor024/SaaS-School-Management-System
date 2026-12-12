@@ -14,9 +14,11 @@ use App\Models\MealLog;
 use App\Models\Medicine;
 use App\Models\School;
 use App\Models\Student;
+use App\Models\SystemSetting;
 use App\Models\TransportVehicle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,6 +42,21 @@ class DashboardController extends Controller
         $inventory = CafeteriaInventoryItem::query()->visibleTo($user);
         $mealLogs = MealLog::query()->visibleTo($user);
 
+        $employeeTypeCounts = Employee::query()
+            ->visibleTo($user)
+            ->selectRaw('type, count(*) as total')
+            ->groupBy('type')
+            ->pluck('total', 'type')
+            ->map(fn ($total) => (int) $total);
+
+        // Types from the settings come first. Types that still exist in the data
+        // but left the list stay visible, so their people are still counted.
+        $employeeTypes = collect(SystemSetting::employeeTypes())
+            ->merge($employeeTypeCounts->keys())
+            ->filter()
+            ->unique()
+            ->values();
+
         $stats = [
             'students' => [
                 'total' => (clone $students)->count(),
@@ -50,9 +67,7 @@ class DashboardController extends Controller
             ],
             'employees' => [
                 'total' => (clone $employees)->count(),
-                'teachers' => (clone $employees)->where('type', 'teacher')->count(),
-                'staff' => (clone $employees)->where('type', 'staff')->count(),
-                'general' => (clone $employees)->where('type', 'general')->count(),
+                'by_type' => $employeeTypeCounts->all(),
                 'active' => (clone $employees)->where('is_active', true)->count(),
             ],
             'assets' => [
@@ -166,11 +181,11 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard', [
             'stats' => $stats,
             'schoolBreakdown' => $schoolBreakdown,
-            'employeesByType' => [
-                ['label' => 'Teachers', 'value' => $stats['employees']['teachers'], 'color' => 'indigo'],
-                ['label' => 'Staff', 'value' => $stats['employees']['staff'], 'color' => 'sky'],
-                ['label' => 'General employees', 'value' => $stats['employees']['general'], 'color' => 'amber'],
-            ],
+            'employeesByType' => $employeeTypes->map(fn (string $type) => [
+                'type' => $type,
+                'label' => Str::headline($type),
+                'value' => $employeeTypeCounts[$type] ?? 0,
+            ])->values(),
             'studentGender' => [
                 ['label' => 'Male', 'value' => $stats['students']['male']],
                 ['label' => 'Female', 'value' => $stats['students']['female']],
