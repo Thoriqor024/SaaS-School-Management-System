@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\SystemSetting;
+use App\Support\Media;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -32,8 +33,12 @@ class HandleInertiaRequests extends Middleware
             'systemSettings' => [
                 'system_name' => $settings->system_name,
                 'academic_year' => $settings->academic_year,
-                'logo_url' => $settings->logo_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($settings->logo_path) : null,
-                'favicon_url' => $settings->favicon_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($settings->favicon_path) : null,
+                'logo_url' => Media::photoUrl($settings->logo_path),
+                'favicon_url' => Media::photoUrl($settings->favicon_path),
+                'seo_title' => $settings->seo_title,
+                'seo_description' => $settings->seo_description,
+                'seo_keywords' => $settings->seo_keywords,
+                'updated_at' => $settings->updated_at?->toIso8601String(),
             ],
             // Token terbaru ikut setiap respons Inertia. Tag <meta> di dokumen
             // tidak ikut berubah saat Inertia berpindah halaman, jadi token di

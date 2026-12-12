@@ -96,6 +96,14 @@ export default function AppLayout({ title, children }) {
     const user = auth?.user;
     const currentUrl = page.url.split('?')[0];
 
+    // Favicon and SEO values come from system settings. The version query makes
+    // the browser fetch the new favicon after an upload.
+    const faviconVersion = systemSettings?.updated_at ? new Date(systemSettings.updated_at).getTime() : null;
+    const faviconHref = systemSettings?.favicon_url
+        ? `${systemSettings.favicon_url}${faviconVersion ? `?v=${faviconVersion}` : ''}`
+        : null;
+    const headTitle = systemSettings?.seo_title ? `${title} · ${systemSettings.seo_title}` : title;
+
     const [mobileOpen, setMobileOpen] = useState(false);
     const [userMenuOpen, setUserMenuOpen] = useState(false);
     const [toast, setToast] = useState(null);
@@ -199,7 +207,11 @@ export default function AppLayout({ title, children }) {
 
     return (
         <div className="min-h-screen bg-slate-50">
-            <Head title={title} />
+            <Head title={headTitle}>
+                {faviconHref && <link rel="icon" href={faviconHref} />}
+                {systemSettings?.seo_description && <meta name="description" content={systemSettings.seo_description} />}
+                {systemSettings?.seo_keywords && <meta name="keywords" content={systemSettings.seo_keywords} />}
+            </Head>
 
             {/* Desktop sidebar */}
             <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200 bg-white lg:block">

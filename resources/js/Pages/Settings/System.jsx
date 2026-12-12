@@ -1,11 +1,11 @@
-import { router, useForm } from '@inertiajs/react';
-import { Loader2, Settings as SettingsIcon } from 'lucide-react';
+import { useForm } from '@inertiajs/react';
+import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Card, Field, Input, PageHeader, Textarea } from '../../Components/ui';
 
 export default function System({ settings }) {
-    const { data, setData, put, processing, errors } = useForm({
+    const { data, setData, post, processing, errors, reset, recentlySuccessful } = useForm({
         system_name: settings.system_name ?? '',
         academic_year: settings.academic_year ?? '',
         employee_types: settings.employee_types ?? '',
@@ -16,13 +16,20 @@ export default function System({ settings }) {
         favicon: null,
     });
 
+    // Bump the key after a save so the file inputs clear their chosen file.
+    const [fileKey, setFileKey] = useState(0);
+
     const submit = (event) => {
         event.preventDefault();
-        const formData = new FormData();
-        Object.entries(data).forEach(([key, value]) => {
-            if (value !== null && value !== undefined) formData.append(key, value);
+        // Send a POST with FormData. PHP ignores fields and files on a PUT body.
+        post('/settings/system', {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                reset('logo', 'favicon');
+                setFileKey((key) => key + 1);
+            },
         });
-        router.put('/settings/system', formData, { forceFormData: true, onSuccess: () => {} });
     };
 
     return (
@@ -39,12 +46,22 @@ export default function System({ settings }) {
                     <Field label="Tipe pegawai (pisahkan dengan koma)" error={errors.employee_types}>
                         <Input value={data.employee_types} onChange={(e) => setData('employee_types', e.target.value)} />
                     </Field>
-                    <Field label="Logo" error={errors.logo}>
-                        <Input type="file" accept="image/*" onChange={(e) => setData('logo', e.target.files?.[0] ?? null)} />
+                    <Field label="Logo" error={errors.logo} hint="JPG, PNG, WEBP, atau SVG. Maksimal 2 MB.">
+                        <Input
+                            key={`logo-${fileKey}`}
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => setData('logo', e.target.files?.[0] ?? null)}
+                        />
                         {settings.logo_url && <img src={settings.logo_url} alt="Logo" className="mt-2 h-12" />}
                     </Field>
-                    <Field label="Favicon" error={errors.favicon}>
-                        <Input type="file" accept=".ico,.png,.svg" onChange={(e) => setData('favicon', e.target.files?.[0] ?? null)} />
+                    <Field label="Favicon" error={errors.favicon} hint="ICO, PNG, atau SVG. Maksimal 512 KB.">
+                        <Input
+                            key={`favicon-${fileKey}`}
+                            type="file"
+                            accept=".ico,.png,.svg"
+                            onChange={(e) => setData('favicon', e.target.files?.[0] ?? null)}
+                        />
                         {settings.favicon_url && <img src={settings.favicon_url} alt="Favicon" className="mt-2 h-8" />}
                     </Field>
                     <Field label="Judul SEO" error={errors.seo_title}>
@@ -56,7 +73,8 @@ export default function System({ settings }) {
                     <Field label="Kata kunci SEO" error={errors.seo_keywords}>
                         <Input value={data.seo_keywords} onChange={(e) => setData('seo_keywords', e.target.value)} />
                     </Field>
-                    <div className="flex justify-end">
+                    <div className="flex items-center justify-end gap-3">
+                        {recentlySuccessful && <p className="text-xs text-emerald-600">Tersimpan.</p>}
                         <button type="submit" disabled={processing} className="btn-primary">
                             {processing && <Loader2 className="h-4 w-4 animate-spin" />}
                             Simpan

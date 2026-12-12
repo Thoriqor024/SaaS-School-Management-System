@@ -89,4 +89,43 @@ class SystemSettingsTest extends TestCase
         Storage::disk('public')->assertExists($settings->logo_path);
         Storage::disk('public')->assertExists($settings->favicon_path);
     }
+
+    public function test_settings_form_accepts_files_through_post(): void
+    {
+        $this->actingAs($this->admin());
+
+        // The browser page sends an Inertia POST because PHP cannot read files
+        // from a multipart PUT body.
+        $this->post('/settings/system', [
+            'system_name' => 'SiswaHub Baru',
+            'academic_year' => '2027/2028',
+            'logo' => $this->fakeImage('logo.png'),
+            'favicon' => $this->fakeImage('favicon.png'),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $settings = SystemSetting::current()->fresh();
+        $this->assertSame('SiswaHub Baru', $settings->system_name);
+        $this->assertNotNull($settings->logo_path);
+        $this->assertNotNull($settings->favicon_path);
+        Storage::disk('public')->assertExists($settings->logo_path);
+    }
+
+    public function test_saved_settings_are_shared_with_every_page(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post('/settings/system', [
+            'system_name' => 'SiswaHub Baru',
+            'academic_year' => '2027/2028',
+            'logo' => $this->fakeImage('logo.png'),
+            'favicon' => $this->fakeImage('favicon.png'),
+        ])->assertRedirect();
+
+        $page = $this->get('/settings/system')->assertOk()->viewData('page');
+
+        $this->assertSame('SiswaHub Baru', $page['props']['appName']);
+        $this->assertSame('2027/2028', $page['props']['systemSettings']['academic_year']);
+        $this->assertStringStartsWith('/storage/photos/system/', $page['props']['systemSettings']['logo_url']);
+        $this->assertStringStartsWith('/storage/photos/system/', $page['props']['systemSettings']['favicon_url']);
+    }
 }

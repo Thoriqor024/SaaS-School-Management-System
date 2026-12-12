@@ -193,5 +193,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports/export', ReportExportController::class)->name('reports.export')->middleware('permission:reports.view');
     Route::get('/settings/integration', IntegrationController::class)->name('settings.integration')->middleware('permission:integrations.view');
     Route::get('/settings/system', [SettingsController::class, 'system'])->name('settings.system')->middleware('permission:users.manage');
-    Route::put('/settings/system', [SettingsController::class, 'updateSystem'])->name('settings.system.update')->middleware('permission:users.manage');
+    // POST is the route the browser uses for the settings form: PHP does not read
+    // fields or files from a multipart PUT body, so an upload there is always empty.
+    Route::match(['post', 'put'], '/settings/system', [SettingsController::class, 'updateSystem'])->name('settings.system.update')->middleware('permission:users.manage');
 });
