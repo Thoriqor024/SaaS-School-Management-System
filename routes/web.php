@@ -26,16 +26,19 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TransportVehicleController;
 use Illuminate\Support\Facades\Route;
 
-// Token CSRF terbaru untuk permintaan fetch (mis. pemilih sekolah PPDB) setelah
-// sesi berganti atau halaman dipulihkan dari cache browser.
-Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()]))->name('csrf.token');
-
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 });
 
 Route::middleware('auth')->group(function () {
+    // Token CSRF terbaru untuk permintaan fetch (mis. pemilih sekolah PPDB) setelah
+    // sesi berganti atau halaman dipulihkan dari cache browser. Hanya untuk akun
+    // yang sudah masuk, dan dibatasi supaya tidak dipakai membanjiri server.
+    Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()]))
+        ->name('csrf.token')
+        ->middleware('throttle:60,1');
+
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
@@ -96,9 +99,15 @@ Route::middleware('auth')->group(function () {
 
     // Library
     Route::get('/library/scan', [LabelController::class, 'scan'])->name('library.scan')->middleware('permission:library.view');
+    Route::get('/library/isbn-lookup', [LabelController::class, 'isbnMetadata'])->name('library.isbn.lookup')->middleware('permission:library.view');
     Route::get('/library/books', [BookController::class, 'index'])->name('library.books.index')->middleware('permission:library.view');
     Route::get('/library/books/{book}/label', [LabelController::class, 'book'])->name('library.books.label')->middleware('permission:library.view');
+    Route::get('/library/import', [BookController::class, 'importForm'])->name('library.import')->middleware('permission:library.manage');
+    Route::post('/library/import', [BookController::class, 'import'])->name('library.import.store')->middleware('permission:library.manage');
+    Route::get('/library/import/template', [BookController::class, 'importTemplate'])->name('library.import.template')->middleware('permission:library.manage');
+    Route::post('/library/import/isbns', [BookController::class, 'importIsbns'])->name('library.import.isbns')->middleware('permission:library.manage');
     Route::get('/library/books/create', [BookController::class, 'create'])->name('library.books.create')->middleware('permission:library.manage');
+    Route::get('/library/books/{book}', [BookController::class, 'show'])->name('library.books.show')->middleware('permission:library.view');
     Route::post('/library/books', [BookController::class, 'store'])->name('library.books.store')->middleware('permission:library.manage');
     Route::get('/library/books/{book}/edit', [BookController::class, 'edit'])->name('library.books.edit')->middleware('permission:library.manage');
     Route::put('/library/books/{book}', [BookController::class, 'update'])->name('library.books.update')->middleware('permission:library.manage');
@@ -110,6 +119,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/library/categories/{category}', [BookController::class, 'destroyCategory'])->name('library.categories.destroy')->middleware('permission:library.manage');
 
     Route::get('/library/members', [LibraryController::class, 'members'])->name('library.members')->middleware('permission:library.view');
+    Route::get('/library/members/{member}/card', [LabelController::class, 'member'])->name('library.members.card')->middleware('permission:library.view');
+    Route::get('/library/members/{member}', [LibraryController::class, 'memberShow'])->name('library.members.show')->middleware('permission:library.view');
     Route::post('/library/members', [LibraryController::class, 'storeMember'])->name('library.members.store')->middleware('permission:library.manage');
     Route::put('/library/members/{member}', [LibraryController::class, 'updateMember'])->name('library.members.update')->middleware('permission:library.manage');
     Route::delete('/library/members/{member}', [LibraryController::class, 'destroyMember'])->name('library.members.destroy')->middleware('permission:library.manage');
@@ -117,7 +128,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/library/loans', [LibraryController::class, 'loans'])->name('library.loans')->middleware('permission:library.view');
     Route::post('/library/loans', [LibraryController::class, 'storeLoan'])->name('library.loans.store')->middleware('permission:library.manage');
     Route::post('/library/loans/{loan}/return', [LibraryController::class, 'returnLoan'])->name('library.loans.return')->middleware('permission:library.manage');
+    Route::post('/library/loans/{loan}/lost', [LibraryController::class, 'markLost'])->name('library.loans.lost')->middleware('permission:library.manage');
+    Route::post('/library/loans/{loan}/renew', [LibraryController::class, 'renewLoan'])->name('library.loans.renew')->middleware('permission:library.manage');
+    Route::post('/library/loans/{loan}/fine', [LibraryController::class, 'payFine'])->name('library.loans.fine')->middleware('permission:library.manage');
     Route::delete('/library/loans/{loan}', [LibraryController::class, 'destroyLoan'])->name('library.loans.destroy')->middleware('permission:library.manage');
+
+    Route::get('/library/tasks', [LibraryController::class, 'tasks'])->name('library.tasks')->middleware('permission:library.view');
+    Route::get('/library/tasks/reminders', [LibraryController::class, 'reminders'])->name('library.tasks.reminders')->middleware('permission:library.view');
+    Route::get('/library/policy', [LibraryController::class, 'policy'])->name('library.policy')->middleware('permission:library.view');
+    Route::put('/library/policy', [LibraryController::class, 'updatePolicy'])->name('library.policy.update')->middleware('permission:library.manage');
 
     // Clinic
     Route::get('/clinic/visits', [ClinicController::class, 'visits'])->name('clinic.visits.index')->middleware('permission:clinic.view');

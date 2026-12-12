@@ -1,5 +1,5 @@
-import { router, useForm } from '@inertiajs/react';
-import { Contact, Loader2, Plus, Trash2, UserPlus, Users } from 'lucide-react';
+import { Link, router, useForm } from '@inertiajs/react';
+import { Contact, Loader2, Plus, QrCode, Trash2, UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import {
@@ -48,7 +48,7 @@ export default function Members({ members, students, employees, schools, branche
             label: 'Member',
             render: (member) => (
                 <div>
-                    <p className="font-medium text-slate-800">{member.name}</p>
+                    <Link href={`/library/members/${member.id}`} className="font-medium text-slate-800 hover:text-violet-700 hover:underline">{member.name}</Link>
                     <p className="text-[11px] text-slate-500">{member.member_code} · {member.member_type}</p>
                 </div>
             ),
@@ -83,16 +83,26 @@ export default function Members({ members, students, employees, schools, branche
             label: 'Actions',
             className: 'text-right',
             headerClassName: 'text-right',
-            render: (member) =>
-                can('library.manage') ? (
-                    <button
-                        type="button"
-                        onClick={() => confirmDelete(`/library/members/${member.id}`, `Delete the membership for ${member.name}?`)}
-                        className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+            render: (member) => (
+                <div className="flex items-center justify-end gap-1">
+                    <Link
+                        href={`/library/members/${member.id}/card`}
+                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-sky-700"
+                        title="Print member card"
                     >
-                        <Trash2 className="h-4 w-4" />
-                    </button>
-                ) : null,
+                        <QrCode className="h-4 w-4" />
+                    </Link>
+                    {can('library.manage') && (
+                        <button
+                            type="button"
+                            onClick={() => confirmDelete(`/library/members/${member.id}`, `Delete the membership for ${member.name}?`)}
+                            className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
+            ),
         },
     ];
 

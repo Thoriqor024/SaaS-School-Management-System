@@ -13,13 +13,6 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
-const DEMO_ACCOUNTS = [
-    { label: 'Super admin', email: 'admin@siswahub.test', tone: 'bg-brand-600' },
-    { label: 'School admin', email: 'principal@siswahub.test', tone: 'bg-emerald-600' },
-    { label: 'HR manager', email: 'hr@siswahub.test', tone: 'bg-amber-500' },
-    { label: 'Librarian', email: 'library@siswahub.test', tone: 'bg-sky-600' },
-];
-
 const MODULES = [
     { icon: GraduationCap, label: 'Global student & staff database' },
     { icon: Boxes, label: 'Assets across every branch' },
@@ -31,8 +24,8 @@ const MODULES = [
 
 export default function Login() {
     const { data, setData, post, processing, errors, reset } = useForm({
-        email: 'admin@siswahub.test',
-        password: 'password',
+        email: '',
+        password: '',
         remember: true,
     });
 
@@ -43,10 +36,6 @@ export default function Login() {
         post('/login', {
             onFinish: () => reset('password'),
         });
-    };
-
-    const useDemo = (email) => {
-        setData({ email, password: 'password', remember: true });
     };
 
     return (
@@ -168,36 +157,6 @@ export default function Login() {
                                 {!processing && <ArrowRight className="h-4 w-4" />}
                             </button>
                         </form>
-
-                        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-4">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Demo accounts</p>
-                            <p className="mt-1 text-xs text-slate-500">
-                                Every account uses the password <span className="font-mono font-semibold text-slate-700">password</span>.
-                            </p>
-                            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                                {DEMO_ACCOUNTS.map((account) => (
-                                    <button
-                                        key={account.email}
-                                        type="button"
-                                        onClick={() => useDemo(account.email)}
-                                        className="flex items-center gap-2 rounded-xl border border-slate-200 px-2.5 py-2 text-left transition hover:border-brand-300 hover:bg-brand-50/50"
-                                    >
-                                        <span className={`h-2 w-2 rounded-full ${account.tone}`} />
-                                        <span className="min-w-0">
-                                            <span className="block text-[11px] font-semibold text-slate-700">{account.label}</span>
-                                            <span className="block truncate text-[10px] text-slate-500">{account.email}</span>
-                                        </span>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        <p className="mt-6 text-center text-[11px] text-slate-400">
-                            Need another role? Try <span className="font-medium">clinic@</span>,{' '}
-                            <span className="font-medium">transport@</span>, <span className="font-medium">cafeteria@</span>,{' '}
-                            <span className="font-medium">assets@</span> or <span className="font-medium">teacher@</span>
-                            siswahub.test
-                        </p>
                     </div>
                 </div>
             </div>

@@ -20,6 +20,12 @@ export function formatDateTime(value) {
     });
 }
 
+export function formatCurrency(value) {
+    const number = Number(value ?? 0);
+    if (!Number.isFinite(number)) return 'Rp 0';
+    return `Rp ${number.toLocaleString('id-ID', { maximumFractionDigits: 0 })}`;
+}
+
 export function formatNumber(value) {
     const number = Number(value ?? 0);
     return Number.isFinite(number) ? number.toLocaleString('en-GB') : '0';
