@@ -20,4 +20,12 @@ class SystemSetting extends Model
     {
         return self::firstOrCreate([], ['system_name' => 'SiswaHub']);
     }
+
+    /**
+     * Employee types from the settings, with the built-in list as fallback.
+     */
+    public static function employeeTypes(): array
+    {
+        return self::current()->employee_types ?: ['teacher', 'staff', 'general'];
+    }
 }

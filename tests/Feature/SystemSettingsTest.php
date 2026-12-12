@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Employee;
+use App\Models\School;
 use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -127,5 +129,34 @@ class SystemSettingsTest extends TestCase
         $this->assertSame('2027/2028', $page['props']['systemSettings']['academic_year']);
         $this->assertStringStartsWith('/storage/photos/system/', $page['props']['systemSettings']['logo_url']);
         $this->assertStringStartsWith('/storage/photos/system/', $page['props']['systemSettings']['favicon_url']);
+    }
+
+    public function test_employee_page_counts_and_filters_use_employee_types_from_settings(): void
+    {
+        $this->actingAs($this->admin());
+
+        $settings = SystemSetting::current();
+        $settings->employee_types = ['teacher', 'staff', 'general', 'security'];
+        $settings->save();
+
+        $school = School::orderBy('code')->firstOrFail();
+
+        $this->post('/employees', [
+            'school_id' => $school->id,
+            'employee_number' => 'EMP-SEC-1',
+            'full_name' => 'Security Guard',
+            'gender' => 'male',
+            'type' => 'security',
+            'employment_status' => 'permanent',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $props = $this->get('/employees')->assertOk()->viewData('page')['props'];
+
+        $this->assertContains('security', $props['types']);
+        $this->assertSame(1, $props['counts']['by_type']['security']);
+        $this->assertSame(Employee::count(), $props['counts']['total']);
+
+        $filtered = $this->get('/employees?type=security')->assertOk()->viewData('page')['props'];
+        $this->assertSame(['Security Guard'], collect($filtered['employees']['data'])->pluck('full_name')->all());
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\HandlesPhotos;
 use App\Models\Employee;
+use App\Models\SystemSetting;
 use App\Support\EmployeeRules;
 use App\Support\Media;
 use App\Support\OptionLists;
@@ -40,18 +41,32 @@ class EmployeeController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $countsByType = Employee::query()
+            ->visibleTo($user)
+            ->selectRaw('type, count(*) as total')
+            ->groupBy('type')
+            ->pluck('total', 'type')
+            ->map(fn ($total) => (int) $total);
+
+        // Types from the settings come first. Types that still exist in the data
+        // but are no longer in the list stay visible, so their people are counted.
+        $types = collect(SystemSetting::employeeTypes())
+            ->merge($countsByType->keys())
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
         return Inertia::render('Employees/Index', [
             'employees' => $employees,
             'filters' => $request->only(['search', 'school_id', 'branch_id', 'type', 'employment_status']),
             'schools' => OptionLists::schools($user),
             'branches' => OptionLists::branches($user),
-            'types' => \App\Models\SystemSetting::current()->employee_types ?: ['teacher', 'staff', 'general'],
+            'types' => $types,
             'employmentStatuses' => ['permanent', 'contract', 'part_time', 'intern'],
             'counts' => [
                 'total' => Employee::query()->visibleTo($user)->count(),
-                'teachers' => Employee::query()->visibleTo($user)->where('type', 'teacher')->count(),
-                'staff' => Employee::query()->visibleTo($user)->where('type', 'staff')->count(),
-                'general' => Employee::query()->visibleTo($user)->where('type', 'general')->count(),
+                'by_type' => $countsByType->all(),
             ],
         ]);
     }
@@ -147,7 +162,7 @@ class EmployeeController extends Controller
         return [
             'schools' => OptionLists::schools($user),
             'branches' => OptionLists::branches($user),
-            'types' => \App\Models\SystemSetting::current()->employee_types ?: ['teacher', 'staff', 'general'],
+            'types' => SystemSetting::employeeTypes(),
             'employmentStatuses' => ['permanent', 'contract', 'part_time', 'intern'],
         ];
     }

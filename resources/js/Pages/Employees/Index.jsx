@@ -119,11 +119,11 @@ export default function EmployeesIndex({ employees, filters, schools, branches, 
                 )}
             </PageHeader>
 
-            <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 <Tile label="Total employees" value={counts.total} icon={UsersRound} />
-                <Tile label="Teachers" value={counts.teachers} icon={Briefcase} />
-                <Tile label="Staff" value={counts.staff} icon={Briefcase} />
-                <Tile label="General employees" value={counts.general} icon={Briefcase} />
+                {types.map((type) => (
+                    <Tile key={type} label={titleCase(type)} value={counts.by_type?.[type] ?? 0} icon={Briefcase} />
+                ))}
             </div>
 
             <Card className="overflow-hidden">
