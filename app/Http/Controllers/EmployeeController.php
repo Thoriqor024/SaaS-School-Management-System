@@ -126,6 +126,9 @@ class EmployeeController extends Controller
     {
         abort_unless($this->canAccess($request, $employee->school_id), 403);
 
+        // The form shows the current photo, so it needs the public URL too.
+        $employee->setAttribute('photo_url', Media::photoUrl($employee->photo_path));
+
         return Inertia::render('Employees/Form', [
             'employee' => $employee,
             ...$this->formOptions($request),

@@ -146,6 +146,9 @@ class StudentController extends Controller
     {
         abort_unless($this->canAccess($request, $student->school_id), 403);
 
+        // The form shows the current photo, so it needs the public URL too.
+        $student->setAttribute('photo_url', Media::photoUrl($student->photo_path));
+
         return Inertia::render('Students/Form', [
             'student' => $student,
             ...$this->formOptions($request),

@@ -10,7 +10,7 @@ export default function StudentForm({ student, schools, branches, gradeLevels, s
     const isEdit = Boolean(student);
     const [preview, setPreview] = useState(student?.photo_url ?? null);
 
-    const { data, setData, post, put, processing, errors, progress } = useForm({
+    const { data, setData, post, transform, processing, errors, progress } = useForm({
         school_id: student?.school_id ?? schools[0]?.id ?? '',
         branch_id: student?.branch_id ?? '',
         nisn: student?.nisn ?? '',
@@ -47,8 +47,14 @@ export default function StudentForm({ student, schools, branches, gradeLevels, s
 
     const submit = (event) => {
         event.preventDefault();
-        if (isEdit) put(`/students/${student.id}`);
-        else post('/students');
+        if (isEdit) {
+            // PHP ignores fields and files in a multipart PUT body, so update with
+            // POST and let Laravel spoof the method.
+            transform((values) => ({ ...values, _method: 'put' }));
+            post(`/students/${student.id}`);
+        } else {
+            post('/students');
+        }
     };
 
     return (

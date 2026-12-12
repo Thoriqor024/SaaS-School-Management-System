@@ -11,7 +11,7 @@ export default function EmployeeForm({ employee, schools, branches, types, emplo
     const isEdit = Boolean(employee);
     const [preview, setPreview] = useState(employee?.photo_url ?? null);
 
-    const { data, setData, post, put, processing, errors, progress } = useForm({
+    const { data, setData, post, transform, processing, errors, progress } = useForm({
         school_id: employee?.school_id ?? schools[0]?.id ?? '',
         branch_id: employee?.branch_id ?? '',
         employee_number: employee?.employee_number ?? `EMP-${String(Date.now()).slice(-4)}`,
@@ -44,8 +44,14 @@ export default function EmployeeForm({ employee, schools, branches, types, emplo
 
     const submit = (event) => {
         event.preventDefault();
-        if (isEdit) put(`/employees/${employee.id}`);
-        else post('/employees');
+        if (isEdit) {
+            // PHP ignores fields and files in a multipart PUT body, so update with
+            // POST and let Laravel spoof the method.
+            transform((values) => ({ ...values, _method: 'put' }));
+            post(`/employees/${employee.id}`);
+        } else {
+            post('/employees');
+        }
     };
 
     return (
