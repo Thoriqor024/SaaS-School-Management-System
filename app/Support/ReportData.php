@@ -14,8 +14,10 @@ use App\Models\LibraryMember;
 use App\Models\MealLog;
 use App\Models\School;
 use App\Models\Student;
+use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * Builds the cross-module report payload shared by the web page and the CSV/PDF exports.
@@ -61,9 +63,22 @@ class ReportData
                 'female' => (int) $row->female,
             ]);
 
-        $employeesByType = $scoped(Employee::query())
-            ->selectRaw('type, count(*) as total')->groupBy('type')->get()
-            ->map(fn ($row) => ['label' => ucfirst($row->type), 'value' => (int) $row->total]);
+        $employeeTypeCounts = $scoped(Employee::query())
+            ->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type')
+            ->map(fn ($total) => (int) $total);
+
+        // Types from the settings come first. Types that still exist in the data
+        // but left the list stay visible, so their people are still counted.
+        $employeesByType = collect(SystemSetting::employeeTypes())
+            ->merge($employeeTypeCounts->keys())
+            ->filter()
+            ->unique()
+            ->values()
+            ->map(fn (string $type) => [
+                'type' => $type,
+                'label' => Str::headline($type),
+                'value' => $employeeTypeCounts[$type] ?? 0,
+            ]);
 
         $assetsByCondition = $scoped(Asset::query())
             ->selectRaw('condition, count(*) as total, sum(quantity) as units')->groupBy('condition')->get()

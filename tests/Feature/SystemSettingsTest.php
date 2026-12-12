@@ -163,4 +163,23 @@ class SystemSettingsTest extends TestCase
         $this->assertSame('Security', $dashboard['security']['label']);
         $this->assertSame(1, $dashboard['security']['value']);
     }
+
+    public function test_reports_and_exports_use_employee_types_from_settings(): void
+    {
+        $this->actingAs($this->admin());
+
+        $settings = SystemSetting::current();
+        $settings->employee_types = ['teacher', 'staff', 'general', 'security'];
+        $settings->save();
+
+        $report = collect($this->get('/reports')->assertOk()->viewData('page')['props']['employeesByType'])->keyBy('type');
+
+        $this->assertSame('Security', $report['security']['label']);
+        $this->assertSame(0, $report['security']['value']);
+        $this->assertTrue($report->has('teacher'));
+
+        $csv = $this->get('/reports/export?format=csv')->assertOk()->streamedContent();
+        $this->assertStringContainsString('Security', $csv);
+        $this->get('/reports/export?format=pdf')->assertOk();
+    }
 }

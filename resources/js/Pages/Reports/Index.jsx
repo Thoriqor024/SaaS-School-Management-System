@@ -143,7 +143,7 @@ export default function Reports({
                     <div className="space-y-3 px-4 py-4 sm:px-5">
                         {employeesByType.map((item) => (
                             <Bar
-                                key={item.label}
+                                key={item.type ?? item.label}
                                 label={item.label}
                                 value={item.value}
                                 max={Math.max(1, ...employeesByType.map((entry) => entry.value))}
