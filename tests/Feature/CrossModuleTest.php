@@ -8,7 +8,6 @@ use App\Models\LibraryMember;
 use App\Models\Medicine;
 use App\Models\School;
 use App\Models\Student;
-use App\Models\TransportRoute;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

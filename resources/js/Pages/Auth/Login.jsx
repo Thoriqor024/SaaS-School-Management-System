@@ -16,7 +16,7 @@ import { useState } from 'react';
 const MODULES = [
     { icon: GraduationCap, label: 'Global student & staff database' },
     { icon: Boxes, label: 'Assets across every branch' },
-    { icon: Bus, label: 'Routes, fleet & passenger logs' },
+    { icon: Bus, label: 'Fleet management' },
     { icon: Library, label: 'Library circulation' },
     { icon: HeartPulse, label: 'Clinic visits & medicines' },
     { icon: UtensilsCrossed, label: 'Menus & meal logs' },

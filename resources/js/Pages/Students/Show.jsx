@@ -2,7 +2,6 @@ import { Link } from '@inertiajs/react';
 import {
     ArrowLeft,
     BookMarked,
-    Bus,
     CalendarDays,
     HeartPulse,
     Mail,
@@ -85,25 +84,6 @@ export default function StudentShow({ student, visits, loans }) {
                             <p className="flex items-center gap-2 text-slate-600"><Phone className="h-3.5 w-3.5 text-slate-400" />{student.guardian_phone ?? '—'}</p>
                             <p className="flex items-center gap-2 text-slate-600"><Mail className="h-3.5 w-3.5 text-slate-400" />{student.guardian_email ?? '—'}</p>
                             <p className="text-xs text-slate-500">{student.guardian_occupation ?? ''}</p>
-                        </div>
-                    </Card>
-
-                    <Card>
-                        <CardHeader title="Transport" />
-                        <div className="px-4 py-4 text-sm sm:px-5">
-                            {student.route ? (
-                                <div className="flex items-start gap-2.5">
-                                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
-                                        <Bus className="h-4 w-4" />
-                                    </span>
-                                    <div>
-                                        <p className="font-medium text-slate-800">{student.route.name}</p>
-                                        <p className="text-xs text-slate-500">{student.route.code}</p>
-                                    </div>
-                                </div>
-                            ) : (
-                                <p className="text-xs text-slate-500">Not assigned to a school transport route.</p>
-                            )}
                         </div>
                     </Card>
 

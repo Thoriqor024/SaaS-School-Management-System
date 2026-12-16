@@ -19,8 +19,11 @@ if [ -z "$APP_URL" ] && [ -n "$RENDER_EXTERNAL_URL" ]; then
 fi
 
 mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views \
-    storage/logs storage/fonts bootstrap/cache storage/app/public
+    storage/logs storage/fonts bootstrap/cache storage/app/public \
+    storage/app/public/photos/employees storage/app/public/photos/students \
+    storage/app/public/photos/system
 chown -R www-data:www-data storage bootstrap/cache
+chmod -R 775 storage/app/public
 php artisan storage:link --force >/dev/null 2>&1 || true
 
 # The managed database can take a few seconds to accept connections.

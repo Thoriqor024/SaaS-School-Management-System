@@ -105,6 +105,11 @@ export function StatusBadge({ value }) {
         teacher: 'indigo',
         staff: 'sky',
         general: 'amber',
+        present: 'emerald',
+        remote: 'sky',
+        sick: 'amber',
+        leave: 'violet',
+        holiday: 'slate',
     };
 
     return <Badge tone={tones[value] ?? 'slate'}>{titleCase(value)}</Badge>;

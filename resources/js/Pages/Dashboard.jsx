@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
     BookMarked,
+    CalendarCheck,
     Boxes,
     Bus,
     CalendarDays,
@@ -19,10 +20,14 @@ import { Badge, Bar, Card, CardHeader, EmptyState, StatCard, StatusBadge } from 
 import { useCan } from '../lib/auth';
 import { formatDate, formatDateTime, formatNumber } from '../lib/format';
 
+// One bar colour per employee type, in the order the types arrive from settings.
+const TYPE_TONES = ['bg-brand-500', 'bg-sky-500', 'bg-amber-500', 'bg-emerald-500', 'bg-violet-500', 'bg-rose-500'];
+
 export default function Dashboard({
     stats,
     schoolBreakdown,
     employeesByType,
+    attendanceTrend,
     studentGender,
     recentVisits,
     recentLoans,
@@ -75,7 +80,7 @@ export default function Dashboard({
                     </div>
                 </section>
 
-                <section className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+                <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     <StatCard
                         label="Students"
                         value={formatNumber(stats.students.total)}
@@ -87,7 +92,10 @@ export default function Dashboard({
                     <StatCard
                         label="Employees"
                         value={formatNumber(stats.employees.total)}
-                        hint={`${stats.employees.teachers} teachers · ${stats.employees.staff} staff · ${stats.employees.general} general`}
+                        hint={
+                            employeesByType.map((item) => `${formatNumber(item.value)} ${item.label.toLowerCase()}`).join(' · ') ||
+                            'No employees yet'
+                        }
                         icon={UsersRound}
                         tone="sky"
                         href={can('employees.view') ? '/employees' : undefined}
@@ -115,6 +123,13 @@ export default function Dashboard({
                         icon={HeartPulse}
                         tone="rose"
                         href={can('clinic.view') ? '/clinic/visits' : undefined}
+                    />
+                    <StatCard
+                        label="Presensi hari ini"
+                        value={`${formatNumber(stats.attendance.recorded)}/${formatNumber(stats.attendance.required)}`}
+                        hint={`${formatNumber(stats.attendance.late)} terlambat · ${formatNumber(stats.attendance.incomplete)} belum lengkap`}
+                        icon={CalendarCheck}
+                        href={can('attendance.view') ? '/attendance' : '/attendance/me'}
                     />
                     <StatCard
                         label="Library loans"
@@ -195,19 +210,13 @@ export default function Dashboard({
                         <Card>
                             <CardHeader title="Workforce composition" />
                             <div className="space-y-3 px-4 py-4 sm:px-5">
-                                {employeesByType.map((item) => (
+                                {employeesByType.map((item, index) => (
                                     <Bar
-                                        key={item.label}
+                                        key={item.type}
                                         label={item.label}
                                         value={item.value}
                                         max={totalEmployees}
-                                        tone={
-                                            item.label === 'Teachers'
-                                                ? 'bg-brand-500'
-                                                : item.label === 'Staff'
-                                                  ? 'bg-sky-500'
-                                                  : 'bg-amber-500'
-                                        }
+                                        tone={TYPE_TONES[index % TYPE_TONES.length]}
                                     />
                                 ))}
                             </div>
@@ -236,6 +245,23 @@ export default function Dashboard({
                                         <span className="font-semibold text-slate-800">{formatNumber(studentGender[1].value)}</span>
                                     </span>
                                 </div>
+                            </div>
+                        </Card>
+
+                        <Card>
+                            <CardHeader title="Presensi 7 hari" description="Catatan presensi dibanding akun yang wajib presensi." />
+                            <div className="space-y-3 px-4 py-4 sm:px-5">
+                                {attendanceTrend.map((day) => (
+                                    <Bar
+                                        key={day.date}
+                                        label={`${day.label} · ${formatDate(day.date)}`}
+                                        value={day.recorded}
+                                        max={Math.max(1, day.required)}
+                                        tone="bg-emerald-500"
+                                        suffix={` dari ${formatNumber(day.required)}`}
+                                    />
+                                ))}
+                                <p className="text-[11px] text-slate-400">Hari tanpa catatan tidak dihitung alpa.</p>
                             </div>
                         </Card>
                     </div>

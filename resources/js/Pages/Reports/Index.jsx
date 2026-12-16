@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { BarChart3, BookOpen, Boxes, Bus, FileDown, FileText, GraduationCap, HeartPulse, Printer, UsersRound, UtensilsCrossed } from 'lucide-react';
+import { BookOpen, Boxes, CalendarCheck, FileDown, FileText, GraduationCap, HeartPulse, Printer, UsersRound, UtensilsCrossed } from 'lucide-react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Bar, Card, CardHeader, PageHeader, Select } from '../../Components/ui';
 import { formatDate, formatDateTime, formatNumber } from '../../lib/format';
@@ -14,15 +14,17 @@ export default function Reports({
     employeesByType,
     assetsByCondition,
     assetsByCategory,
-    routeUtilization,
     libraryByCategory,
     clinicByDisposition,
     topComplaints,
     mealTrend,
+    attendanceTrend,
+    attendanceByStatus,
     generatedAt,
 }) {
     const maxGrade = Math.max(1, ...byGrade.map((item) => item.value));
     const maxMeal = Math.max(1, ...mealTrend.map((day) => Math.max(day.students, day.staff)));
+    const maxAttendance = Math.max(1, ...attendanceTrend.map((day) => Math.max(day.present, day.late)));
 
     const changeSchool = (value) => {
         router.get('/reports', value ? { school_id: value } : {}, { preserveState: true, preserveScroll: true, replace: true });
@@ -55,7 +57,6 @@ export default function Reports({
                 <Metric icon={GraduationCap} label="Active students" value={summary.students} tone="brand" />
                 <Metric icon={UsersRound} label="Active employees" value={summary.employees} tone="sky" />
                 <Metric icon={Boxes} label="Asset units" value={summary.asset_units} tone="amber" />
-                <Metric icon={Bus} label="Active routes" value={summary.active_routes} hint={`${formatNumber(summary.passengers)} passengers`} tone="teal" />
                 <Metric icon={BookOpen} label="Book copies" value={summary.book_copies} hint={`${summary.active_loans} on loan`} tone="violet" />
             </div>
 
@@ -85,7 +86,6 @@ export default function Reports({
                                 <th className="th">Students</th>
                                 <th className="th">Employees</th>
                                 <th className="th">Asset units</th>
-                                <th className="th">Active routes</th>
                                 <th className="th">Book copies</th>
                             </tr>
                         </thead>
@@ -99,7 +99,6 @@ export default function Reports({
                                     <td className="td tabular-nums">{formatNumber(school.students)}</td>
                                     <td className="td tabular-nums">{formatNumber(school.employees)}</td>
                                     <td className="td tabular-nums">{formatNumber(school.assets)}</td>
-                                    <td className="td tabular-nums">{school.routes}</td>
                                     <td className="td tabular-nums">{formatNumber(school.books)}</td>
                                 </tr>
                             ))}
@@ -145,7 +144,7 @@ export default function Reports({
                     <div className="space-y-3 px-4 py-4 sm:px-5">
                         {employeesByType.map((item) => (
                             <Bar
-                                key={item.label}
+                                key={item.type ?? item.label}
                                 label={item.label}
                                 value={item.value}
                                 max={Math.max(1, ...employeesByType.map((entry) => entry.value))}
@@ -170,26 +169,6 @@ export default function Reports({
                     </div>
                 </Card>
 
-                <Card>
-                    <CardHeader title="Transport utilisation" description="Active passengers against vehicle capacity." />
-                    <div className="divide-y divide-slate-100">
-                        {routeUtilization.map((route) => (
-                            <div key={route.code} className="px-4 py-3 sm:px-5">
-                                <div className="flex items-center justify-between text-sm">
-                                    <span className="font-medium text-slate-700">{route.route}</span>
-                                    <span className="text-xs text-slate-500">{route.passengers}/{route.capacity || '—'}</span>
-                                </div>
-                                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                                    <div
-                                        className={`h-full rounded-full ${route.utilization > 90 ? 'bg-rose-500' : 'bg-teal-500'}`}
-                                        style={{ width: `${Math.min(100, route.utilization)}%` }}
-                                    />
-                                </div>
-                            </div>
-                        ))}
-                        {routeUtilization.length === 0 && <p className="px-4 py-4 text-xs text-slate-500">No routes yet.</p>}
-                    </div>
-                </Card>
 
                 <Card>
                     <CardHeader title="Clinic dispositions & top complaints" />
@@ -210,6 +189,42 @@ export default function Reports({
                                 </div>
                             ))}
                         </div>
+                    </div>
+                </Card>
+
+                <Card>
+                    <CardHeader title="Attendance · last 7 days" description="Recorded self attendance per day." />
+                    <div className="space-y-3 px-4 py-4 sm:px-5">
+                        {attendanceTrend.map((day) => (
+                            <div key={day.date} className="grid grid-cols-[2.5rem_1fr] items-center gap-2">
+                                <span className="text-[11px] font-medium text-slate-500">{day.label}</span>
+                                <div className="space-y-1">
+                                    <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                                        <div className="h-full rounded-full bg-emerald-500" style={{ width: `${(day.present / maxAttendance) * 100}%` }} />
+                                    </div>
+                                    <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                                        <div className="h-full rounded-full bg-amber-500" style={{ width: `${(day.late / maxAttendance) * 100}%` }} />
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                        <p className="text-[11px] text-slate-400">Green: present / remote · amber: late</p>
+                    </div>
+                </Card>
+
+                <Card>
+                    <CardHeader title="Attendance by status · 30 days" />
+                    <div className="space-y-3 px-4 py-4 sm:px-5">
+                        {attendanceByStatus.map((item) => (
+                            <Bar
+                                key={item.status}
+                                label={item.label}
+                                value={item.value}
+                                max={Math.max(1, ...attendanceByStatus.map((entry) => entry.value))}
+                                tone="bg-teal-500"
+                            />
+                        ))}
+                        {attendanceByStatus.length === 0 && <p className="text-xs text-slate-500">No attendance data.</p>}
                     </div>
                 </Card>
 
@@ -268,7 +283,6 @@ export default function Reports({
                     <div className="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5 lg:grid-cols-4">
                         <Activity icon={HeartPulse} label="Clinic visits (30 days)" value={formatNumber(summary.clinic_visits_30d)} />
                         <Activity icon={BookOpen} label="Active library loans" value={formatNumber(summary.active_loans)} />
-                        <Activity icon={Bus} label="Passengers on routes" value={formatNumber(summary.passengers)} />
                         <Activity icon={UtensilsCrossed} label="Meals (30 days)" value={formatNumber(summary.meals_served_30d)} />
                     </div>
                     <p className="border-t border-slate-100 px-4 py-3 text-[11px] text-slate-400 sm:px-5">

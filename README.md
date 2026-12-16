@@ -12,11 +12,11 @@ Built with **Laravel 11 · Inertia.js · React 18 · Tailwind CSS 3 · SQLite/My
 | --- | --- |
 | **Global identity (HRD)** | Students with guardian profiles, teachers/staff/general employees, UUID keys, RBAC, school + branch scoping |
 | **Assets & inventory** | Categories, fixed assets and consumables, quantity, condition, status, location, assigned employee, branch |
-| **Transport** | Fleet (plate, capacity, tax/insurance), routes with ordered stops, driver assignment, student passengers, daily pickup/drop-off logs |
+| **Transport** | Fleet records (plate, capacity, tax/insurance, driver assignment) |
 | **Library** | Book catalog with barcode field, categories, student/staff memberships with loan limits, issue/return circulation, overdue tracking, printable Code 128 + QR labels and a scanner lookup page |
 | **Clinic** | Visit log with vitals and disposition, allergy/chronic-condition medical records, medicine stock with dispensing that decrements stock |
 | **Mess / cafeteria** | Daily menus with menu items, kitchen inventory with restock + expiry, meal logs per branch and 7-day trend |
-| **Dashboard & reports** | Headcount cards, inventory condition, active routes, clinic visits, library activity, per-school breakdown, cross-module report page with print, CSV and PDF export |
+| **Dashboard & reports** | Headcount cards, inventory condition, clinic visits, library activity, per-school breakdown, cross-module report page with print, CSV and PDF export |
 | **Profiles** | Photo upload for students and employees (public disk, remove/replace), with initials fallback |
 
 **Intentionally excluded:** fee collection, invoicing, accounting/payroll and dormitory allocation. Those remain in the legacy systems and integrate with this platform through the integration API (students and employees support writes; operational modules are read-only).
@@ -83,7 +83,7 @@ Password for every account: **`password`**
 | `assets@siswahub.test` | Asset Manager | Inventory |
 | `library@siswahub.test` | Librarian | Library |
 | `clinic@siswahub.test` | Clinic Officer | Clinic |
-| `transport@siswahub.test` | Transport Manager | Fleet, routes, passengers |
+| `transport@siswahub.test` | Transport Manager | Fleet |
 | `cafeteria@siswahub.test` | Cafeteria Manager | Menus, kitchen stock, meal logs |
 | `teacher@siswahub.test` | Teacher | Read-only students, library, clinic |
 
@@ -97,7 +97,7 @@ The login screen has one-click buttons for the first four accounts.
 - **~205 students** with guardians, classes and statuses
 - **70 employees** — teachers, administrative staff and general employees
 - Asset categories, ~105 asset records across branches
-- 7 vehicles, 7 routes with stops, passenger assignments and 5 days of passenger logs
+- 7 vehicles
 - ~168 book titles across branches, memberships for students/staff, active/overdue/returned loans
 - Medical records, ~100 clinic visits with medicines dispensed, low-stock and expiring medicines
 - Menus for past/upcoming days, kitchen inventory, daily meal logs
@@ -129,7 +129,6 @@ POST   /api/v1/employees
 PUT    /api/v1/employees/{uuid}     (PATCH supported)
 DELETE /api/v1/employees/{uuid}
 GET    /api/v1/assets
-GET    /api/v1/transport/routes
 GET    /api/v1/library/loans
 GET    /api/v1/clinic/visits
 GET    /api/v1/dashboard/summary
@@ -222,8 +221,8 @@ The suite in `tests/Feature` is the permanent version of the module audit:
 | File | Covers |
 | --- | --- |
 | `PageAccessTest` | Every page of every module renders (43 URLs) |
-| `ModuleCrudTest` | Create → update → delete for schools, branches, students, employees, accounts, roles, assets, vehicles, routes, stops, passengers, logs, books, categories, members, loans, medicine, visits, dispense, records, menus, inventory, restock, meal logs |
-| `CrossModuleTest` | New student reaches reports, loans change stock and the student profile, clinic dispense changes medicine stock, transport assignment appears on the profile |
+| `ModuleCrudTest` | Create → update → delete for schools, branches, students, employees, accounts, roles, assets, vehicles, books, categories, members, loans, medicine, visits, dispense, records, menus, inventory, restock, meal logs |
+| `CrossModuleTest` | New student reaches reports, loans change stock and the student profile, clinic dispense changes medicine stock |
 | `TenancyTest` | School admin cannot read/write another school, role edits and school creation are super-admin only, teacher is read-only, non-super-admin without a school sees nothing |
 | `ApiTest` | Every read endpoint, key enforcement (401/503), student + employee create/update/delete, validation (422) |
 | `MediaExportTest` | Photo upload/remove, label generation, scan lookup, CSV + PDF export |

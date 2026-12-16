@@ -50,7 +50,7 @@ class MediaExportTest extends TestCase
         $storedPath = $student->photo_path;
 
         $profile = $this->get('/students/'.$student->id)->assertOk()->viewData('page')['props'];
-        $this->assertStringStartsWith('/storage/photos/students/', $profile['student']['photo_url']);
+        $this->assertStringStartsWith('/media/photos/students/', $profile['student']['photo_url']);
 
         $this->put('/students/'.$student->id, [
             'school_id' => $school->id, 'full_name' => 'Photo Student',
@@ -75,6 +75,49 @@ class MediaExportTest extends TestCase
             'gender' => 'male', 'type' => 'staff', 'employment_status' => 'permanent',
         ])->assertRedirect();
         Storage::disk('public')->assertExists($employee->refresh()->photo_path);
+    }
+
+    public function test_employee_photo_can_be_replaced_with_a_spoofed_put_request(): void
+    {
+        // The browser cannot upload a file with a real PUT request: PHP does not
+        // read a multipart PUT body. The form sends POST with _method=put.
+        $admin = User::where('email', 'admin@siswahub.test')->firstOrFail();
+        $this->actingAs($admin);
+        $school = School::orderBy('code')->firstOrFail();
+
+        $this->post('/employees', [
+            'school_id' => $school->id, 'employee_number' => 'PH-2', 'full_name' => 'Photo Swap',
+            'gender' => 'male', 'type' => 'staff', 'employment_status' => 'permanent',
+            'photo' => $this->fakeImage('first.png'),
+        ])->assertRedirect();
+
+        $employee = \App\Models\Employee::where('employee_number', 'PH-2')->firstOrFail();
+        $oldPath = $employee->photo_path;
+        $this->assertNotNull($oldPath);
+
+        $edit = $this->get('/employees/'.$employee->id.'/edit')->assertOk()->viewData('page')['props'];
+        $this->assertStringStartsWith('/media/photos/employees/', $edit['employee']['photo_url']);
+
+        $this->post('/employees/'.$employee->id, [
+            '_method' => 'put',
+            'school_id' => $school->id, 'employee_number' => 'PH-2', 'full_name' => 'Photo Swap',
+            'gender' => 'male', 'type' => 'staff', 'employment_status' => 'permanent',
+            'photo' => $this->fakeImage('second.png'),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $employee->refresh();
+        $this->assertNotSame($oldPath, $employee->photo_path);
+        Storage::disk('public')->assertExists($employee->photo_path);
+        Storage::disk('public')->assertMissing($oldPath);
+    }
+
+    public function test_uploaded_files_are_served_without_a_storage_symlink(): void
+    {
+        Storage::disk('public')->put('photos/system/logo.png', 'image-bytes');
+
+        $this->get('/media/photos/system/logo.png')->assertOk();
+        $this->get('/media/photos/system/missing.png')->assertNotFound();
+        $this->get('/media/../.env')->assertNotFound();
     }
 
     public function test_barcode_and_qr_labels_render_and_scan_finds_the_record(): void

@@ -6,6 +6,7 @@ import {
     Boxes,
     Building2,
     Bus,
+    CalendarCheck,
     ChevronDown,
     ClipboardCheck,
     ClipboardList,
@@ -40,6 +41,7 @@ const NAV = [
         label: 'Ringkasan',
         items: [
             { label: 'Dasbor', href: '/', icon: LayoutDashboard, permission: 'dashboard.view', exact: true },
+            { label: 'Presensi saya', href: '/attendance/me', icon: CalendarCheck, requiresAttendance: true },
         ],
     },
     {
@@ -83,6 +85,7 @@ const NAV = [
     {
         label: 'Laporan & integrasi',
         items: [
+            { label: 'Rekap presensi', href: '/attendance', icon: CalendarCheck, permission: 'attendance.view', exact: true },
             { label: 'Laporan', href: '/reports', icon: BarChart3, permission: 'reports.view' },
             { label: 'Integrasi', href: '/settings/integration', icon: Plug, permission: 'integrations.view' },
             { label: 'Pengaturan sistem', href: '/settings/system', icon: Settings, permission: 'users.manage' },
@@ -92,9 +95,17 @@ const NAV = [
 
 export default function AppLayout({ title, children }) {
     const page = usePage();
-    const { auth, flash, appName, systemSettings } = page.props;
+    const { auth, flash, appName, systemSettings, attendanceRequired } = page.props;
     const user = auth?.user;
     const currentUrl = page.url.split('?')[0];
+
+    // Favicon and SEO values come from system settings. The version query makes
+    // the browser fetch the new favicon after an upload.
+    const faviconVersion = systemSettings?.updated_at ? new Date(systemSettings.updated_at).getTime() : null;
+    const faviconHref = systemSettings?.favicon_url
+        ? `${systemSettings.favicon_url}${faviconVersion ? `?v=${faviconVersion}` : ''}`
+        : null;
+    const headTitle = systemSettings?.seo_title ? `${title} · ${systemSettings.seo_title}` : title;
 
     const [mobileOpen, setMobileOpen] = useState(false);
     const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -123,7 +134,9 @@ export default function AppLayout({ title, children }) {
 
     const navGroups = NAV.map((group) => ({
         ...group,
-        items: group.items.filter((item) => can(item.permission)),
+        items: group.items.filter(
+            (item) => (!item.requiresAttendance || attendanceRequired) && (item.permission == null || can(item.permission))
+        ),
     })).filter((group) => group.items.length > 0);
 
     const activeItem = navGroups.flatMap((group) => group.items).find((item) =>
@@ -199,7 +212,11 @@ export default function AppLayout({ title, children }) {
 
     return (
         <div className="min-h-screen bg-slate-50">
-            <Head title={title} />
+            <Head title={headTitle}>
+                {faviconHref && <link rel="icon" href={faviconHref} />}
+                {systemSettings?.seo_description && <meta name="description" content={systemSettings.seo_description} />}
+                {systemSettings?.seo_keywords && <meta name="keywords" content={systemSettings.seo_keywords} />}
+            </Head>
 
             {/* Desktop sidebar */}
             <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200 bg-white lg:block">

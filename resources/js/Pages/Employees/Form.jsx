@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Card, CardHeader, Checkbox, Field, Input, PageHeader, PhotoField, Select, Textarea } from '../../Components/ui';
 import { titleCase } from '../../lib/format';
+import { compressImage } from '../../lib/image';
 
 const toDate = (value) => (value ? String(value).slice(0, 10) : '');
 
@@ -11,7 +12,7 @@ export default function EmployeeForm({ employee, schools, branches, types, emplo
     const isEdit = Boolean(employee);
     const [preview, setPreview] = useState(employee?.photo_url ?? null);
 
-    const { data, setData, post, put, processing, errors, progress } = useForm({
+    const { data, setData, post, transform, processing, errors, progress } = useForm({
         school_id: employee?.school_id ?? schools[0]?.id ?? '',
         branch_id: employee?.branch_id ?? '',
         employee_number: employee?.employee_number ?? `EMP-${String(Date.now()).slice(-4)}`,
@@ -44,8 +45,14 @@ export default function EmployeeForm({ employee, schools, branches, types, emplo
 
     const submit = (event) => {
         event.preventDefault();
-        if (isEdit) put(`/employees/${employee.id}`);
-        else post('/employees');
+        if (isEdit) {
+            // PHP ignores fields and files in a multipart PUT body, so update with
+            // POST and let Laravel spoof the method.
+            transform((values) => ({ ...values, _method: 'put' }));
+            post(`/employees/${employee.id}`);
+        } else {
+            post('/employees');
+        }
     };
 
     return (
@@ -183,7 +190,7 @@ export default function EmployeeForm({ employee, schools, branches, types, emplo
                 </Card>
 
                 <Card>
-                    <CardHeader title="Photo" description="JPG, PNG or WebP up to 2 MB. Used on the profile and staff directory." />
+                    <CardHeader title="Photo" description="JPG, PNG or WebP up to 2 MB. Large photos are resized before upload. Used on the profile and staff directory." />
                     <PhotoField
                         preview={preview}
                         initials={data.full_name ? data.full_name.slice(0, 2).toUpperCase() : 'EM'}
@@ -191,9 +198,10 @@ export default function EmployeeForm({ employee, schools, branches, types, emplo
                         error={errors.photo}
                         progress={progress}
                         removePhoto={data.remove_photo}
-                        onFile={(file) => {
-                            setData((values) => ({ ...values, photo: file, remove_photo: false }));
-                            if (file) setPreview(URL.createObjectURL(file));
+                        onFile={async (file) => {
+                            const prepared = file ? await compressImage(file) : null;
+                            setData((values) => ({ ...values, photo: prepared, remove_photo: false }));
+                            if (prepared) setPreview(URL.createObjectURL(prepared));
                         }}
                         onToggleRemove={(checked) => {
                             setData('remove_photo', checked);

@@ -42,9 +42,9 @@ class ReportExportController extends Controller
             }
             fputcsv($out, []);
 
-            fputcsv($out, ['School', 'Code', 'Active students', 'Active employees', 'Asset units', 'Active routes', 'Book copies']);
+            fputcsv($out, ['School', 'Code', 'Active students', 'Active employees', 'Asset units', 'Book copies']);
             foreach ($data['schoolRows'] as $row) {
-                fputcsv($out, [$row['name'], $row['code'], $row['students'], $row['employees'], $row['assets'], $row['routes'], $row['books']]);
+                fputcsv($out, [$row['name'], $row['code'], $row['students'], $row['employees'], $row['assets'], $row['books']]);
             }
             fputcsv($out, []);
 
@@ -60,9 +60,16 @@ class ReportExportController extends Controller
             }
             fputcsv($out, []);
 
-            fputcsv($out, ['Route', 'Code', 'Passengers', 'Vehicle capacity', 'Utilisation %']);
-            foreach ($data['routeUtilization'] as $row) {
-                fputcsv($out, [$row['route'], $row['code'], $row['passengers'], $row['capacity'], $row['utilization']]);
+
+            fputcsv($out, ['Attendance last 7 days', 'Present', 'Late', 'Sick / leave']);
+            foreach ($data['attendanceTrend'] as $row) {
+                fputcsv($out, [$row['date'], $row['present'], $row['late'], $row['leave']]);
+            }
+            fputcsv($out, []);
+
+            fputcsv($out, ['Attendance by status (30 days)', 'Total']);
+            foreach ($data['attendanceByStatus'] as $row) {
+                fputcsv($out, [$row['label'], $row['value']]);
             }
             fputcsv($out, []);
 

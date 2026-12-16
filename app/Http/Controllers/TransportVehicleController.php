@@ -20,7 +20,6 @@ class TransportVehicleController extends Controller
         $vehicles = TransportVehicle::query()
             ->visibleTo($user)
             ->with(['branch:id,name', 'school:id,name', 'driver:id,full_name'])
-            ->withCount('routes')
             ->when($search !== '', fn ($q) => $q->where(fn ($inner) => $inner
                 ->where('plate_number', 'like', "%{$search}%")
                 ->orWhere('brand', 'like', "%{$search}%")
@@ -33,7 +32,6 @@ class TransportVehicleController extends Controller
                 'branch' => $vehicle->branch?->name,
                 'school' => $vehicle->school?->name,
                 'driver' => $vehicle->driver?->full_name,
-                'routes_count' => $vehicle->routes_count,
             ]);
 
         $base = TransportVehicle::query()->visibleTo($user);

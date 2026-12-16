@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccessController;
 use App\Http\Controllers\AssetController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CafeteriaController;
@@ -25,6 +26,16 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TransportVehicleController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+
+// Serve uploaded files from the public disk. A missing `storage:link` symlink
+// on the host would otherwise make every uploaded image fail to load.
+Route::get('/media/{path}', function (string $path) {
+    abort_if(str_contains($path, '..'), 404);
+    abort_unless(Storage::disk('public')->exists($path), 404);
+
+    return Storage::disk('public')->response($path);
+})->where('path', '.*')->name('media.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -211,6 +222,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports', ReportController::class)->name('reports.index')->middleware('permission:reports.view');
     Route::get('/reports/export', ReportExportController::class)->name('reports.export')->middleware('permission:reports.view');
     Route::get('/settings/integration', IntegrationController::class)->name('settings.integration')->middleware('permission:integrations.view');
+    // Presensi. Every included account records its own attendance only.
+    Route::get('/attendance/me', [AttendanceController::class, 'me'])->name('attendance.me');
+    Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn'])->name('attendance.check-in');
+    Route::post('/attendance/check-out', [AttendanceController::class, 'checkOut'])->name('attendance.check-out');
+    Route::post('/attendance/leave', [AttendanceController::class, 'leave'])->name('attendance.leave');
+    Route::put('/attendance/{attendance}', [AttendanceController::class, 'update'])->name('attendance.update')->whereUuid('attendance');
+    Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index')->middleware('permission:attendance.view');
+
     Route::get('/settings/system', [SettingsController::class, 'system'])->name('settings.system')->middleware('permission:users.manage');
-    Route::put('/settings/system', [SettingsController::class, 'updateSystem'])->name('settings.system.update')->middleware('permission:users.manage');
+    // POST is the route the browser uses for the settings form: PHP does not read
+    // fields or files from a multipart PUT body, so an upload there is always empty.
+    Route::match(['post', 'put'], '/settings/system', [SettingsController::class, 'updateSystem'])->name('settings.system.update')->middleware('permission:users.manage');
 });

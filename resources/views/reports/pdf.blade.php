@@ -37,7 +37,6 @@
             <td><div class="value">{{ number_format($summary['students']) }}</div><div class="label">Active students</div></td>
             <td><div class="value">{{ number_format($summary['employees']) }}</div><div class="label">Active employees</div></td>
             <td><div class="value">{{ number_format($summary['asset_units']) }}</div><div class="label">Asset units</div></td>
-            <td><div class="value">{{ number_format($summary['active_routes']) }}</div><div class="label">Active routes</div></td>
             <td><div class="value">{{ number_format($summary['book_copies']) }}</div><div class="label">Book copies</div></td>
         </tr>
     </table>
@@ -50,7 +49,6 @@
                 <th class="num">Students</th>
                 <th class="num">Employees</th>
                 <th class="num">Asset units</th>
-                <th class="num">Active routes</th>
                 <th class="num">Book copies</th>
             </tr>
         </thead>
@@ -61,7 +59,6 @@
                     <td class="num">{{ number_format($row['students']) }}</td>
                     <td class="num">{{ number_format($row['employees']) }}</td>
                     <td class="num">{{ number_format($row['assets']) }}</td>
-                    <td class="num">{{ $row['routes'] }}</td>
                     <td class="num">{{ number_format($row['books']) }}</td>
                 </tr>
             @endforeach
@@ -93,24 +90,38 @@
         </tr>
     </table>
 
-    <h2>Transport utilisation</h2>
-    <table class="data">
-        <thead>
-            <tr><th>Route</th><th>Code</th><th class="num">Passengers</th><th class="num">Capacity</th><th class="num">Utilisation</th></tr>
-        </thead>
-        <tbody>
-            @forelse ($routeUtilization as $row)
-                <tr>
-                    <td>{{ $row['route'] }}</td>
-                    <td>{{ $row['code'] }}</td>
-                    <td class="num">{{ $row['passengers'] }}</td>
-                    <td class="num">{{ $row['capacity'] ?: '—' }}</td>
-                    <td class="num">{{ $row['utilization'] }}%</td>
-                </tr>
-            @empty
-                <tr><td colspan="5" class="muted">No routes recorded.</td></tr>
-            @endforelse
-        </tbody>
+
+    <table class="two">
+        <tr>
+            <td>
+                <h2>Attendance · last 7 days</h2>
+                <table class="data">
+                    <thead>
+                        <tr><th>Date</th><th class="num">Present</th><th class="num">Late</th><th class="num">Sick / leave</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($attendanceTrend as $row)
+                            <tr>
+                                <td>{{ \Illuminate\Support\Carbon::parse($row['date'])->format('d M') }}</td>
+                                <td class="num">{{ number_format($row['present']) }}</td>
+                                <td class="num">{{ number_format($row['late']) }}</td>
+                                <td class="num">{{ number_format($row['leave']) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </td>
+            <td>
+                <h2>Attendance by status · 30 days</h2>
+                <table class="data">
+                    <tbody>
+                        @foreach ($attendanceByStatus as $row)
+                            <tr><td>{{ $row['label'] }}</td><td class="num">{{ number_format($row['value']) }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </td>
+        </tr>
     </table>
 
     <table class="two">

@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             AccessSeeder::class,
             SchoolSeeder::class,
             EmployeeSeeder::class,
+            AttendanceSeeder::class,
             StudentSeeder::class,
             AssetSeeder::class,
             TransportSeeder::class,

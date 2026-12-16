@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import {
     ArrowLeft,
-    Bus,
+    CalendarCheck,
     CalendarDays,
     GraduationCap,
     HeartPulse,
@@ -17,7 +17,7 @@ import { Card, CardHeader, EmptyState, PageHeader, StatusBadge } from '../../Com
 import { useCan } from '../../lib/auth';
 import { formatDate, formatDateTime, titleCase } from '../../lib/format';
 
-export default function EmployeeShow({ employee, visits, routes }) {
+export default function EmployeeShow({ employee, visits, attendance = [] }) {
     const can = useCan();
     const record = employee.medical_record;
 
@@ -95,26 +95,6 @@ export default function EmployeeShow({ employee, visits, routes }) {
                         </div>
                     </Card>
 
-                    <Card>
-                        <CardHeader title="Driving assignments" />
-                        <div className="px-4 py-4 text-sm sm:px-5">
-                            {routes.length === 0 ? (
-                                <p className="text-xs text-slate-500">Not assigned as a driver on any route.</p>
-                            ) : (
-                                <ul className="space-y-2">
-                                    {routes.map((route) => (
-                                        <li key={route.id} className="flex items-center gap-2">
-                                            <Bus className="h-4 w-4 text-slate-400" />
-                                            <div>
-                                                <p className="font-medium text-slate-800">{route.name}</p>
-                                                <p className="text-[11px] text-slate-500">{route.code}</p>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </div>
-                    </Card>
 
                     {employee.login_account && (
                         <Card>
@@ -127,6 +107,42 @@ export default function EmployeeShow({ employee, visits, routes }) {
                     )}
                 </div>
             </div>
+
+            {can('attendance.view') && (
+                <Card className="mt-4">
+                    <CardHeader title="Attendance history" description="Latest ten attendance records for this employee." />
+                    {attendance.length === 0 ? (
+                        <EmptyState icon={CalendarCheck} title="No attendance records" />
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="min-w-full">
+                                <thead className="bg-slate-50/80">
+                                    <tr>
+                                        <th className="th">Date</th>
+                                        <th className="th">Status</th>
+                                        <th className="th">Check in</th>
+                                        <th className="th">Check out</th>
+                                        <th className="th">Late</th>
+                                        <th className="th">Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {attendance.map((row) => (
+                                        <tr key={row.id}>
+                                            <td className="td">{formatDate(row.work_date)}</td>
+                                            <td className="td"><StatusBadge value={row.status} /></td>
+                                            <td className="td tabular-nums">{formatDateTime(row.check_in_at)}</td>
+                                            <td className="td tabular-nums">{formatDateTime(row.check_out_at)}</td>
+                                            <td className="td tabular-nums">{row.late_minutes ? `${row.late_minutes} min` : '—'}</td>
+                                            <td className="td">{row.notes || '—'}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </Card>
+            )}
 
             <Card className="mt-4">
                 <CardHeader title="Recent clinic visits" description="Latest five visits for this employee." />

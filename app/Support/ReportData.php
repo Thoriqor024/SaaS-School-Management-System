@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Asset;
 use App\Models\AssetCategory;
+use App\Models\Attendance;
 use App\Models\Book;
 use App\Models\BookCategory;
 use App\Models\BookLoan;
@@ -14,10 +15,10 @@ use App\Models\LibraryMember;
 use App\Models\MealLog;
 use App\Models\School;
 use App\Models\Student;
-use App\Models\TransportPassenger;
-use App\Models\TransportRoute;
+use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * Builds the cross-module report payload shared by the web page and the CSV/PDF exports.
@@ -35,6 +36,7 @@ class ReportData
 
         $students = $scoped(Student::query());
         $employees = $scoped(Employee::query());
+        $attendance = $scoped(Attendance::query());
         $assets = $scoped(Asset::query());
         $visits = $scoped(ClinicVisit::query());
         $meals = $scoped(MealLog::query());
@@ -46,7 +48,6 @@ class ReportData
             'students' => Student::where('school_id', $school->id)->where('status', 'active')->count(),
             'employees' => Employee::where('school_id', $school->id)->where('is_active', true)->count(),
             'assets' => (int) Asset::where('school_id', $school->id)->sum('quantity'),
-            'routes' => TransportRoute::where('school_id', $school->id)->where('is_active', true)->count(),
             'books' => (int) Book::where('school_id', $school->id)->sum('total_copies'),
         ]);
 
@@ -64,9 +65,22 @@ class ReportData
                 'female' => (int) $row->female,
             ]);
 
-        $employeesByType = $scoped(Employee::query())
-            ->selectRaw('type, count(*) as total')->groupBy('type')->get()
-            ->map(fn ($row) => ['label' => ucfirst($row->type), 'value' => (int) $row->total]);
+        $employeeTypeCounts = $scoped(Employee::query())
+            ->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type')
+            ->map(fn ($total) => (int) $total);
+
+        // Types from the settings come first. Types that still exist in the data
+        // but left the list stay visible, so their people are still counted.
+        $employeesByType = collect(SystemSetting::employeeTypes())
+            ->merge($employeeTypeCounts->keys())
+            ->filter()
+            ->unique()
+            ->values()
+            ->map(fn (string $type) => [
+                'type' => $type,
+                'label' => Str::headline($type),
+                'value' => $employeeTypeCounts[$type] ?? 0,
+            ]);
 
         $assetsByCondition = $scoped(Asset::query())
             ->selectRaw('condition, count(*) as total, sum(quantity) as units')->groupBy('condition')->get()
@@ -76,20 +90,6 @@ class ReportData
             ->withCount(['assets' => fn ($q) => $scoped($q)])
             ->orderByDesc('assets_count')->limit(8)->get()
             ->map(fn ($category) => ['label' => $category->name, 'value' => $category->assets_count]);
-
-        $routeUtilization = $scoped(TransportRoute::query())
-            ->with('vehicle:id,capacity,plate_number')
-            ->withCount(['passengers' => fn ($q) => $q->where('is_active', true)])
-            ->orderByDesc('passengers_count')->limit(8)->get()
-            ->map(fn (TransportRoute $route) => [
-                'route' => $route->name,
-                'code' => $route->code,
-                'passengers' => $route->passengers_count,
-                'capacity' => $route->vehicle?->capacity ?? 0,
-                'utilization' => $route->vehicle?->capacity
-                    ? round(($route->passengers_count / $route->vehicle->capacity) * 100)
-                    : 0,
-            ]);
 
         $libraryByCategory = BookCategory::query()
             ->withCount(['books' => fn ($q) => $scoped($q)])
@@ -115,6 +115,29 @@ class ReportData
             ];
         });
 
+        // Self attendance across the last week, split the same way as the dashboard.
+        $attendanceTrend = collect(range(6, 0))->map(function (int $daysAgo) use ($attendance) {
+            $day = Carbon::today()->subDays($daysAgo);
+            $base = (clone $attendance)->whereDate('work_date', $day);
+
+            return [
+                'label' => $day->format('D'),
+                'date' => $day->toDateString(),
+                'present' => (clone $base)->whereIn('status', ['present', 'remote'])->count(),
+                'late' => (clone $base)->where('status', 'late')->count(),
+                'leave' => (clone $base)->whereIn('status', ['sick', 'leave', 'holiday'])->count(),
+            ];
+        });
+
+        $attendanceByStatus = (clone $attendance)
+            ->where('work_date', '>=', Carbon::today()->subDays(30)->toDateString())
+            ->selectRaw('status, count(*) as total')->groupBy('status')->orderByDesc('total')->get()
+            ->map(fn ($row) => [
+                'status' => $row->status,
+                'label' => Str::headline($row->status),
+                'value' => (int) $row->total,
+            ]);
+
         $libraryByCategorySummary = LibraryMember::query()->visibleTo($user)->count();
         $lowStockItems = CafeteriaInventoryItem::query()->visibleTo($user)
             ->whereColumn('quantity', '<=', 'min_quantity')->count();
@@ -126,8 +149,6 @@ class ReportData
                 'students' => (clone $students)->where('status', 'active')->count(),
                 'employees' => (clone $employees)->where('is_active', true)->count(),
                 'asset_units' => (int) (clone $assets)->sum('quantity'),
-                'active_routes' => $scoped(TransportRoute::query())->where('is_active', true)->count(),
-                'passengers' => TransportPassenger::query()->whereHas('route', fn ($q) => $scoped($q))->where('is_active', true)->count(),
                 'book_copies' => (int) $scoped(Book::query())->sum('total_copies'),
                 'active_loans' => $scoped(BookLoan::query())->whereIn('status', ['borrowed', 'overdue'])->count(),
                 'clinic_visits_30d' => (clone $visits)->where('visit_date', '>=', Carbon::today()->subDays(30))->count(),
@@ -140,11 +161,12 @@ class ReportData
             'employeesByType' => $employeesByType,
             'assetsByCondition' => $assetsByCondition,
             'assetsByCategory' => $assetsByCategory,
-            'routeUtilization' => $routeUtilization,
             'libraryByCategory' => $libraryByCategory,
             'clinicByDisposition' => $clinicByDisposition,
             'topComplaints' => $topComplaints,
             'mealTrend' => $mealTrend,
+            'attendanceTrend' => $attendanceTrend,
+            'attendanceByStatus' => $attendanceByStatus,
             'generatedAt' => now()->toIso8601String(),
             'context' => [
                 'school' => $schoolId ? $schools->firstWhere('id', $schoolId)?->name : null,

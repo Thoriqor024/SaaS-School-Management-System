@@ -3,6 +3,7 @@ import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Card, CardHeader, Field, Input, PageHeader, PhotoField, Select, Textarea } from '../../Components/ui';
+import { compressImage } from '../../lib/image';
 
 const toDate = (value) => (value ? String(value).slice(0, 10) : '');
 
@@ -10,7 +11,7 @@ export default function StudentForm({ student, schools, branches, gradeLevels, s
     const isEdit = Boolean(student);
     const [preview, setPreview] = useState(student?.photo_url ?? null);
 
-    const { data, setData, post, put, processing, errors, progress } = useForm({
+    const { data, setData, post, transform, processing, errors, progress } = useForm({
         school_id: student?.school_id ?? schools[0]?.id ?? '',
         branch_id: student?.branch_id ?? '',
         nisn: student?.nisn ?? '',
@@ -47,8 +48,14 @@ export default function StudentForm({ student, schools, branches, gradeLevels, s
 
     const submit = (event) => {
         event.preventDefault();
-        if (isEdit) put(`/students/${student.id}`);
-        else post('/students');
+        if (isEdit) {
+            // PHP ignores fields and files in a multipart PUT body, so update with
+            // POST and let Laravel spoof the method.
+            transform((values) => ({ ...values, _method: 'put' }));
+            post(`/students/${student.id}`);
+        } else {
+            post('/students');
+        }
     };
 
     return (
@@ -190,7 +197,7 @@ export default function StudentForm({ student, schools, branches, gradeLevels, s
                 </Card>
 
                 <Card>
-                    <CardHeader title="Photo" description="JPG, PNG or WebP up to 2 MB. Used on the profile and printed lists." />
+                    <CardHeader title="Photo" description="JPG, PNG or WebP up to 2 MB. Large photos are resized before upload. Used on the profile and printed lists." />
                     <PhotoField
                         preview={preview}
                         initials={data.full_name ? data.full_name.slice(0, 2).toUpperCase() : 'ST'}
@@ -198,9 +205,10 @@ export default function StudentForm({ student, schools, branches, gradeLevels, s
                         error={errors.photo}
                         progress={progress}
                         removePhoto={data.remove_photo}
-                        onFile={(file) => {
-                            setData((values) => ({ ...values, photo: file, remove_photo: false }));
-                            if (file) setPreview(URL.createObjectURL(file));
+                        onFile={async (file) => {
+                            const prepared = file ? await compressImage(file) : null;
+                            setData((values) => ({ ...values, photo: prepared, remove_photo: false }));
+                            if (prepared) setPreview(URL.createObjectURL(prepared));
                         }}
                         onToggleRemove={(checked) => {
                             setData('remove_photo', checked);

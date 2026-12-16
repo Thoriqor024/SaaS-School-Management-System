@@ -3,8 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\HandlesPhotos;
+use App\Models\Attendance;
 use App\Models\Employee;
-use App\Models\TransportRoute;
+use App\Models\SystemSetting;
 use App\Support\EmployeeRules;
 use App\Support\Media;
 use App\Support\OptionLists;
@@ -41,18 +42,32 @@ class EmployeeController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $countsByType = Employee::query()
+            ->visibleTo($user)
+            ->selectRaw('type, count(*) as total')
+            ->groupBy('type')
+            ->pluck('total', 'type')
+            ->map(fn ($total) => (int) $total);
+
+        // Types from the settings come first. Types that still exist in the data
+        // but are no longer in the list stay visible, so their people are counted.
+        $types = collect(SystemSetting::employeeTypes())
+            ->merge($countsByType->keys())
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
         return Inertia::render('Employees/Index', [
             'employees' => $employees,
             'filters' => $request->only(['search', 'school_id', 'branch_id', 'type', 'employment_status']),
             'schools' => OptionLists::schools($user),
             'branches' => OptionLists::branches($user),
-            'types' => \App\Models\SystemSetting::current()->employee_types ?: ['teacher', 'staff', 'general'],
+            'types' => $types,
             'employmentStatuses' => ['permanent', 'contract', 'part_time', 'intern'],
             'counts' => [
                 'total' => Employee::query()->visibleTo($user)->count(),
-                'teachers' => Employee::query()->visibleTo($user)->where('type', 'teacher')->count(),
-                'staff' => Employee::query()->visibleTo($user)->where('type', 'staff')->count(),
-                'general' => Employee::query()->visibleTo($user)->where('type', 'general')->count(),
+                'by_type' => $countsByType->all(),
             ],
         ]);
     }
@@ -90,12 +105,28 @@ class EmployeeController extends Controller
             'disposition' => $visit->disposition,
         ]);
 
-        $routes = TransportRoute::query()
-            ->visibleTo($request->user())
-            ->where('driver_employee_id', $employee->id)
-            ->get(['id', 'name', 'code']);
+        // Attendance hangs off the login account, so link it through both keys.
+        $attendance = $request->user()->hasPermission('attendance.view')
+            ? Attendance::query()
+                ->where(fn ($query) => $query
+                    ->where('employee_id', $employee->id)
+                    ->when($employee->user, fn ($q, $user) => $q->orWhere('user_id', $user->id)))
+                ->orderByDesc('work_date')
+                ->limit(10)
+                ->get()
+                ->map(fn (Attendance $row) => [
+                    'id' => $row->id,
+                    'work_date' => $row->work_date?->toDateString(),
+                    'status' => $row->status,
+                    'check_in_at' => $row->check_in_at?->toIso8601String(),
+                    'check_out_at' => $row->check_out_at?->toIso8601String(),
+                    'late_minutes' => $row->late_minutes,
+                    'notes' => $row->notes,
+                ])
+            : collect();
 
         return Inertia::render('Employees/Show', [
+            'attendance' => $attendance,
             'employee' => [
                 ...$employee->only([
                     'id', 'employee_number', 'full_name', 'nickname', 'gender', 'birth_place',
@@ -110,13 +141,15 @@ class EmployeeController extends Controller
                 'photo_url' => Media::photoUrl($employee->photo_path),
             ],
             'visits' => $visits,
-            'routes' => $routes,
         ]);
     }
 
     public function edit(Request $request, Employee $employee): Response
     {
         abort_unless($this->canAccess($request, $employee->school_id), 403);
+
+        // The form shows the current photo, so it needs the public URL too.
+        $employee->setAttribute('photo_url', Media::photoUrl($employee->photo_path));
 
         return Inertia::render('Employees/Form', [
             'employee' => $employee,
@@ -154,13 +187,13 @@ class EmployeeController extends Controller
         return [
             'schools' => OptionLists::schools($user),
             'branches' => OptionLists::branches($user),
-            'types' => \App\Models\SystemSetting::current()->employee_types ?: ['teacher', 'staff', 'general'],
+            'types' => SystemSetting::employeeTypes(),
             'employmentStatuses' => ['permanent', 'contract', 'part_time', 'intern'],
         ];
     }
 
     protected function validated(Request $request, ?Employee $employee = null): array
     {
-        return $request->validate(EmployeeRules::rules($employee));
+        return $request->validate(EmployeeRules::rules($employee), EmployeeRules::messages());
     }
 }

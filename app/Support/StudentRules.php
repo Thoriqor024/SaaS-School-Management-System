@@ -39,4 +39,17 @@ class StudentRules
             'remove_photo' => ['boolean'],
         ];
     }
+
+    /**
+     * Clear messages for an upload that the web server rejected.
+     */
+    public static function messages(): array
+    {
+        return [
+            'photo.uploaded' => 'Foto gagal diunggah. Ukuran file melebihi batas server.',
+            'photo.image' => 'File foto harus berupa gambar.',
+            'photo.mimes' => 'Foto harus berformat JPG, PNG, atau WEBP.',
+            'photo.max' => 'Ukuran foto maksimal 2 MB.',
+        ];
+    }
 }

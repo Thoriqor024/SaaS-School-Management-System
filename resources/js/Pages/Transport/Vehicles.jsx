@@ -73,11 +73,6 @@ export default function Vehicles({ vehicles, schools, branches, drivers, filters
             ),
         },
         {
-            key: 'routes_count',
-            label: 'Routes',
-            render: (vehicle) => <Badge tone="indigo">{vehicle.routes_count}</Badge>,
-        },
-        {
             key: 'tax_expiry',
             label: 'Tax expiry',
             render: (vehicle) => <span className="text-xs text-slate-500">{formatDate(vehicle.tax_expiry)}</span>,
