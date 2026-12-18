@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { BookOpen, Loader2, Save, Search, Trash2, Users } from 'lucide-react';
+import { BookOpen, FileDown, FileText, Loader2, Save, Search, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import { formatDateTime } from '../../lib/format';
@@ -124,6 +124,16 @@ export default function LibraryVisits({ visits, filters, canManage, purposes, co
                         value={filters.to ?? ''}
                         onChange={(e) => router.get('/library/visits', { ...filters, search, to: e.target.value }, { preserveState: true, preserveScroll: true, replace: true })}
                     />
+                    {canManage ? (
+                        <>
+                            <a href={`/library/visits/export?format=csv&from=${filters.from ?? ''}&to=${filters.to ?? ''}&search=${encodeURIComponent(search)}`} className="btn-secondary">
+                                <FileDown className="h-4 w-4" /> CSV
+                            </a>
+                            <a href={`/library/visits/export?format=pdf&from=${filters.from ?? ''}&to=${filters.to ?? ''}&search=${encodeURIComponent(search)}`} className="btn-secondary">
+                                <FileText className="h-4 w-4" /> PDF
+                            </a>
+                        </>
+                    ) : null}
                 </div>
 
                 <DataTable

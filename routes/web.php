@@ -156,6 +156,7 @@ Route::middleware('auth')->group(function () {
 
     // Library visits (log kunjungan)
     Route::get('/library/visits', [LibraryVisitController::class, 'index'])->name('library.visits')->middleware('permission:library.view');
+    Route::get('/library/visits/export', [LibraryVisitController::class, 'export'])->name('library.visits.export')->middleware('permission:library.manage');
     Route::post('/library/visits', [LibraryVisitController::class, 'store'])->name('library.visits.store')->middleware('permission:library.view');
     Route::delete('/library/visits/{visit}', [LibraryVisitController::class, 'destroy'])->name('library.visits.destroy')->middleware('permission:library.manage');
     Route::post('/library/loans/{loan}/fine', [LibraryController::class, 'payFine'])->name('library.loans.fine')->middleware('permission:library.manage');

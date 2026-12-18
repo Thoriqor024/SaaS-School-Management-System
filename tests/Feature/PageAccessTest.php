@@ -37,16 +37,16 @@ class PageAccessTest extends TestCase
             '/students', '/students/create', '/students/'.$student->id, '/students/'.$student->id.'/edit',
             '/employees', '/employees/create', '/employees/'.$employee->id, '/employees/'.$employee->id.'/edit',
             '/schools', '/access/users', '/access/roles',
-            '/assets', '/assets/create', '/assets/'.$asset->id.'/edit', '/assets/categories',
+            '/assets', '/assets/create', '/assets/'.$asset->id.'/edit', '/assets/categories', '/assets/loans',
             '/transport/vehicles',
             '/library/books', '/library/books/create', '/library/books/'.$book->id.'/edit',
-            '/library/members', '/library/loans', '/library/categories', '/library/scan',
+            '/library/members', '/library/loans', '/library/visits', '/library/categories', '/library/scan',
             '/library/scan?code='.$book->barcode,
             '/library/books/'.$book->id.'/label',
             '/assets/'.$asset->id.'/label',
             '/clinic/visits', '/clinic/visits/create', '/clinic/visits/'.$visit->id.'/edit', '/clinic/medicines', '/clinic/records',
             '/cafeteria/menus', '/cafeteria/inventory', '/cafeteria/meal-logs',
-            '/reports', '/reports?school_id='.$student->school_id, '/settings/integration',
+            '/reports', '/reports?school_id='.$student->school_id, '/laporan/kelola', '/settings/integration',
         ];
 
         foreach ($pages as $page) {
