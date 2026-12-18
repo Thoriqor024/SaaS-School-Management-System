@@ -4,6 +4,8 @@ import {
     ArrowLeft,
     ArrowUpCircle,
     ClipboardCheck,
+    FileDown,
+    FileText,
     History,
     Loader2,
     Package,
@@ -102,6 +104,12 @@ export default function StockCard({ item, filters, summary, movements, canManage
                 <Link href="/cafeteria/inventory" className="btn-secondary">
                     <ArrowLeft className="h-4 w-4" /> Back
                 </Link>
+                <a href={`/cafeteria/inventory/${item.id}/stock-card/export?format=csv&from=${filters.from}&to=${filters.to}`} className="btn-secondary">
+                    <FileDown className="h-4 w-4" /> CSV
+                </a>
+                <a href={`/cafeteria/inventory/${item.id}/stock-card/export?format=pdf&from=${filters.from}&to=${filters.to}`} className="btn-secondary">
+                    <FileText className="h-4 w-4" /> PDF
+                </a>
                 {canManage && (
                     <>
                         <button type="button" onClick={() => setModal('out')} className="btn-secondary">

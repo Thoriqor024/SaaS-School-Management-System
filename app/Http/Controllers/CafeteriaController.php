@@ -7,6 +7,7 @@ use App\Models\CafeteriaMenu;
 use App\Models\CafeteriaStockMovement;
 use App\Models\MealLog;
 use App\Support\OptionLists;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -15,6 +16,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CafeteriaController extends Controller
 {
@@ -315,6 +318,74 @@ class CafeteriaController extends Controller
 
         [$from, $to] = $this->periodDates($request);
 
+        return Inertia::render('Cafeteria/StockCard', [
+            ...$this->buildStockCardData($item, $from, $to),
+            'canManage' => $request->user()->hasPermission('cafeteria.manage'),
+        ]);
+    }
+
+    public function stockCardExport(Request $request, CafeteriaInventoryItem $item): HttpResponse|StreamedResponse
+    {
+        abort_unless($this->canAccess($request, $item->school_id), 403);
+
+        $validated = $request->validate([
+            'format' => ['nullable', 'in:csv,pdf'],
+        ]);
+
+        [$from, $to] = $this->periodDates($request);
+        $data = $this->buildStockCardData($item, $from, $to);
+        $stamp = now()->format('Ymd-His');
+        $slug = \Illuminate\Support\Str::slug($item->name) ?: 'item';
+        $format = $validated['format'] ?? 'csv';
+
+        if ($format === 'pdf') {
+            return Pdf::loadView('cafeteria.stock-card-pdf', $data)
+                ->setPaper('a4')
+                ->download("stock-card-{$slug}-{$stamp}.pdf");
+        }
+
+        return response()->streamDownload(function () use ($data) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel opens it correctly.
+
+            fputcsv($out, ['Kitchen stock card', $data['item']['name']]);
+            fputcsv($out, ['Unit', $data['item']['unit']]);
+            fputcsv($out, ['Period', $data['filters']['from'].' to '.$data['filters']['to']]);
+            fputcsv($out, []);
+
+            fputcsv($out, ['Stok Awal', 'Stock In', 'Stock Out', 'End Stock (Opname)', 'Selisih (Variance)']);
+            fputcsv($out, [
+                $data['summary']['opening'],
+                $data['summary']['stock_in'],
+                $data['summary']['stock_out'],
+                $data['summary']['end_stock'] ?? '—',
+                $data['summary']['variance'] ?? '—',
+            ]);
+            fputcsv($out, []);
+
+            fputcsv($out, ['Date', 'Type', 'In', 'Out', 'Balance', 'Variance', 'Reason', 'Reference', 'Note', 'Recorded by']);
+            foreach ($data['movements'] as $movement) {
+                fputcsv($out, [
+                    $movement['movement_date'],
+                    $movement['type'],
+                    $movement['quantity_in'],
+                    $movement['quantity_out'],
+                    $movement['balance_after'],
+                    $movement['variance'] ?? '',
+                    $movement['reason'] ?? '',
+                    $movement['reference'] ?? '',
+                    $movement['note'] ?? '',
+                    $movement['recorded_by'] ?? '',
+                ]);
+            }
+
+            fclose($out);
+        }, "stock-card-{$slug}-{$stamp}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** @return array<string, mixed> */
+    protected function buildStockCardData(CafeteriaInventoryItem $item, Carbon $from, Carbon $to): array
+    {
         $movements = CafeteriaStockMovement::query()
             ->where('cafeteria_inventory_item_id', $item->id)
             ->with('recorder:id,name')
@@ -335,7 +406,7 @@ class CafeteriaController extends Controller
         $lastOpname = $period->where('type', 'opname')->last();
         $adjustments = round((float) $period->where('type', 'opname')->sum('variance'), 2);
 
-        return Inertia::render('Cafeteria/StockCard', [
+        return [
             'item' => [
                 'id' => $item->id,
                 'name' => $item->name,
@@ -371,8 +442,7 @@ class CafeteriaController extends Controller
                 'note' => $movement->note,
                 'recorded_by' => $movement->recorder?->name,
             ])->all(),
-            'canManage' => $request->user()->hasPermission('cafeteria.manage'),
-        ]);
+        ];
     }
 
     public function destroyInventory(Request $request, CafeteriaInventoryItem $item): RedirectResponse
