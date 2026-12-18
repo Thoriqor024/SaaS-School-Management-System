@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Asset;
 use App\Models\AssetLoan;
 use App\Models\Employee;
+use Illuminate\Support\Carbon;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -94,5 +95,37 @@ class AssetLoanTest extends TestCase
         $loan->refresh();
         $this->assertSame('returned', $loan->status);
         $this->assertNotNull($loan->returned_at);
+    }
+
+    public function test_mark_overdue_command_marks_past_due_loans_and_notifies(): void
+    {
+        [$asset, $employee] = $this->assetAndEmployee();
+
+        $this->post('/assets/loans', [
+            'asset_id' => $asset->id,
+            'borrower_type' => 'employee',
+            'employee_id' => $employee->id,
+            'quantity' => 1,
+            'borrowed_at' => now()->subDays(2)->toDateString(),
+            'due_at' => now()->subDay()->toDateString(),
+        ])->assertRedirect();
+
+        $loan = AssetLoan::query()->where('asset_id', $asset->id)->firstOrFail();
+
+        $before = \Illuminate\Support\Facades\DB::table('notifications')->count();
+
+        $this->artisan('assets:mark-overdue')
+            ->assertExitCode(0)
+            ->expectsOutput('1 asset loan(s) marked overdue.');
+
+        $loan->refresh();
+        $this->assertSame('overdue', $loan->status);
+
+        $this->assertGreaterThan($before, \Illuminate\Support\Facades\DB::table('notifications')->count());
+
+        // Running again is a no-op because the loan is already overdue.
+        $this->artisan('assets:mark-overdue')
+            ->assertExitCode(0)
+            ->expectsOutput('0 asset loan(s) marked overdue.');
     }
 }

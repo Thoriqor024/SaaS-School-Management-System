@@ -92,7 +92,7 @@ class AssetLoanController extends Controller
             'students' => $students,
             'schools' => OptionLists::schools($user),
             'filters' => $request->only(['search', 'status']),
-            'statuses' => ['borrowed', 'returned', 'lost'],
+            'statuses' => ['borrowed', 'overdue', 'returned', 'lost'],
             'canManage' => $user->hasPermission('assets.manage'),
             'counts' => [
                 'active' => (clone $base)->whereIn('status', ['borrowed', 'overdue'])->count(),

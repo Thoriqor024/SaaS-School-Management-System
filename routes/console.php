@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('library:expire-memberships')->dailyAt('00:05');
+Schedule::command('assets:mark-overdue')->dailyAt('00:10');
