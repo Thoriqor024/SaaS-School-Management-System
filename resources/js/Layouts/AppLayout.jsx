@@ -96,6 +96,7 @@ const NAV = [
                 items: [
                     { label: 'Anggota perpustakaan', href: '/library/members', icon: Contact, permission: 'library.view', desc: 'Data anggota' },
                     { label: 'Pinjaman', href: '/library/loans', icon: BookMarked, permission: 'library.view', desc: 'Pinjam dan kembalikan buku' },
+                    { label: 'Kunjungan perpustakaan', href: '/library/visits', icon: CalendarCheck, permission: 'library.view', desc: 'Log kunjungan anggota' },
                     { label: 'Tugas perpustakaan', href: '/library/tasks', icon: ClipboardList, permission: 'library.view', exact: true, desc: 'Daftar tugas pustakawan' },
                     { label: 'Pengingat', href: '/library/tasks/reminders', icon: Bell, permission: 'library.view', desc: 'Pengingat jatuh tempo' },
                     { label: 'Kebijakan', href: '/library/policy', icon: FileText, permission: 'library.view', desc: 'Aturan peminjaman' },

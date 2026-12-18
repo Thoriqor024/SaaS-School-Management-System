@@ -44,6 +44,11 @@ class LibraryMember extends Model
         return $this->hasMany(BookLoan::class)->whereIn('status', ['borrowed', 'overdue']);
     }
 
+    public function visits()
+    {
+        return $this->hasMany(LibraryVisit::class, 'library_member_id');
+    }
+
     public function displayName(): string
     {
         return $this->student?->full_name ?? $this->employee?->full_name ?? $this->member_code;

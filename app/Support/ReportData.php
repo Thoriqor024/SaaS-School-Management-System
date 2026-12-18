@@ -14,6 +14,7 @@ use App\Models\CafeteriaStockMovement;
 use App\Models\ClinicVisit;
 use App\Models\Employee;
 use App\Models\LibraryMember;
+use App\Models\LibraryVisit;
 use App\Models\MealLog;
 use App\Models\School;
 use App\Models\StaffReport;
@@ -190,6 +191,7 @@ class ReportData
                 'book_copies' => (int) $scoped(Book::query())->sum('total_copies'),
                 'active_loans' => $scoped(BookLoan::query())->whereIn('status', ['borrowed', 'overdue'])->count(),
                 'active_asset_loans' => (int) $scoped(AssetLoan::query())->whereIn('status', ['borrowed', 'overdue'])->sum('quantity'),
+                'library_visits_this_month' => $scoped(LibraryVisit::query())->whereMonth('visited_at', now()->month)->whereYear('visited_at', now()->year)->count(),
                 'clinic_visits_30d' => (clone $visits)->where('visit_date', '>=', Carbon::today()->subDays(30))->count(),
                 'meals_served_30d' => (int) (clone $meals)->where('meal_date', '>=', Carbon::today()->subDays(30))
                     ->selectRaw('coalesce(sum(students_served + staff_served + guests_served), 0) as total')->value('total'),

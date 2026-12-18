@@ -15,6 +15,7 @@ use App\Http\Controllers\IntegrationController;
 use App\Http\Controllers\LabelController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\LibraryVisitController;
 use App\Http\Controllers\PpdbDashboardController;
 use App\Http\Controllers\PpdbImportController;
 use App\Http\Controllers\PpdbReportController;
@@ -152,6 +153,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/library/loans/{loan}/return', [LibraryController::class, 'returnLoan'])->name('library.loans.return')->middleware('permission:library.manage');
     Route::post('/library/loans/{loan}/lost', [LibraryController::class, 'markLost'])->name('library.loans.lost')->middleware('permission:library.manage');
     Route::post('/library/loans/{loan}/renew', [LibraryController::class, 'renewLoan'])->name('library.loans.renew')->middleware('permission:library.manage');
+
+    // Library visits (log kunjungan)
+    Route::get('/library/visits', [LibraryVisitController::class, 'index'])->name('library.visits')->middleware('permission:library.view');
+    Route::post('/library/visits', [LibraryVisitController::class, 'store'])->name('library.visits.store')->middleware('permission:library.view');
+    Route::delete('/library/visits/{visit}', [LibraryVisitController::class, 'destroy'])->name('library.visits.destroy')->middleware('permission:library.manage');
     Route::post('/library/loans/{loan}/fine', [LibraryController::class, 'payFine'])->name('library.loans.fine')->middleware('permission:library.manage');
     Route::delete('/library/loans/{loan}', [LibraryController::class, 'destroyLoan'])->name('library.loans.destroy')->middleware('permission:library.manage');
 

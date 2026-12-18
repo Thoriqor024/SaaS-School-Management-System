@@ -88,6 +88,7 @@ export default function Reports({
                 <Metric icon={UsersRound} label="Active employees" value={summary.employees} tone="sky" />
                 <Metric icon={Boxes} label="Asset units" value={summary.asset_units} tone="amber" />
                 <Metric icon={BookOpen} label="Book copies" value={summary.book_copies} hint={`${summary.active_loans} on loan`} tone="violet" />
+                <Metric icon={CalendarCheck} label="Library visits" value={summary.library_visits_this_month} hint="this month" tone="amber" />
                 <Metric icon={Boxes} label="Asset loans" value={summary.active_asset_loans} hint="currently borrowed" tone="amber" />
             </div>
 
