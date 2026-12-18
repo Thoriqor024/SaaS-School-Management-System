@@ -63,6 +63,6 @@ class AssetLoan extends Model
     {
         return in_array($this->status, ['borrowed', 'overdue'], true)
             && $this->due_at !== null
-            && $this->due_at->isPast();
+            && $this->due_at->lt(\Illuminate\Support\Carbon::today());
     }
 }
