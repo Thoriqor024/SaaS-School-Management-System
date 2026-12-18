@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MedicalPractitioner;
+use App\Models\ReferralFacility;
+use App\Models\Icd10Code;
+use App\Models\ClinicReferral;
 use App\Models\ClinicVisit;
 use App\Models\Employee;
 use App\Models\MedicalPractitioner;
