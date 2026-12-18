@@ -1,12 +1,16 @@
-import { Link, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { ArrowLeft, HeartPulse, Loader2, Save } from 'lucide-react';
 import { useMemo } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Card, CardHeader, Field, Input, PageHeader, Select, Textarea } from '../../Components/ui';
+import ClinicTabs from './Partials/ClinicTabs';
+import { useCan } from '../../lib/auth';
 import { nowLocalInput, titleCase } from '../../lib/format';
 
-export default function VisitForm({ visit, students, employees, schools, branches, attendants, dispositions }) {
+export default function VisitForm({ visit, students, employees, schools, branches, attendants, dispositions, practitioners, icd10s }) {
     const isEdit = Boolean(visit);
+    const can = useCan();
+    const locked = Boolean(visit?.is_finalized);
 
     const { data, setData, post, put, processing, errors } = useForm({
         school_id: visit?.school_id ?? schools[0]?.id ?? '',
@@ -22,6 +26,12 @@ export default function VisitForm({ visit, students, employees, schools, branche
         weight: visit?.weight ?? '',
         height: visit?.height ?? '',
         diagnosis: visit?.diagnosis ?? '',
+        subjective: visit?.subjective ?? '',
+        objective: visit?.objective ?? '',
+        assessment_notes: visit?.assessment_notes ?? '',
+        plan: visit?.plan ?? '',
+        practitioner_id: visit?.practitioner_id ?? '',
+        icd10_id: visit?.icd10_id ?? '',
         treatment: visit?.treatment ?? '',
         disposition: visit?.disposition ?? 'returned_to_class',
         attended_by_employee_id: visit?.attended_by_employee_id ?? '',
@@ -48,8 +58,15 @@ export default function VisitForm({ visit, students, employees, schools, branche
                     <ArrowLeft className="h-4 w-4" /> Back
                 </Link>
             </PageHeader>
+            <ClinicTabs active="visits" />
+            {locked && (
+                <div className="mb-4 rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-700">
+                    Terkunci pada {visit.finalized_at}
+                </div>
+            )}
 
             <form onSubmit={submit} className="space-y-4">
+                <fieldset disabled={locked} className="space-y-4">
                 <Card>
                     <CardHeader title="Patient & visit" />
                     <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
@@ -180,13 +197,82 @@ export default function VisitForm({ visit, students, employees, schools, branche
                     </Card>
                 )}
 
+                <Card>
+                    <CardHeader title="SOAP & rujukan" />
+                    <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
+                        <Field label="Dokter / Perawat" error={errors.practitioner_id}>
+                            <Select value={data.practitioner_id} onChange={(e) => setData('practitioner_id', e.target.value)}>
+                                <option value="">Pilih</option>
+                                {(practitioners ?? []).map((p) => (
+                                    <option key={p.id} value={p.id}>{p.name} ({p.role_type === 'partner_doctor' ? 'Dokter Mitra RS' : 'Perawat UKS'})</option>
+                                ))}
+                            </Select>
+                        </Field>
+                        <Field label="ICD-10" error={errors.icd10_id}>
+                            <Select value={data.icd10_id} onChange={(e) => setData('icd10_id', e.target.value)}>
+                                <option value="">Pilih</option>
+                                {(icd10s ?? []).map((c) => (
+                                    <option key={c.id} value={c.id}>{c.code} - {c.name_id}</option>
+                                ))}
+                            </Select>
+                        </Field>
+                        <Field label="S - Subjective" error={errors.subjective} className="sm:col-span-2">
+                            <Textarea rows={3} value={data.subjective} onChange={(e) => setData('subjective', e.target.value)} />
+                        </Field>
+                        <Field label="O - Objective" error={errors.objective} className="sm:col-span-2">
+                            <Textarea rows={3} value={data.objective} onChange={(e) => setData('objective', e.target.value)} />
+                        </Field>
+                        <Field label="A - Assessment" error={errors.assessment_notes} className="sm:col-span-2">
+                            <Textarea rows={3} value={data.assessment_notes} onChange={(e) => setData('assessment_notes', e.target.value)} />
+                        </Field>
+                        <Field label="P - Plan" error={errors.plan} className="sm:col-span-2">
+                            <Textarea rows={3} value={data.plan} onChange={(e) => setData('plan', e.target.value)} />
+                        </Field>
+                    </div>
+                </Card>
+                </fieldset>
                 <div className="flex items-center justify-end gap-2">
                     <Link href="/clinic/visits" className="btn-secondary">Cancel</Link>
-                    <button type="submit" disabled={processing} className="btn-primary">
+                    {isEdit && can('clinic.manage') && !locked && (
+                        <button type="button" onClick={() => router.post(`/clinic/visits/${visit.id}/finalize`)} className="btn-secondary">
+                            Kunci Rekam Medis (Finalize)
+                        </button>
+                    )}
+                    {isEdit && can('clinic.manage') && visit?.practitioner_id && (
+                        <Link href={`/clinic/referrals/create?visit=${visit.id}`} className="btn-secondary">
+                            Buat Surat Perintah Pemeriksaan RS
+                        </Link>
+                    )}
+                    <button type="submit" disabled={processing || locked} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                         {isEdit ? 'Save changes' : 'Record visit'}
                     </button>
                 </div>
+
+                {isEdit && locked && (
+                    <Card>
+                        <CardHeader title="Adendum / Catatan Koreksi" />
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                const notes = e.target.elements.notes.value;
+                                router.post(`/clinic/visits/${visit.id}/addendum`, { notes }, { onSuccess: () => { e.target.reset(); } });
+                            }}
+                            className="space-y-3 p-4"
+                        >
+                            <Textarea name="notes" rows={3} placeholder="Tambah catatan koreksi" required />
+                            <button type="submit" className="btn-primary">Tambah Adendum</button>
+                        </form>
+                        <ul className="divide-y divide-slate-100">
+                            {(visit.addendums ?? []).map((a) => (
+                                <li key={a.id} className="px-4 py-2 text-sm">
+                                    <p className="text-slate-700">{a.notes}</p>
+                                    <p className="text-[11px] text-slate-500">{a.user} · {a.created_at}</p>
+                                </li>
+                            ))}
+                        </ul>
+                    </Card>
+                )}
             </form>
         </AppLayout>
     );

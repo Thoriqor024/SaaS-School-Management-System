@@ -96,6 +96,8 @@ class ClinicController extends Controller
     {
         abort_unless($this->canAccess($request, $visit->school_id), 403);
 
+        $visit->load('addendums.user');
+
         return Inertia::render('Clinic/VisitForm', [
             'visit' => [
                 ...$visit->only([
@@ -107,6 +109,12 @@ class ClinicController extends Controller
                 ]),
                 'visit_date' => $visit->visit_date?->format('Y-m-d\TH:i'),
                 'follow_up_date' => $visit->follow_up_date?->toDateString(),
+                'addendums' => $visit->addendums->map(fn ($a) => [
+                    'id' => $a->id,
+                    'notes' => $a->notes,
+                    'user' => $a->user?->name,
+                    'created_at' => $a->created_at?->toDateTimeString(),
+                ]),
                 'dispenses' => $visit->dispenses()->with('medicine:id,name,unit')->get()->map(fn ($d) => [
                     'id' => $d->id,
                     'medicine' => $d->medicine?->name,
@@ -422,6 +430,39 @@ class ClinicController extends Controller
         ]);
 
         return back()->with('success', 'Adendum ditambahkan.');
+    }
+
+    public function practitioners(Request $request): Response
+    {
+        $user = $request->user();
+        abort_unless($user->hasPermission('clinic.view'), 403);
+
+        $practitioners = MedicalPractitioner::query()
+            ->visibleTo($user)
+            ->with('employee:id,full_name')
+            ->orderBy('name')
+            ->get();
+
+        return Inertia::render('Clinic/Practitioners', [
+            'practitioners' => $practitioners,
+            'canManage' => $user->hasPermission('clinic.manage'),
+        ]);
+    }
+
+    public function facilities(Request $request): Response
+    {
+        $user = $request->user();
+        abort_unless($user->hasPermission('clinic.view'), 403);
+
+        $facilities = ReferralFacility::query()
+            ->visibleTo($user)
+            ->orderBy('name')
+            ->get();
+
+        return Inertia::render('Clinic/Facilities', [
+            'facilities' => $facilities,
+            'canManage' => $user->hasPermission('clinic.manage'),
+        ]);
     }
 
     protected function visitOptions(Request $request): array

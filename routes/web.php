@@ -189,6 +189,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/clinic/referrals/{referral}/feedback', [ClinicReferralController::class, 'recordFeedback'])->name('clinic.referrals.feedback')->middleware('permission:clinic.manage');
 
     Route::get('/clinic/medicines', [ClinicController::class, 'medicines'])->name('clinic.medicines')->middleware('permission:clinic.view');
+Route::get('/clinic/practitioners', [ClinicController::class, 'practitioners'])->name('clinic.practitioners.index')->middleware('permission:clinic.view');
+Route::get('/clinic/facilities', [ClinicController::class, 'facilities'])->name('clinic.facilities.index')->middleware('permission:clinic.view');
     Route::post('/clinic/medicines', [ClinicController::class, 'storeMedicine'])->name('clinic.medicines.store')->middleware('permission:clinic.manage');
     Route::put('/clinic/medicines/{medicine}', [ClinicController::class, 'updateMedicine'])->name('clinic.medicines.update')->middleware('permission:clinic.manage');
     Route::delete('/clinic/medicines/{medicine}', [ClinicController::class, 'destroyMedicine'])->name('clinic.medicines.destroy')->middleware('permission:clinic.manage');
