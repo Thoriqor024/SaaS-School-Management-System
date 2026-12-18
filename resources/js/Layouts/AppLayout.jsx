@@ -108,6 +108,7 @@ const NAV = [
                     { label: 'Kunjungan klinik', href: '/clinic/visits', icon: Stethoscope, permission: 'clinic.view', desc: 'Catatan kunjungan' },
                     { label: 'Rekam medis', href: '/clinic/records', icon: HeartPulse, permission: 'clinic.view', desc: 'Riwayat kesehatan siswa' },
                     { label: 'Obat', href: '/clinic/medicines', icon: Pill, permission: 'clinic.view', desc: 'Stok obat klinik' },
+                    { label: 'Rujukan RS', href: '/clinic/referrals', icon: FileText, permission: 'clinic.view', desc: 'Surat perintah pemeriksaan' },
                 ],
             },
             {

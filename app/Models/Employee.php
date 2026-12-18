@@ -12,8 +12,9 @@ class Employee extends Model
 
     protected $fillable = [
         'school_id', 'branch_id', 'employee_number', 'full_name', 'nickname', 'gender',
-        'birth_place', 'birth_date', 'religion', 'marital_status', 'blood_type', 'type',
-        'position', 'department', 'employment_status', 'join_date', 'end_date',
+        'birth_place', 'birth_date', 'religion', 'marital_status',             'nik', 'blood_type', 'insurance_provider', 'insurance_number',
+            'dormitory_supervisor_name', 'dormitory_supervisor_phone',
+            'type', 'position', 'department', 'employment_status', 'join_date', 'end_date',
         'education_level', 'major', 'email', 'phone', 'address', 'photo_path', 'notes', 'is_active',
     ];
 

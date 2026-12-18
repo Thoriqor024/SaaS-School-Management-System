@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             AssetSeeder::class,
             TransportSeeder::class,
             LibrarySeeder::class,
+            Icd10Seeder::class,
             ClinicSeeder::class,
             CafeteriaSeeder::class,
             PpdbSeeder::class,

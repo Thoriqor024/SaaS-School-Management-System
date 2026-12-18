@@ -15,6 +15,8 @@ class ClinicVisit extends Model
         'visit_date', 'complaint', 'temperature', 'blood_pressure', 'pulse',
         'weight', 'height', 'diagnosis', 'treatment', 'disposition',
         'attended_by_employee_id', 'follow_up_date', 'notes',
+        'practitioner_id', 'icd10_id', 'subjective', 'objective',
+        'assessment_notes', 'plan', 'is_finalized', 'finalized_at',
     ];
 
     protected function casts(): array
@@ -26,6 +28,8 @@ class ClinicVisit extends Model
             'weight' => 'decimal:2',
             'height' => 'decimal:2',
             'pulse' => 'integer',
+            'is_finalized' => 'boolean',
+            'finalized_at' => 'datetime',
         ];
     }
 
@@ -47,6 +51,26 @@ class ClinicVisit extends Model
     public function dispenses()
     {
         return $this->hasMany(MedicineDispense::class);
+    }
+
+    public function practitioner()
+    {
+        return $this->belongsTo(MedicalPractitioner::class, 'practitioner_id');
+    }
+
+    public function icd10()
+    {
+        return $this->belongsTo(Icd10Code::class, 'icd10_id');
+    }
+
+    public function addendums()
+    {
+        return $this->hasMany(ClinicVisitAddendum::class, 'clinic_visit_id');
+    }
+
+    public function referrals()
+    {
+        return $this->hasMany(ClinicReferral::class, 'clinic_visit_id');
     }
 
     public function displayName(): string

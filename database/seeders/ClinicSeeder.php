@@ -2,8 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\ClinicReferral;
 use App\Models\ClinicVisit;
+use App\Models\Icd10Code;
 use App\Models\Employee;
+use App\Models\MedicalPractitioner;
+use App\Models\ReferralFacility;
 use App\Models\MedicalRecord;
 use App\Models\Medicine;
 use App\Models\MedicineDispense;
@@ -70,6 +74,28 @@ class ClinicSeeder extends Seeder
 
                 $medicineModels[$school->id][$name] = $model;
             }
+
+            $practitioners = [
+                MedicalPractitioner::updateOrCreate(
+                    ['school_id' => $school->id, 'name' => 'dr. Andi Wijaya'],
+                    ['branch_id' => $branch?->id, 'role_type' => 'partner_doctor', 'specialization' => 'Umum', 'sip_number' => 'SIP-'.substr($school->id, 0, 8).'-001', 'partner_hospital_name' => 'RS Mitra Sehat', 'is_active' => true]
+                ),
+                MedicalPractitioner::updateOrCreate(
+                    ['school_id' => $school->id, 'name' => 'Ns. Siti Rahma'],
+                    ['branch_id' => $branch?->id, 'role_type' => 'uks_nurse', 'specialization' => 'Keperawatan', 'sip_number' => null, 'is_active' => true]
+                ),
+            ];
+
+            $facilities = [
+                ReferralFacility::updateOrCreate(
+                    ['school_id' => $school->id, 'name' => 'RS Mitra Sehat'],
+                    ['branch_id' => $branch?->id, 'facility_code' => 'RMS-01', 'address' => 'Jl. Kesehatan No. 1', 'phone' => '021-123456', 'is_mou_partner' => true, 'available_services' => ['lab', 'radiologi']]
+                ),
+                ReferralFacility::updateOrCreate(
+                    ['school_id' => $school->id, 'name' => 'RS Umum Daerah'],
+                    ['branch_id' => $branch?->id, 'facility_code' => 'RUD-02', 'address' => 'Jl. Umum No. 2', 'phone' => '021-654321', 'is_mou_partner' => true, 'available_services' => ['igd', 'rawat_inap']]
+                ),
+            ];
 
             $students = Student::where('school_id', $school->id)->where('status', 'active')->inRandomOrder()->limit(40)->get();
             $employees = Employee::where('school_id', $school->id)->where('is_active', true)->inRandomOrder()->limit(8)->get();
@@ -149,6 +175,42 @@ class ClinicSeeder extends Seeder
                         $medicine->decrement('stock', $quantity);
                     }
                 }
+            }
+        }
+
+        $sampleVisit = ClinicVisit::query()->first();
+        if ($sampleVisit) {
+            $doctor = MedicalPractitioner::query()->where('role_type', 'partner_doctor')->first();
+            $facility = ReferralFacility::query()->first();
+            $code = Icd10Code::query()->first();
+
+            $sampleVisit->update([
+                'subjective' => 'Demam 2 hari',
+                'objective' => 'Suhu 38.5',
+                'assessment_notes' => 'Febris',
+                'plan' => 'Rujuk pemeriksaan darah',
+                'practitioner_id' => $doctor?->id,
+                'icd10_id' => $code?->id,
+                'is_finalized' => true,
+                'finalized_at' => now(),
+            ]);
+
+            if ($doctor && $facility) {
+                ClinicReferral::firstOrCreate(
+                    ['clinic_visit_id' => $sampleVisit->id],
+                    [
+                        'school_id' => $sampleVisit->school_id,
+                        'branch_id' => $sampleVisit->branch_id,
+                        'referral_facility_id' => $facility->id,
+                        'practitioner_id' => $doctor->id,
+                        'referral_number' => 'SR-UKS/'.now()->format('Y').'/'.now()->format('m').'/0001',
+                        'referral_type' => 'supporting_exam',
+                        'requested_exams' => ['Darah lengkap', 'Urinalisa'],
+                        'clinical_summary' => 'Demam 2 hari, perlu pemeriksaan penunjang.',
+                        'billing_guarantor' => 'school_foundation',
+                        'status' => 'pending_departure',
+                    ]
+                );
             }
         }
     }

@@ -12,7 +12,9 @@ class Student extends Model
 
     protected $fillable = [
         'school_id', 'branch_id', 'nisn', 'nis', 'full_name', 'nickname', 'gender',
-        'birth_place', 'birth_date', 'religion', 'blood_type', 'grade_level', 'classroom',
+        'birth_place', 'birth_date', 'religion',             'nik', 'blood_type', 'insurance_provider', 'insurance_number',
+            'dormitory_supervisor_name', 'dormitory_supervisor_phone',
+            'grade_level', 'classroom',
         'enrollment_year', 'admission_date', 'status', 'email', 'phone', 'address',
         'guardian_name', 'guardian_relation', 'guardian_phone', 'guardian_email',
         'guardian_occupation', 'photo_path', 'notes',

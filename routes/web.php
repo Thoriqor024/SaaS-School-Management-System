@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CafeteriaController;
 use App\Http\Controllers\ClinicController;
+use App\Http\Controllers\ClinicReferralController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\GlobalSearchController;
@@ -41,6 +42,8 @@ Route::get('/media/{path}', function (string $path) {
 
     return Storage::disk('public')->response($path);
 })->where('path', '.*')->name('media.show');
+
+Route::get('/verify/referral/{referral}', [ClinicReferralController::class, 'verify'])->name('clinic.referrals.verify');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -175,6 +178,15 @@ Route::middleware('auth')->group(function () {
     Route::put('/clinic/visits/{visit}', [ClinicController::class, 'updateVisit'])->name('clinic.visits.update')->middleware('permission:clinic.manage');
     Route::delete('/clinic/visits/{visit}', [ClinicController::class, 'destroyVisit'])->name('clinic.visits.destroy')->middleware('permission:clinic.manage');
     Route::post('/clinic/visits/{visit}/dispense', [ClinicController::class, 'dispense'])->name('clinic.visits.dispense')->middleware('permission:clinic.manage');
+    Route::post('/clinic/visits/{visit}/finalize', [ClinicController::class, 'finalizeVisit'])->name('clinic.visits.finalize')->middleware('permission:clinic.manage');
+    Route::post('/clinic/visits/{visit}/addendum', [ClinicController::class, 'addendum'])->name('clinic.visits.addendum')->middleware('permission:clinic.manage');
+
+    Route::get('/clinic/referrals', [ClinicReferralController::class, 'index'])->name('clinic.referrals.index')->middleware('permission:clinic.view');
+    Route::get('/clinic/referrals/create', [ClinicReferralController::class, 'create'])->name('clinic.referrals.create')->middleware('permission:clinic.manage');
+    Route::post('/clinic/referrals', [ClinicReferralController::class, 'store'])->name('clinic.referrals.store')->middleware('permission:clinic.manage');
+    Route::get('/clinic/referrals/{referral}', [ClinicReferralController::class, 'show'])->name('clinic.referrals.show')->middleware('permission:clinic.view');
+    Route::get('/clinic/referrals/{referral}/pdf', [ClinicReferralController::class, 'pdf'])->name('clinic.referrals.pdf')->middleware('permission:clinic.view');
+    Route::post('/clinic/referrals/{referral}/feedback', [ClinicReferralController::class, 'recordFeedback'])->name('clinic.referrals.feedback')->middleware('permission:clinic.manage');
 
     Route::get('/clinic/medicines', [ClinicController::class, 'medicines'])->name('clinic.medicines')->middleware('permission:clinic.view');
     Route::post('/clinic/medicines', [ClinicController::class, 'storeMedicine'])->name('clinic.medicines.store')->middleware('permission:clinic.manage');

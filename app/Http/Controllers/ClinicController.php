@@ -40,19 +40,24 @@ class ClinicController extends Controller
             ->latest('visit_date')
             ->paginate(10)
             ->withQueryString()
-            ->through(fn (ClinicVisit $visit) => [
-                'id' => $visit->id,
-                'patient' => $visit->displayName(),
-                'patient_type' => $visit->patient_type,
-                'classroom' => $visit->student?->classroom,
-                'visit_date' => $visit->visit_date?->toIso8601String(),
-                'complaint' => $visit->complaint,
-                'diagnosis' => $visit->diagnosis,
-                'temperature' => $visit->temperature !== null ? (float) $visit->temperature : null,
-                'disposition' => $visit->disposition,
-                'attendant' => $visit->attendant?->full_name,
-                'medicines' => $visit->dispenses_count,
-            ]);
+            ->through(function (ClinicVisit $visit) use ($user) {
+                $clinical = $user->hasPermission('clinic.manage');
+
+                return [
+                    'id' => $visit->id,
+                    'patient' => $visit->displayName(),
+                    'patient_type' => $visit->patient_type,
+                    'classroom' => $visit->student?->classroom,
+                    'visit_date' => $visit->visit_date?->toIso8601String(),
+                    'complaint' => $clinical ? $visit->complaint : null,
+                    'diagnosis' => $clinical ? $visit->diagnosis : null,
+                    'temperature' => $clinical && $visit->temperature !== null ? (float) $visit->temperature : null,
+                    'disposition' => $visit->disposition,
+                    'is_finalized' => $visit->is_finalized,
+                    'attendant' => $visit->attendant?->full_name,
+                    'medicines' => $visit->dispenses_count,
+                ];
+            });
 
         $base = ClinicVisit::query()->visibleTo($user);
 
@@ -97,7 +102,8 @@ class ClinicController extends Controller
                     'id', 'school_id', 'branch_id', 'patient_type', 'student_id', 'employee_id',
                     'visit_date', 'complaint', 'temperature', 'blood_pressure', 'pulse', 'weight',
                     'height', 'diagnosis', 'treatment', 'disposition', 'attended_by_employee_id',
-                    'follow_up_date', 'notes',
+                    'follow_up_date', 'notes', 'practitioner_id', 'icd10_id', 'subjective',
+                    'objective', 'assessment_notes', 'plan', 'is_finalized', 'finalized_at',
                 ]),
                 'visit_date' => $visit->visit_date?->format('Y-m-d\TH:i'),
                 'follow_up_date' => $visit->follow_up_date?->toDateString(),
@@ -117,6 +123,7 @@ class ClinicController extends Controller
     public function updateVisit(Request $request, ClinicVisit $visit): RedirectResponse
     {
         abort_unless($this->canAccess($request, $visit->school_id), 403);
+        abort_if($visit->is_finalized, 403, 'Rekam medis sudah dikunci.');
 
         $data = $this->validateVisit($request);
         $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
@@ -128,6 +135,7 @@ class ClinicController extends Controller
     public function destroyVisit(Request $request, ClinicVisit $visit): RedirectResponse
     {
         abort_unless($this->canAccess($request, $visit->school_id), 403);
+        abort_if($visit->is_finalized, 403, 'Rekam medis sudah dikunci.');
 
         DB::transaction(function () use ($visit) {
             foreach ($visit->dispenses()->with('medicine')->get() as $dispense) {
@@ -142,6 +150,7 @@ class ClinicController extends Controller
     public function dispense(Request $request, ClinicVisit $visit): RedirectResponse
     {
         abort_unless($this->canAccess($request, $visit->school_id), 403);
+        abort_if($visit->is_finalized, 403, 'Rekam medis sudah dikunci.');
 
         $data = $request->validate([
             'medicine_id' => ['required', 'uuid', 'exists:medicines,id'],
@@ -385,6 +394,36 @@ class ClinicController extends Controller
         return back()->with('success', 'Rekam medis dihapus.');
     }
 
+    public function finalizeVisit(Request $request, ClinicVisit $visit): RedirectResponse
+    {
+        abort_unless($this->canAccess($request, $visit->school_id), 403);
+        abort_unless($request->user()->hasPermission('clinic.manage'), 403);
+
+        if (! $visit->is_finalized) {
+            $visit->update(['is_finalized' => true, 'finalized_at' => now()]);
+        }
+
+        return back()->with('success', 'Rekam medis dikunci.');
+    }
+
+    public function addendum(Request $request, ClinicVisit $visit): RedirectResponse
+    {
+        abort_unless($this->canAccess($request, $visit->school_id), 403);
+        abort_unless($request->user()->hasPermission('clinic.manage'), 403);
+
+        $data = $request->validate([
+            'notes' => ['required', 'string', 'max:5000'],
+        ]);
+
+        \App\Models\ClinicVisitAddendum::create([
+            'clinic_visit_id' => $visit->id,
+            'user_id' => $request->user()->id,
+            'notes' => $data['notes'],
+        ]);
+
+        return back()->with('success', 'Adendum ditambahkan.');
+    }
+
     protected function visitOptions(Request $request): array
     {
         $user = $request->user();
@@ -395,6 +434,8 @@ class ClinicController extends Controller
             'schools' => OptionLists::schools($user),
             'branches' => OptionLists::branches($user),
             'attendants' => OptionLists::employees($user),
+            'practitioners' => \App\Models\MedicalPractitioner::query()->visibleTo($user)->where('is_active', true)->orderBy('name')->get(),
+            'icd10s' => \App\Models\Icd10Code::query()->orderBy('code')->get(),
             'dispositions' => ['returned_to_class', 'sent_home', 'referred_to_hospital', 'observation'],
         ];
     }
@@ -416,6 +457,12 @@ class ClinicController extends Controller
             'height' => ['nullable', 'numeric', 'min:20', 'max:300'],
             'diagnosis' => ['nullable', 'string', 'max:1000'],
             'treatment' => ['nullable', 'string', 'max:1000'],
+            'practitioner_id' => ['nullable', 'uuid', 'exists:medical_practitioners,id'],
+            'icd10_id' => ['nullable', 'uuid', 'exists:icd10_codes,id'],
+            'subjective' => ['nullable', 'string', 'max:5000'],
+            'objective' => ['nullable', 'string', 'max:5000'],
+            'assessment_notes' => ['nullable', 'string', 'max:5000'],
+            'plan' => ['nullable', 'string', 'max:5000'],
             'disposition' => ['required', Rule::in(['returned_to_class', 'sent_home', 'referred_to_hospital', 'observation'])],
             'attended_by_employee_id' => ['nullable', 'uuid', 'exists:employees,id'],
             'follow_up_date' => ['nullable', 'date'],
