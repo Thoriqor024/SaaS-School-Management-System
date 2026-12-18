@@ -9,6 +9,7 @@ use App\Http\Controllers\CafeteriaController;
 use App\Http\Controllers\ClinicController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\IntegrationController;
 use App\Http\Controllers\LabelController;
 use App\Http\Controllers\LibraryController;
@@ -51,6 +52,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:60,1');
 
     Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('/search', GlobalSearchController::class)->name('search')->middleware('throttle:120,1');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     // Global identity - students
