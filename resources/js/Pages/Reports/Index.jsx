@@ -20,6 +20,7 @@ export default function Reports({
     mealTrend,
     attendanceTrend,
     attendanceByStatus,
+    cafeteriaStock,
     generatedAt,
 }) {
     const maxGrade = Math.max(1, ...byGrade.map((item) => item.value));
@@ -225,6 +226,27 @@ export default function Reports({
                             />
                         ))}
                         {attendanceByStatus.length === 0 && <p className="text-xs text-slate-500">No attendance data.</p>}
+                    </div>
+                </Card>
+
+                <Card>
+                    <CardHeader title="Cafeteria · kitchen stock movements" description="All recorded stock in, stock out, and opname variance." />
+                    <div className="grid grid-cols-3 gap-3 px-4 py-4 sm:px-5">
+                        <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Stock in</p>
+                            <p className="mt-1 text-xl font-bold tabular-nums text-emerald-700">{formatNumber(cafeteriaStock.stock_in)}</p>
+                        </div>
+                        <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Stock out</p>
+                            <p className="mt-1 text-xl font-bold tabular-nums text-rose-700">{formatNumber(cafeteriaStock.stock_out)}</p>
+                        </div>
+                        <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Opname variance</p>
+                            <p className={`mt-1 text-xl font-bold tabular-nums ${cafeteriaStock.opname_variance < 0 ? 'text-rose-700' : cafeteriaStock.opname_variance > 0 ? 'text-emerald-700' : 'text-slate-900'}`}>
+                                {cafeteriaStock.opname_variance > 0 ? '+' : ''}{formatNumber(cafeteriaStock.opname_variance)}
+                            </p>
+                            <p className="text-[11px] text-slate-400">{formatNumber(cafeteriaStock.opname_count)} opname</p>
+                        </div>
                     </div>
                 </Card>
 

@@ -135,6 +135,82 @@ class StockCardTest extends TestCase
         $this->assertSame(6.0, (float) $adjustment->balance_after);
     }
 
+    public function test_stock_card_exports_csv_and_pdf_for_the_selected_period(): void
+    {
+        $admin = User::where('email', 'admin@siswahub.test')->firstOrFail();
+        $this->actingAs($admin);
+
+        $school = School::orderBy('code')->firstOrFail();
+
+        $this->post('/cafeteria/inventory', [
+            'school_id' => $school->id,
+            'name' => 'Stock Card Export Rice',
+            'category' => 'dry_goods',
+            'unit' => 'kg',
+            'quantity' => 10,
+            'min_quantity' => 2,
+        ])->assertRedirect();
+
+        $item = CafeteriaInventoryItem::where('name', 'Stock Card Export Rice')->firstOrFail();
+
+        $this->post('/cafeteria/inventory/'.$item->id.'/restock', ['quantity' => 5, 'reference' => 'PO-EXPORT'])->assertRedirect();
+        $this->post('/cafeteria/inventory/'.$item->id.'/stock-out', ['quantity' => 3, 'reason' => 'usage'])->assertRedirect();
+        $this->post('/cafeteria/inventory/'.$item->id.'/opname', ['counted_quantity' => 11])->assertRedirect();
+
+        $today = now()->toDateString();
+        $csv = $this->get('/cafeteria/inventory/'.$item->id.'/stock-card/export?format=csv&from='.$today.'&to='.$today)->assertOk();
+        $body = $csv->streamedContent();
+        $this->assertStringContainsString('Stok Awal', $body);
+        $this->assertStringContainsString('Stock In', $body);
+        $this->assertStringContainsString('Stock Out', $body);
+        $this->assertStringContainsString('End Stock (Opname)', $body);
+        $this->assertStringContainsString('Selisih (Variance)', $body);
+        $this->assertStringContainsString('PO-EXPORT', $body);
+
+        // A period with no movements still exports the summary with an opening balance.
+        $tomorrow = now()->addDay()->toDateString();
+        $emptyCsv = $this->get('/cafeteria/inventory/'.$item->id.'/stock-card/export?format=csv&from='.$tomorrow.'&to='.$tomorrow)->assertOk();
+        $this->assertStringContainsString('11', $emptyCsv->streamedContent());
+
+        $this->get('/cafeteria/inventory/'.$item->id.'/stock-card/export?format=pdf&from='.$today.'&to='.$today)->assertOk();
+    }
+
+    public function test_reports_show_kitchen_stock_movement_summary(): void
+    {
+        $admin = User::where('email', 'admin@siswahub.test')->firstOrFail();
+        $this->actingAs($admin);
+
+        $school = School::orderBy('code')->firstOrFail();
+        $before = $this->get('/reports')->assertOk()->viewData('page')['props']['cafeteriaStock'];
+
+        $this->post('/cafeteria/inventory', [
+            'school_id' => $school->id,
+            'name' => 'Report Stock Rice',
+            'category' => 'dry_goods',
+            'unit' => 'kg',
+            'quantity' => 10,
+            'min_quantity' => 2,
+        ])->assertRedirect();
+
+        $item = CafeteriaInventoryItem::where('name', 'Report Stock Rice')->firstOrFail();
+        $this->post('/cafeteria/inventory/'.$item->id.'/restock', ['quantity' => 5])->assertRedirect();
+        $this->post('/cafeteria/inventory/'.$item->id.'/stock-out', ['quantity' => 4, 'reason' => 'usage'])->assertRedirect();
+        $this->post('/cafeteria/inventory/'.$item->id.'/opname', ['counted_quantity' => 9])->assertRedirect();
+
+        $props = $this->get('/reports')->assertOk()->viewData('page')['props'];
+        $this->assertArrayHasKey('cafeteriaStock', $props);
+        $this->assertEquals($before['stock_in'] + 15, $props['cafeteriaStock']['stock_in']);
+        $this->assertEquals($before['stock_out'] + 4, $props['cafeteriaStock']['stock_out']);
+        $this->assertEquals($before['opname_variance'] - 2, $props['cafeteriaStock']['opname_variance']);
+        $this->assertEquals($before['opname_count'] + 1, $props['cafeteriaStock']['opname_count']);
+
+        $csv = $this->get('/reports/export?format=csv')->assertOk()->streamedContent();
+        $this->assertStringContainsString('Kitchen stock movements', $csv);
+        $this->assertStringContainsString('Opname variance', $csv);
+
+        $this->get('/reports/export?format=pdf')->assertOk();
+    }
+
     public function test_stock_card_requires_cafeteria_view_permission(): void
     {
         $school = School::orderBy('code')->firstOrFail();

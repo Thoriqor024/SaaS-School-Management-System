@@ -83,6 +83,13 @@ class ReportExportController extends Controller
             foreach ($data['topComplaints'] as $row) {
                 fputcsv($out, [$row['label'], $row['value']]);
             }
+            fputcsv($out, []);
+
+            fputcsv($out, ['Kitchen stock movements', 'Value']);
+            fputcsv($out, ['Stock in', $data['cafeteriaStock']['stock_in']]);
+            fputcsv($out, ['Stock out', $data['cafeteriaStock']['stock_out']]);
+            fputcsv($out, ['Opname variance', $data['cafeteriaStock']['opname_variance']]);
+            fputcsv($out, ['Opname count', $data['cafeteriaStock']['opname_count']]);
 
             fclose($out);
         }, "siswahub-report-{$stamp}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);

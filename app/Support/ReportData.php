@@ -9,6 +9,7 @@ use App\Models\Book;
 use App\Models\BookCategory;
 use App\Models\BookLoan;
 use App\Models\CafeteriaInventoryItem;
+use App\Models\CafeteriaStockMovement;
 use App\Models\ClinicVisit;
 use App\Models\Employee;
 use App\Models\LibraryMember;
@@ -142,6 +143,14 @@ class ReportData
         $lowStockItems = CafeteriaInventoryItem::query()->visibleTo($user)
             ->whereColumn('quantity', '<=', 'min_quantity')->count();
 
+        $stockMovements = $scoped(CafeteriaStockMovement::query());
+        $cafeteriaStock = [
+            'stock_in' => round((float) (clone $stockMovements)->whereIn('type', ['opening', 'in'])->sum('quantity_in'), 2),
+            'stock_out' => round((float) (clone $stockMovements)->where('type', 'out')->sum('quantity_out'), 2),
+            'opname_variance' => round((float) (clone $stockMovements)->where('type', 'opname')->sum('variance'), 2),
+            'opname_count' => (clone $stockMovements)->where('type', 'opname')->count(),
+        ];
+
         return [
             'schools' => $schools,
             'filters' => ['school_id' => $schoolId],
@@ -167,6 +176,7 @@ class ReportData
             'mealTrend' => $mealTrend,
             'attendanceTrend' => $attendanceTrend,
             'attendanceByStatus' => $attendanceByStatus,
+            'cafeteriaStock' => $cafeteriaStock,
             'generatedAt' => now()->toIso8601String(),
             'context' => [
                 'school' => $schoolId ? $schools->firstWhere('id', $schoolId)?->name : null,

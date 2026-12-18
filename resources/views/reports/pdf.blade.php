@@ -149,6 +149,26 @@
         </tr>
     </table>
 
+    <h2>Kitchen stock movements</h2>
+    <table class="data">
+        <thead>
+            <tr>
+                <th class="num">Stock in</th>
+                <th class="num">Stock out</th>
+                <th class="num">Opname variance</th>
+                <th class="num">Opname count</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="num">{{ number_format($cafeteriaStock['stock_in'], 2) }}</td>
+                <td class="num">{{ number_format($cafeteriaStock['stock_out'], 2) }}</td>
+                <td class="num">{{ $cafeteriaStock['opname_variance'] > 0 ? '+' : '' }}{{ number_format($cafeteriaStock['opname_variance'], 2) }}</td>
+                <td class="num">{{ number_format($cafeteriaStock['opname_count']) }}</td>
+            </tr>
+        </tbody>
+    </table>
+
     <div class="foot">
         Active loans: {{ number_format($summary['active_loans']) }} ·
         Library members: {{ number_format($context['library_members']) }} ·
