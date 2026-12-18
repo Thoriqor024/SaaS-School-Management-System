@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { BookOpen, Boxes, CalendarCheck, FileDown, FileText, GraduationCap, HeartPulse, Printer, UsersRound, UtensilsCrossed } from 'lucide-react';
 import AppLayout from '../../Layouts/AppLayout';
-import { Bar, Card, CardHeader, PageHeader, Select } from '../../Components/ui';
+import { Bar, Card, CardHeader, Input, PageHeader, Select } from '../../Components/ui';
 import { formatDate, formatDateTime, formatNumber } from '../../lib/format';
 
 export default function Reports({
@@ -21,15 +21,22 @@ export default function Reports({
     attendanceTrend,
     attendanceByStatus,
     cafeteriaStock,
+    staffReports,
     generatedAt,
 }) {
     const maxGrade = Math.max(1, ...byGrade.map((item) => item.value));
     const maxMeal = Math.max(1, ...mealTrend.map((day) => Math.max(day.students, day.staff)));
     const maxAttendance = Math.max(1, ...attendanceTrend.map((day) => Math.max(day.present, day.late)));
 
-    const changeSchool = (value) => {
-        router.get('/reports', value ? { school_id: value } : {}, { preserveState: true, preserveScroll: true, replace: true });
+    const changeFilter = (key, value) => {
+        const next = { school_id: filters.school_id ?? '', from: filters.from ?? '', to: filters.to ?? '', [key]: value };
+        const params = Object.fromEntries(Object.entries(next).filter(([, entry]) => entry));
+        router.get('/reports', params, { preserveState: true, preserveScroll: true, replace: true });
     };
+
+    const exportQuery = filters.school_id ? `&school_id=${filters.school_id}` : '';
+    const maxStaffStatus = Math.max(1, ...(staffReports?.by_status ?? []).map((item) => item.value));
+    const maxStaffUrgency = Math.max(1, ...(staffReports?.by_urgency ?? []).map((item) => item.value));
 
     return (
         <AppLayout title="Reports">
@@ -37,16 +44,38 @@ export default function Reports({
                 title="Cross-module reports"
                 description="Headcount, inventory health, transport utilisation and service activity in one place."
             >
-                <Select value={filters.school_id ?? ''} onChange={(event) => changeSchool(event.target.value)} className="no-print w-full sm:w-56">
+                <Select value={filters.school_id ?? ''} onChange={(event) => changeFilter('school_id', event.target.value)} className="no-print w-full sm:w-56">
                     <option value="">All schools</option>
                     {schools.map((school) => (
                         <option key={school.id} value={school.id}>{school.name}</option>
                     ))}
                 </Select>
-                <a href={`/reports/export?format=csv${filters.school_id ? `&school_id=${filters.school_id}` : ''}`} className="btn-secondary no-print">
+                {staffReports && (
+                    <>
+                        <Input
+                            type="date"
+                            aria-label="Tanggal mulai"
+                            title="Tanggal mulai"
+                            value={filters.from ?? ''}
+                            max={filters.to ?? undefined}
+                            onChange={(event) => changeFilter('from', event.target.value)}
+                            className="no-print w-full sm:w-40"
+                        />
+                        <Input
+                            type="date"
+                            aria-label="Tanggal akhir"
+                            title="Tanggal akhir"
+                            value={filters.to ?? ''}
+                            min={filters.from ?? undefined}
+                            onChange={(event) => changeFilter('to', event.target.value)}
+                            className="no-print w-full sm:w-40"
+                        />
+                    </>
+                )}
+                <a href={`/reports/export?format=csv${exportQuery}`} className="btn-secondary no-print">
                     <FileDown className="h-4 w-4" /> CSV
                 </a>
-                <a href={`/reports/export?format=pdf${filters.school_id ? `&school_id=${filters.school_id}` : ''}`} className="btn-secondary no-print">
+                <a href={`/reports/export?format=pdf${exportQuery}`} className="btn-secondary no-print">
                     <FileText className="h-4 w-4" /> PDF
                 </a>
                 <button type="button" onClick={() => window.print()} className="btn-secondary no-print">
@@ -76,6 +105,50 @@ export default function Reports({
                     <p className="text-[11px] text-slate-500">Snapshot, refresh to update</p>
                 </div>
             </div>
+
+            {staffReports && (
+                <Card className="mb-4">
+                    <CardHeader
+                        title="Laporan staf"
+                        description={`Jumlah laporan pekerjaan dan kendala teknis per status dan urgensi${filters.from || filters.to ? ` · ${filters.from || 'awal'} s.d. ${filters.to || 'sekarang'}` : ' · semua tanggal'}.`}
+                        action={
+                            <span className="text-xs font-semibold text-slate-600">
+                                Total: <span className="tabular-nums text-slate-900">{formatNumber(staffReports.total)}</span>
+                            </span>
+                        }
+                    />
+                    <div className="grid gap-5 px-4 py-4 sm:grid-cols-2 sm:px-5">
+                        <div>
+                            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Per status</p>
+                            <div className="space-y-3">
+                                {staffReports.by_status.map((item) => (
+                                    <Bar
+                                        key={item.status}
+                                        label={item.label}
+                                        value={item.value}
+                                        max={maxStaffStatus}
+                                        tone={item.status === 'ditindaklanjuti' ? 'bg-emerald-500' : item.status === 'approval' ? 'bg-sky-500' : 'bg-slate-400'}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                        <div>
+                            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Per urgensi</p>
+                            <div className="space-y-3">
+                                {staffReports.by_urgency.map((item) => (
+                                    <Bar
+                                        key={item.urgency}
+                                        label={item.label}
+                                        value={item.value}
+                                        max={maxStaffUrgency}
+                                        tone={item.urgency === 'darurat' ? 'bg-rose-500' : item.urgency === 'segera' ? 'bg-amber-500' : 'bg-sky-500'}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </Card>
+            )}
 
             <Card className="mb-4 overflow-hidden">
                 <CardHeader title="School overview" description="Active headcount and operational footprint per institution." />

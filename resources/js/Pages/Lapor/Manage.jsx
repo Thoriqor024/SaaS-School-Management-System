@@ -1,6 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { FileText, Inbox, Loader2, Paperclip, Save, Search } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import {
     Badge,
@@ -28,6 +28,10 @@ const formatSize = (bytes) => {
 export default function LaporManage({ reports, counts, filters, openReport, canRespond }) {
     const [search, setSearch] = useState(filters.search ?? '');
     const [selected, setSelected] = useState(openReport ?? null);
+
+    useEffect(() => {
+        if (openReport) setSelected(openReport);
+    }, [openReport]);
 
     const apply = (overrides = {}) => {
         router.get(

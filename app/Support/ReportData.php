@@ -15,6 +15,7 @@ use App\Models\Employee;
 use App\Models\LibraryMember;
 use App\Models\MealLog;
 use App\Models\School;
+use App\Models\StaffReport;
 use App\Models\Student;
 use App\Models\SystemSetting;
 use App\Models\User;
@@ -26,7 +27,7 @@ use Illuminate\Support\Str;
  */
 class ReportData
 {
-    public static function build(User $user, ?string $schoolId): array
+    public static function build(User $user, ?string $schoolId, ?string $from = null, ?string $to = null): array
     {
         $schools = School::query()
             ->when(! $user->hasGroupScope(), fn ($q) => $q->where('id', $user->school_id))
@@ -151,9 +152,36 @@ class ReportData
             'opname_count' => (clone $stockMovements)->where('type', 'opname')->count(),
         ];
 
+        // Staff reports: only report managers (super admin, school admin) get the
+        // recap, scoped like the report list and filtered by school and date range.
+        $staffReports = null;
+        if ($user->canManageReports()) {
+            $staffScope = StaffReport::query()->visibleTo($user)
+                ->when($schoolId, fn ($q, $v) => $q->where('school_id', $v))
+                ->when($from, fn ($q, $v) => $q->whereDate('created_at', '>=', $v))
+                ->when($to, fn ($q, $v) => $q->whereDate('created_at', '<=', $v));
+
+            $statusCounts = (clone $staffScope)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+            $urgencyCounts = (clone $staffScope)->selectRaw('urgency, count(*) as total')->groupBy('urgency')->pluck('total', 'urgency');
+
+            $staffReports = [
+                'total' => (clone $staffScope)->count(),
+                'by_status' => collect(StaffReport::STATUSES)->map(fn (string $status) => [
+                    'status' => $status,
+                    'label' => Str::headline($status),
+                    'value' => (int) ($statusCounts[$status] ?? 0),
+                ])->values()->all(),
+                'by_urgency' => collect(StaffReport::URGENCIES)->map(fn (string $urgency) => [
+                    'urgency' => $urgency,
+                    'label' => Str::headline($urgency),
+                    'value' => (int) ($urgencyCounts[$urgency] ?? 0),
+                ])->values()->all(),
+            ];
+        }
+
         return [
             'schools' => $schools,
-            'filters' => ['school_id' => $schoolId],
+            'filters' => ['school_id' => $schoolId, 'from' => $from, 'to' => $to],
             'summary' => [
                 'students' => (clone $students)->where('status', 'active')->count(),
                 'employees' => (clone $employees)->where('is_active', true)->count(),
@@ -177,6 +205,7 @@ class ReportData
             'attendanceTrend' => $attendanceTrend,
             'attendanceByStatus' => $attendanceByStatus,
             'cafeteriaStock' => $cafeteriaStock,
+            'staffReports' => $staffReports,
             'generatedAt' => now()->toIso8601String(),
             'context' => [
                 'school' => $schoolId ? $schools->firstWhere('id', $schoolId)?->name : null,

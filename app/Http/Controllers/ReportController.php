@@ -11,6 +11,16 @@ class ReportController extends Controller
 {
     public function __invoke(Request $request): Response
     {
-        return Inertia::render('Reports/Index', ReportData::build($request->user(), $request->input('school_id')));
+        $validated = $request->validate([
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        return Inertia::render('Reports/Index', ReportData::build(
+            $request->user(),
+            $request->input('school_id'),
+            $validated['from'] ?? null,
+            $validated['to'] ?? null,
+        ));
     }
 }
