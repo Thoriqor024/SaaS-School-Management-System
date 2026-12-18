@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CafeteriaInventoryItem;
 use App\Models\CafeteriaMenu;
+use App\Models\CafeteriaStockMovement;
 use App\Models\MealLog;
 use App\Support\OptionLists;
 use Illuminate\Http\RedirectResponse;
@@ -11,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -137,30 +139,240 @@ class CafeteriaController extends Controller
     {
         $data = $this->validateInventory($request);
         $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
-        CafeteriaInventoryItem::create($data);
+
+        DB::transaction(function () use ($data, $request) {
+            $item = CafeteriaInventoryItem::create($data);
+
+            if ((float) $item->quantity > 0) {
+                $this->recordMovement($item, [
+                    'type' => 'opening',
+                    'quantity_in' => (float) $item->quantity,
+                    'balance_after' => (float) $item->quantity,
+                    'note' => 'Opening balance',
+                ], $request->user()?->id);
+            }
+        });
 
         return back()->with('success', 'Barang inventaris ditambahkan.');
     }
 
     public function updateInventory(Request $request, CafeteriaInventoryItem $item): RedirectResponse
     {
+        abort_unless($this->canAccess($request, $item->school_id), 403);
+
         $data = $this->validateInventory($request);
         $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
-        $item->update($data);
+
+        DB::transaction(function () use ($item, $data, $request) {
+            $locked = CafeteriaInventoryItem::query()->lockForUpdate()->findOrFail($item->id);
+            $before = (float) $locked->quantity;
+            $after = round((float) $data['quantity'], 2);
+            $locked->update($data);
+
+            // Changing stock from the item form is kept on the stock card as an opname adjustment.
+            if (abs($after - $before) > 0.0001) {
+                $this->recordMovement($locked, [
+                    'type' => 'opname',
+                    'quantity_in' => max(0, $after - $before),
+                    'quantity_out' => max(0, $before - $after),
+                    'balance_after' => $after,
+                    'variance' => round($after - $before, 2),
+                    'note' => 'Stock adjusted from the item form',
+                ], $request->user()?->id);
+            }
+        });
 
         return back()->with('success', $item->name.' sudah diperbarui.');
     }
 
     public function restockInventory(Request $request, CafeteriaInventoryItem $item): RedirectResponse
     {
+        abort_unless($this->canAccess($request, $item->school_id), 403);
+
         $data = $request->validate([
             'quantity' => ['required', 'numeric', 'min:0.01', 'max:100000'],
+            'movement_date' => ['nullable', 'date'],
+            'reference' => ['nullable', 'string', 'max:100'],
+            'note' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $item->increment('quantity', $data['quantity']);
-        $item->update(['last_restocked_at' => Carbon::today()]);
+        $this->ensureRecordScope($request, $item->school_id, $item->branch_id);
+
+        DB::transaction(function () use ($item, $data, $request) {
+            $locked = CafeteriaInventoryItem::query()->lockForUpdate()->findOrFail($item->id);
+            $date = $this->parseDate($data['movement_date'] ?? null) ?? Carbon::today();
+            $after = round((float) $locked->quantity + (float) $data['quantity'], 2);
+
+            $locked->update(['quantity' => $after, 'last_restocked_at' => $date->toDateString()]);
+
+            $this->recordMovement($locked, [
+                'type' => 'in',
+                'movement_date' => $date,
+                'quantity_in' => (float) $data['quantity'],
+                'balance_after' => $after,
+                'reference' => $data['reference'] ?? null,
+                'note' => $data['note'] ?? null,
+            ], $request->user()?->id);
+        });
 
         return back()->with('success', $data['quantity'].' '.$item->unit.' ditambahkan ke '.$item->name.'.');
+    }
+
+    public function stockOut(Request $request, CafeteriaInventoryItem $item): RedirectResponse
+    {
+        abort_unless($this->canAccess($request, $item->school_id), 403);
+
+        $data = $request->validate([
+            'quantity' => ['required', 'numeric', 'min:0.01', 'max:100000'],
+            'reason' => ['required', Rule::in(CafeteriaStockMovement::REASONS)],
+            'movement_date' => ['nullable', 'date'],
+            'reference' => ['nullable', 'string', 'max:100'],
+            'note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $this->ensureRecordScope($request, $item->school_id, $item->branch_id);
+
+        $error = null;
+
+        DB::transaction(function () use ($item, $data, $request, &$error) {
+            $locked = CafeteriaInventoryItem::query()->lockForUpdate()->findOrFail($item->id);
+            $current = (float) $locked->quantity;
+            $quantity = round((float) $data['quantity'], 2);
+
+            if ($quantity > $current + 0.0001) {
+                $error = "Stock out cannot exceed the current stock ({$current} {$locked->unit}).";
+
+                return;
+            }
+
+            $after = round($current - $quantity, 2);
+            $date = $this->parseDate($data['movement_date'] ?? null) ?? Carbon::today();
+
+            $locked->update(['quantity' => $after]);
+
+            $this->recordMovement($locked, [
+                'type' => 'out',
+                'movement_date' => $date,
+                'quantity_out' => $quantity,
+                'balance_after' => $after,
+                'reason' => $data['reason'],
+                'reference' => $data['reference'] ?? null,
+                'note' => $data['note'] ?? null,
+            ], $request->user()?->id);
+        });
+
+        if ($error !== null) {
+            throw ValidationException::withMessages(['quantity' => $error]);
+        }
+
+        return back()->with('success', $data['quantity'].' '.$item->unit.' dikeluarkan dari '.$item->name.'.');
+    }
+
+    public function opname(Request $request, CafeteriaInventoryItem $item): RedirectResponse
+    {
+        abort_unless($this->canAccess($request, $item->school_id), 403);
+
+        $data = $request->validate([
+            'counted_quantity' => ['required', 'numeric', 'min:0', 'max:100000'],
+            'movement_date' => ['nullable', 'date'],
+            'reference' => ['nullable', 'string', 'max:100'],
+            'note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $this->ensureRecordScope($request, $item->school_id, $item->branch_id);
+
+        $variance = 0.0;
+
+        DB::transaction(function () use ($item, $data, $request, &$variance) {
+            $locked = CafeteriaInventoryItem::query()->lockForUpdate()->findOrFail($item->id);
+            $current = (float) $locked->quantity;
+            $counted = round((float) $data['counted_quantity'], 2);
+            $variance = round($counted - $current, 2);
+            $date = $this->parseDate($data['movement_date'] ?? null) ?? Carbon::today();
+
+            $locked->update(['quantity' => $counted]);
+
+            $this->recordMovement($locked, [
+                'type' => 'opname',
+                'movement_date' => $date,
+                'quantity_in' => max(0, $variance),
+                'quantity_out' => max(0, -$variance),
+                'balance_after' => $counted,
+                'variance' => $variance,
+                'reference' => $data['reference'] ?? null,
+                'note' => $data['note'] ?? null,
+            ], $request->user()?->id);
+        });
+
+        $sign = $variance > 0 ? '+' : '';
+
+        return back()->with('success', 'Opname disimpan. Selisih stok: '.$sign.$variance.' '.$item->unit.'.');
+    }
+
+    public function stockCard(Request $request, CafeteriaInventoryItem $item): Response
+    {
+        abort_unless($this->canAccess($request, $item->school_id), 403);
+
+        [$from, $to] = $this->periodDates($request);
+
+        $movements = CafeteriaStockMovement::query()
+            ->where('cafeteria_inventory_item_id', $item->id)
+            ->with('recorder:id,name')
+            ->orderBy('movement_date')
+            ->orderBy('created_at')
+            ->get();
+
+        $opening = round((float) $movements
+            ->filter(fn (CafeteriaStockMovement $movement) => $movement->movement_date->lt($from))
+            ->sum(fn (CafeteriaStockMovement $movement) => (float) $movement->quantity_in - (float) $movement->quantity_out), 2);
+
+        $period = $movements
+            ->filter(fn (CafeteriaStockMovement $movement) => $movement->movement_date->betweenIncluded($from, $to))
+            ->values();
+
+        $stockIn = round((float) $period->whereIn('type', ['opening', 'in'])->sum('quantity_in'), 2);
+        $stockOut = round((float) $period->where('type', 'out')->sum('quantity_out'), 2);
+        $lastOpname = $period->where('type', 'opname')->last();
+        $adjustments = round((float) $period->where('type', 'opname')->sum('variance'), 2);
+
+        return Inertia::render('Cafeteria/StockCard', [
+            'item' => [
+                'id' => $item->id,
+                'name' => $item->name,
+                'category' => $item->category,
+                'unit' => $item->unit,
+                'quantity' => (float) $item->quantity,
+                'min_quantity' => (float) $item->min_quantity,
+                'branch' => $item->branch?->name,
+                'is_low_stock' => $item->isLowStock(),
+            ],
+            'filters' => [
+                'from' => $from->toDateString(),
+                'to' => $to->toDateString(),
+            ],
+            'summary' => [
+                'opening' => $opening,
+                'stock_in' => $stockIn,
+                'stock_out' => $stockOut,
+                'end_stock' => $lastOpname ? (float) $lastOpname->balance_after : null,
+                'variance' => $lastOpname && $lastOpname->variance !== null ? (float) $lastOpname->variance : null,
+                'system_stock' => round($opening + $stockIn - $stockOut + $adjustments, 2),
+            ],
+            'movements' => $period->map(fn (CafeteriaStockMovement $movement) => [
+                'id' => $movement->id,
+                'movement_date' => $movement->movement_date?->toDateString(),
+                'type' => $movement->type,
+                'quantity_in' => (float) $movement->quantity_in,
+                'quantity_out' => (float) $movement->quantity_out,
+                'balance_after' => (float) $movement->balance_after,
+                'variance' => $movement->variance !== null ? (float) $movement->variance : null,
+                'reason' => $movement->reason,
+                'reference' => $movement->reference,
+                'note' => $movement->note,
+                'recorded_by' => $movement->recorder?->name,
+            ])->all(),
+            'canManage' => $request->user()->hasPermission('cafeteria.manage'),
+        ]);
     }
 
     public function destroyInventory(Request $request, CafeteriaInventoryItem $item): RedirectResponse
@@ -296,6 +508,52 @@ class CafeteriaController extends Controller
             'items.*.allergens' => ['nullable', 'string', 'max:255'],
             'items.*.notes' => ['nullable', 'string', 'max:255'],
         ]);
+    }
+
+    /** @param array<string, mixed> $data */
+    protected function recordMovement(CafeteriaInventoryItem $item, array $data, ?string $userId): CafeteriaStockMovement
+    {
+        return CafeteriaStockMovement::create([
+            'school_id' => $item->school_id,
+            'branch_id' => $item->branch_id,
+            'cafeteria_inventory_item_id' => $item->id,
+            'type' => $data['type'],
+            'movement_date' => $data['movement_date'] ?? Carbon::today(),
+            'quantity_in' => $data['quantity_in'] ?? 0,
+            'quantity_out' => $data['quantity_out'] ?? 0,
+            'balance_after' => $data['balance_after'],
+            'variance' => $data['variance'] ?? null,
+            'reason' => $data['reason'] ?? null,
+            'reference' => $data['reference'] ?? null,
+            'note' => $data['note'] ?? null,
+            'recorded_by' => $userId,
+        ]);
+    }
+
+    /** @return array{0: Carbon, 1: Carbon} */
+    protected function periodDates(Request $request): array
+    {
+        $from = $this->parseDate($request->input('from')) ?? Carbon::today()->startOfMonth();
+        $to = $this->parseDate($request->input('to')) ?? Carbon::today();
+
+        if ($from->gt($to)) {
+            [$from, $to] = [$to, $from];
+        }
+
+        return [$from, $to];
+    }
+
+    protected function parseDate(mixed $value): ?Carbon
+    {
+        if (! $value) {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($value)->startOfDay();
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     protected function validateInventory(Request $request): array

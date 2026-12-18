@@ -178,6 +178,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/cafeteria/inventory', [CafeteriaController::class, 'storeInventory'])->name('cafeteria.inventory.store')->middleware('permission:cafeteria.manage');
     Route::put('/cafeteria/inventory/{item}', [CafeteriaController::class, 'updateInventory'])->name('cafeteria.inventory.update')->middleware('permission:cafeteria.manage');
     Route::post('/cafeteria/inventory/{item}/restock', [CafeteriaController::class, 'restockInventory'])->name('cafeteria.inventory.restock')->middleware('permission:cafeteria.manage');
+    Route::get('/cafeteria/inventory/{item}/stock-card', [CafeteriaController::class, 'stockCard'])->name('cafeteria.inventory.stock-card')->middleware('permission:cafeteria.view');
+    Route::post('/cafeteria/inventory/{item}/stock-out', [CafeteriaController::class, 'stockOut'])->name('cafeteria.inventory.stock-out')->middleware('permission:cafeteria.manage');
+    Route::post('/cafeteria/inventory/{item}/opname', [CafeteriaController::class, 'opname'])->name('cafeteria.inventory.opname')->middleware('permission:cafeteria.manage');
     Route::delete('/cafeteria/inventory/{item}', [CafeteriaController::class, 'destroyInventory'])->name('cafeteria.inventory.destroy')->middleware('permission:cafeteria.manage');
 
     Route::get('/cafeteria/meal-logs', [CafeteriaController::class, 'mealLogs'])->name('cafeteria.meal-logs')->middleware('permission:cafeteria.view');

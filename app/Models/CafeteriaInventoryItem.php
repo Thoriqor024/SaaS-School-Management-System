@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToSchool;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CafeteriaInventoryItem extends Model
 {
@@ -30,5 +31,10 @@ class CafeteriaInventoryItem extends Model
     public function isLowStock(): bool
     {
         return (float) $this->quantity <= (float) $this->min_quantity;
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(CafeteriaStockMovement::class, 'cafeteria_inventory_item_id');
     }
 }

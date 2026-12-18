@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\CafeteriaInventoryItem;
 use App\Models\CafeteriaMenu;
+use App\Models\CafeteriaStockMovement;
 use App\Models\MealLog;
 use App\Models\School;
 use Illuminate\Database\Seeder;
@@ -99,7 +100,7 @@ class CafeteriaSeeder extends Seeder
                 foreach ($inventoryTemplates as $index => $template) {
                     [$name, $category, $unit, $quantity, $minQuantity, $supplier] = $template;
 
-                    CafeteriaInventoryItem::updateOrCreate(
+                    $item = CafeteriaInventoryItem::updateOrCreate(
                         ['school_id' => $school->id, 'branch_id' => $branch->id, 'name' => $name],
                         [
                             'category' => $category,
@@ -111,6 +112,19 @@ class CafeteriaSeeder extends Seeder
                             'last_restocked_at' => Carbon::today()->subDays(random_int(1, 14))->toDateString(),
                         ]
                     );
+
+                    if (! $item->stockMovements()->exists() && (float) $item->quantity > 0) {
+                        CafeteriaStockMovement::create([
+                            'school_id' => $item->school_id,
+                            'branch_id' => $item->branch_id,
+                            'cafeteria_inventory_item_id' => $item->id,
+                            'movement_date' => Carbon::today()->subDays(14)->toDateString(),
+                            'type' => 'opening',
+                            'quantity_in' => $item->quantity,
+                            'balance_after' => $item->quantity,
+                            'note' => 'Opening balance',
+                        ]);
+                    }
                 }
             }
         }

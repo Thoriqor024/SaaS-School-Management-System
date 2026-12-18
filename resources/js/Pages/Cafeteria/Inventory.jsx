@@ -1,5 +1,5 @@
-import { router, useForm } from '@inertiajs/react';
-import { AlertTriangle, Loader2, Package, PackagePlus, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Link, router, useForm } from '@inertiajs/react';
+import { AlertTriangle, History, Loader2, Package, PackagePlus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import {
@@ -16,7 +16,7 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatDate, formatNumber, titleCase } from '../../lib/format';
+import { formatDate, formatNumber, titleCase, todayISO } from '../../lib/format';
 
 export default function Inventory({ items, schools, branches, filters, categories, counts }) {
     const can = useCan();
@@ -73,33 +73,43 @@ export default function Inventory({ items, schools, branches, filters, categorie
             label: 'Actions',
             className: 'text-right',
             headerClassName: 'text-right',
-            render: (item) =>
-                can('cafeteria.manage') ? (
-                    <div className="flex items-center justify-end gap-1">
-                        <button
-                            type="button"
-                            onClick={() => setRestocking(item)}
-                            className="rounded-lg p-1.5 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700"
-                            title="Restock"
-                        >
-                            <PackagePlus className="h-4 w-4" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setEditing(item)}
-                            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-700"
-                        >
-                            <Pencil className="h-4 w-4" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => confirmDelete(`/cafeteria/inventory/${item.id}`, `Delete ${item.name} from inventory?`)}
-                            className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                        >
-                            <Trash2 className="h-4 w-4" />
-                        </button>
-                    </div>
-                ) : null,
+            render: (item) => (
+                <div className="flex items-center justify-end gap-1">
+                    <Link
+                        href={`/cafeteria/inventory/${item.id}/stock-card`}
+                        className="rounded-lg p-1.5 text-slate-500 hover:bg-sky-50 hover:text-sky-700"
+                        title="Kartu stok"
+                    >
+                        <History className="h-4 w-4" />
+                    </Link>
+                    {can('cafeteria.manage') && (
+                        <>
+                            <button
+                                type="button"
+                                onClick={() => setRestocking(item)}
+                                className="rounded-lg p-1.5 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700"
+                                title="Restock"
+                            >
+                                <PackagePlus className="h-4 w-4" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setEditing(item)}
+                                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-700"
+                            >
+                                <Pencil className="h-4 w-4" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => confirmDelete(`/cafeteria/inventory/${item.id}`, `Delete ${item.name} from inventory?`)}
+                                className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                            >
+                                <Trash2 className="h-4 w-4" />
+                            </button>
+                        </>
+                    )}
+                </div>
+            ),
         },
     ];
 
@@ -265,11 +275,16 @@ function ItemModal({ item, schools, branches, categories, onClose }) {
 }
 
 function RestockModal({ item, onClose }) {
-    const { data, setData, post, processing, errors } = useForm({ quantity: 10 });
+    const { data, setData, post, processing, errors } = useForm({
+        quantity: 10,
+        movement_date: todayISO(),
+        reference: '',
+        note: '',
+    });
 
     const submit = (event) => {
         event.preventDefault();
-        post(`/cafeteria/inventory/${item.id}/restock`, { onSuccess: onClose });
+        post(`/cafeteria/inventory/${item.id}/restock`, { preserveScroll: true, onSuccess: onClose });
     };
 
     return (
@@ -289,9 +304,18 @@ function RestockModal({ item, onClose }) {
                 </div>
             }
         >
-            <form id="restock-form" onSubmit={submit} className="space-y-4">
+            <form id="restock-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                 <Field label={`Quantity received (${item.unit})`} required error={errors.quantity}>
                     <Input type="number" step="0.01" min="0.01" value={data.quantity} onChange={(e) => setData('quantity', e.target.value)} />
+                </Field>
+                <Field label="Date" error={errors.movement_date}>
+                    <Input type="date" value={data.movement_date} onChange={(e) => setData('movement_date', e.target.value)} />
+                </Field>
+                <Field label="Reference" error={errors.reference}>
+                    <Input value={data.reference} onChange={(e) => setData('reference', e.target.value)} placeholder="Nota / surat jalan" />
+                </Field>
+                <Field label="Note" error={errors.note}>
+                    <Input value={data.note} onChange={(e) => setData('note', e.target.value)} />
                 </Field>
             </form>
         </Modal>
