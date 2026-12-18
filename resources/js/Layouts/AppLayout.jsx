@@ -77,6 +77,7 @@ const NAV = [
                 label: 'Aset & kendaraan',
                 items: [
                     { label: 'Aset', href: '/assets', icon: Boxes, permission: 'assets.view', desc: 'Daftar aset sekolah' },
+                    { label: 'Peminjaman aset', href: '/assets/loans', icon: Boxes, permission: 'assets.view', desc: 'Pinjam dan kembalikan aset' },
                     { label: 'Kategori aset', href: '/assets/categories', icon: Tags, permission: 'assets.view', desc: 'Kelompok aset' },
                     { label: 'Kendaraan', href: '/transport/vehicles', icon: Bus, permission: 'transport.view', desc: 'Data kendaraan operasional' },
                 ],

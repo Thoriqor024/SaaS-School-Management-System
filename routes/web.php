@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccessController;
 use App\Http\Controllers\AssetController;
+use App\Http\Controllers\AssetLoanController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BookController;
@@ -104,6 +105,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/assets/{asset}/edit', [AssetController::class, 'edit'])->name('assets.edit')->middleware('permission:assets.manage');
     Route::put('/assets/{asset}', [AssetController::class, 'update'])->name('assets.update')->middleware('permission:assets.manage');
     Route::delete('/assets/{asset}', [AssetController::class, 'destroy'])->name('assets.destroy')->middleware('permission:assets.manage');
+
+    // Asset loans (checkout / return)
+    Route::get('/assets/loans', [AssetLoanController::class, 'index'])->name('assets.loans')->middleware('permission:assets.view');
+    Route::post('/assets/loans', [AssetLoanController::class, 'store'])->name('assets.loans.store')->middleware('permission:assets.manage');
+    Route::post('/assets/loans/{loan}/return', [AssetLoanController::class, 'returnLoan'])->name('assets.loans.return')->middleware('permission:assets.manage');
+    Route::delete('/assets/loans/{loan}', [AssetLoanController::class, 'destroy'])->name('assets.loans.destroy')->middleware('permission:assets.manage');
 
     // Transport
     Route::get('/transport/vehicles', [TransportVehicleController::class, 'index'])->name('transport.vehicles.index')->middleware('permission:transport.view');

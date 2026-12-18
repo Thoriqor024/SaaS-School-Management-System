@@ -37,6 +37,11 @@ class Asset extends Model
         return $this->belongsTo(Employee::class, 'assigned_to_employee_id');
     }
 
+    public function loans()
+    {
+        return $this->hasMany(AssetLoan::class);
+    }
+
     public function conditionLabel(): string
     {
         return match ($this->condition) {

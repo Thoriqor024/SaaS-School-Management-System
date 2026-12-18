@@ -149,6 +149,24 @@ export default function LaporManage({ reports, counts, filters, openReport, canR
                         <option value="segera">Segera</option>
                         <option value="biasa">Biasa</option>
                     </Select>
+                    <Input
+                        type="date"
+                        aria-label="Tanggal mulai"
+                        title="Tanggal mulai"
+                        value={filters.from ?? ''}
+                        max={filters.to ?? undefined}
+                        onChange={(event) => apply({ from: event.target.value })}
+                        className="sm:max-w-[12rem]"
+                    />
+                    <Input
+                        type="date"
+                        aria-label="Tanggal akhir"
+                        title="Tanggal akhir"
+                        value={filters.to ?? ''}
+                        min={filters.from ?? undefined}
+                        onChange={(event) => apply({ to: event.target.value })}
+                        className="sm:max-w-[12rem]"
+                    />
                 </div>
 
                 <DataTable

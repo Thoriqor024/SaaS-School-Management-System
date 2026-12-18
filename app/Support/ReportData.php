@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Asset;
 use App\Models\AssetCategory;
+use App\Models\AssetLoan;
 use App\Models\Attendance;
 use App\Models\Book;
 use App\Models\BookCategory;
@@ -188,6 +189,7 @@ class ReportData
                 'asset_units' => (int) (clone $assets)->sum('quantity'),
                 'book_copies' => (int) $scoped(Book::query())->sum('total_copies'),
                 'active_loans' => $scoped(BookLoan::query())->whereIn('status', ['borrowed', 'overdue'])->count(),
+                'active_asset_loans' => (int) $scoped(AssetLoan::query())->whereIn('status', ['borrowed', 'overdue'])->sum('quantity'),
                 'clinic_visits_30d' => (clone $visits)->where('visit_date', '>=', Carbon::today()->subDays(30))->count(),
                 'meals_served_30d' => (int) (clone $meals)->where('meal_date', '>=', Carbon::today()->subDays(30))
                     ->selectRaw('coalesce(sum(students_served + staff_served + guests_served), 0) as total')->value('total'),

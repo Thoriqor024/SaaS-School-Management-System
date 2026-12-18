@@ -134,9 +134,22 @@ class StaffReportController extends Controller
             'search' => trim((string) $request->query('search', '')),
             'status' => (string) $request->query('status', ''),
             'urgency' => (string) $request->query('urgency', ''),
+            'from' => trim((string) $request->query('from', '')),
+            'to' => trim((string) $request->query('to', '')),
         ];
 
-        $base = StaffReport::query()->visibleTo($user);
+        $applyDate = function ($query) use ($filters) {
+            if ($filters['from'] !== '') {
+                $query->whereDate('created_at', '>=', $filters['from']);
+            }
+            if ($filters['to'] !== '') {
+                $query->whereDate('created_at', '<=', $filters['to']);
+            }
+
+            return $query;
+        };
+
+        $base = $applyDate(StaffReport::query()->visibleTo($user));
 
         $counts = [
             'total' => (clone $base)->count(),
@@ -145,10 +158,10 @@ class StaffReportController extends Controller
             'ditindaklanjuti' => (clone $base)->where('status', 'ditindaklanjuti')->count(),
         ];
 
-        $query = StaffReport::query()
+        $query = $applyDate(StaffReport::query()
             ->visibleTo($user)
             ->with(['attachments', 'responder', 'reporter.roles', 'reporter.school'])
-            ->latest();
+            ->latest());
 
         if (in_array($filters['status'], StaffReport::STATUSES, true)) {
             $query->where('status', $filters['status']);
