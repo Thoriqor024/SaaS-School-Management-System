@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { BookOpen, Library, Pencil, Plus, QrCode, ScanLine, Tags, Trash2 } from 'lucide-react';
+import { BookOpen, Library, Pencil, Plus, QrCode, ScanLine, Tags, Trash2, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import {
@@ -130,6 +130,11 @@ export default function Books({ books, categories, schools, filters, counts }) {
                 <Link href="/library/categories" className="btn-secondary">
                     <Tags className="h-4 w-4" /> Categories
                 </Link>
+                {can('library.manage') && (
+                    <Link href="/library/import" className="btn-secondary">
+                        <Upload className="h-4 w-4" /> Import
+                    </Link>
+                )}
                 {can('library.manage') && (
                     <Link href="/library/books/create" className="btn-primary">
                         <Plus className="h-4 w-4" /> Add book

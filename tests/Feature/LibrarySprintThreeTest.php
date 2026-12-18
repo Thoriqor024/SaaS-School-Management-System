@@ -59,6 +59,44 @@ class LibrarySprintThreeTest extends TestCase
         $this->assertSame(1, Book::where('isbn', '9780306406157')->count());
     }
 
+    public function test_xlsx_import_adds_books_and_skips_duplicates(): void
+    {
+        $school = School::query()->firstOrFail();
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        $zip = new \ZipArchive();
+        $zip->open($path, \ZipArchive::OVERWRITE);
+        $zip->addFromString('xl/sharedStrings.xml', '<?xml version="1.0" encoding="UTF-8"?>'
+            .'<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            .'<si><t>title</t></si><si><t>author</t></si><si><t>barcode</t></si><si><t>total_copies</t></si>'
+            .'<si><t>Buku Excel Satu</t></si><si><t>Penulis X</t></si><si><t>Buku Excel Dua</t></si>'
+            .'<si><t>Penulis Y</t></si><si><t>BK-XLSX-1</t></si><si><t>BK-XLSX-2</t></si></sst>');
+        $zip->addFromString('xl/worksheets/sheet1.xml', '<?xml version="1.0" encoding="UTF-8"?>'
+            .'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+            .'<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="s"><v>3</v></c></row>'
+            .'<row r="2"><c r="A2" t="s"><v>4</v></c><c r="B2" t="s"><v>5</v></c><c r="C2" t="s"><v>8</v></c><c r="D2"><v>4</v></c></row>'
+            .'<row r="3"><c r="A3" t="s"><v>6</v></c><c r="B3" t="s"><v>7</v></c><c r="C3" t="s"><v>9</v></c><c r="D3"><v>2</v></c></row>'
+            .'<row r="4"><c r="A4" t="inlineStr"><is><t>Duplikat</t></is></c><c r="C4"><v>BK-XLSX-1</v></c><c r="D4"><v>1</v></c></row>'
+            .'</sheetData></worksheet>');
+        $zip->close();
+        $bytes = file_get_contents($path);
+        unlink($path);
+
+        $upload = fn () => UploadedFile::fake()
+            ->createWithContent('books.xlsx', $bytes)
+            ->mimeType('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        $this->post('/library/import', ['school_id' => $school->id, 'file' => $upload()])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('books', ['title' => 'Buku Excel Satu', 'author' => 'Penulis X', 'barcode' => 'BK-XLSX-1', 'total_copies' => 4, 'available_copies' => 4]);
+        $this->assertDatabaseHas('books', ['title' => 'Buku Excel Dua', 'barcode' => 'BK-XLSX-2', 'total_copies' => 2]);
+        $this->assertSame(0, Book::where('title', 'Duplikat')->count());
+
+        $this->post('/library/import', ['school_id' => $school->id, 'file' => $upload()])->assertRedirect();
+        $this->assertSame(2, Book::whereIn('title', ['Buku Excel Satu', 'Buku Excel Dua'])->count());
+    }
+
     public function test_import_page_renders_and_the_csv_template_downloads(): void
     {
         $this->assertSame('Library/Import', $this->get('/library/import')->assertOk()->viewData('page')['component']);

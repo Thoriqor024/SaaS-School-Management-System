@@ -39,18 +39,18 @@ export default function Import({ schools, branches }) {
         <AppLayout title="Import books">
             <PageHeader
                 title="Import books"
-                description="Bring an existing catalog in from a spreadsheet, or add titles from a list of ISBNs. Re-running an import only adds what is still missing."
+                description="Bring an existing catalog in from an Excel or CSV file, or add titles from a list of ISBNs. Re-running an import only adds what is still missing."
             >
                 <a href="/library/import/template" className="btn-secondary">
-                    <Download className="h-4 w-4" /> CSV template
+                    <Download className="h-4 w-4" /> Template
                 </a>
             </PageHeader>
 
             <div className="grid gap-4 lg:grid-cols-2">
                 <Card>
                     <CardHeader
-                        title="From a CSV file"
-                        description="Required column: title. Optional: author, publisher, published_year, isbn, barcode, category, shelf_location, language, total_copies, available_copies."
+                        title="From an Excel or CSV file"
+                        description="Excel (.xlsx) first sheet or CSV. Required column: title. Optional: author, publisher, published_year, isbn, barcode, category, shelf_location, language, total_copies, available_copies."
                     />
                     <form onSubmit={submitCsv} className="space-y-4 p-4 sm:p-5">
                         <div className="grid gap-4 sm:grid-cols-2">
@@ -74,10 +74,10 @@ export default function Import({ schools, branches }) {
                             </Field>
                         </div>
 
-                        <Field label="CSV file" required error={csv.errors.file} hint="UTF-8, comma separated, maximum 2 MB.">
+                        <Field label="Excel or CSV file" required error={csv.errors.file} hint="Excel (.xlsx) or CSV (UTF-8, comma separated), maximum 2 MB.">
                             <input
                                 type="file"
-                                accept=".csv,text/csv"
+                                accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
                                 onChange={(event) => csv.setData('file', event.target.files?.[0] ?? null)}
                                 className="input file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold"
                             />
@@ -89,7 +89,7 @@ export default function Import({ schools, branches }) {
                             </p>
                             <button type="submit" disabled={csv.processing || !csv.data.file} className="btn-primary shrink-0">
                                 {csv.processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-                                Import CSV
+                                Import file
                             </button>
                         </div>
                     </form>

@@ -8,6 +8,7 @@ use App\Models\BookLoan;
 use App\Support\BookMetadata;
 use App\Support\Isbn;
 use App\Support\OptionLists;
+use App\Support\XlsxReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -223,32 +224,34 @@ class BookController extends Controller
     }
 
     /**
-     * CSV import. Re-uploading the same file is safe: rows whose barcode or ISBN
-     * already exist are skipped instead of creating duplicates.
+     * Excel (.xlsx) or CSV import. Re-uploading the same file is safe: rows whose
+     * barcode or ISBN already exist are skipped instead of creating duplicates.
      */
     public function import(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'school_id' => ['required', 'uuid', 'exists:schools,id'],
             'branch_id' => ['nullable', 'uuid', 'exists:branches,id'],
-            'file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
+            'file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'max:2048'],
         ]);
 
         $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
 
-        $handle = fopen($request->file('file')->getRealPath(), 'r');
+        $file = $request->file('file');
 
-        if (! $handle) {
-            return back()->with('error', 'The uploaded file could not be read.');
+        try {
+            $rows = strtolower($file->getClientOriginalExtension()) === 'xlsx'
+                ? XlsxReader::rows($file->getRealPath())
+                : $this->readCsvRows($file->getRealPath());
+        } catch (\RuntimeException $exception) {
+            return back()->with('error', $exception->getMessage());
         }
 
-        $header = fgetcsv($handle, null, ',', '"', '');
+        $header = array_shift($rows);
         $columns = array_map(fn ($value) => strtolower(trim((string) $value)), $header ?: []);
 
         if (! in_array('title', $columns, true)) {
-            fclose($handle);
-
-            return back()->with('error', 'The CSV needs a "title" column. Download the template for the expected format.');
+            return back()->with('error', 'The file needs a "title" column. Download the template for the expected format.');
         }
 
         $index = array_flip($columns);
@@ -267,7 +270,7 @@ class BookController extends Controller
         $seenIsbns = [];
         $row = 1;
 
-        while (($line = fgetcsv($handle, null, ',', '"', '')) !== false) {
+        foreach ($rows as $line) {
             $row++;
 
             if ($row > 2001) {
@@ -346,8 +349,6 @@ class BookController extends Controller
                 $problems[] = "Row {$row}: could not be saved.";
             }
         }
-
-        fclose($handle);
 
         $summary = "Imported {$created} books, skipped {$skipped} duplicates, {$failed} rows failed.";
 
@@ -434,6 +435,26 @@ class BookController extends Controller
             fputcsv($out, ['Contoh Buku', 'Nama Penulis', 'Penerbit', 2024, '9786020000000', '', 'Fiction', 'A-01', 'Indonesian', 3, 3], ',', '"', '');
             fclose($out);
         }, 'library-books-template.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    /** @return array<int, array<int, string|null>> */
+    protected function readCsvRows(string $path): array
+    {
+        $handle = fopen($path, 'r');
+
+        if (! $handle) {
+            throw new \RuntimeException('The uploaded file could not be read.');
+        }
+
+        $rows = [];
+
+        while (($line = fgetcsv($handle, null, ',', '"', '')) !== false) {
+            $rows[] = $line;
+        }
+
+        fclose($handle);
+
+        return $rows;
     }
 
     protected function uniqueBarcode(): string
