@@ -2,6 +2,7 @@ import { router, useForm } from '@inertiajs/react';
 import { AlertTriangle, Loader2, Pencil, Pill, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
+import ClinicTabs from './Partials/ClinicTabs';
 import {
     Badge,
     Card,
@@ -121,6 +122,7 @@ export default function Medicines({ medicines, schools, branches, filters, count
                     </button>
                 )}
             </PageHeader>
+            <ClinicTabs active="medicines" />
 
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <Tile label="Medicines" value={counts.total} icon={Pill} />

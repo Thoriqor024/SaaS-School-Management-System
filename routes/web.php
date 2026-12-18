@@ -190,7 +190,14 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/clinic/medicines', [ClinicController::class, 'medicines'])->name('clinic.medicines')->middleware('permission:clinic.view');
 Route::get('/clinic/practitioners', [ClinicController::class, 'practitioners'])->name('clinic.practitioners.index')->middleware('permission:clinic.view');
+Route::post('/clinic/practitioners', [ClinicController::class, 'storePractitioner'])->name('clinic.practitioners.store')->middleware('permission:clinic.manage');
+Route::put('/clinic/practitioners/{practitioner}', [ClinicController::class, 'updatePractitioner'])->name('clinic.practitioners.update')->middleware('permission:clinic.manage');
+Route::delete('/clinic/practitioners/{practitioner}', [ClinicController::class, 'destroyPractitioner'])->name('clinic.practitioners.destroy')->middleware('permission:clinic.manage');
+
 Route::get('/clinic/facilities', [ClinicController::class, 'facilities'])->name('clinic.facilities.index')->middleware('permission:clinic.view');
+Route::post('/clinic/facilities', [ClinicController::class, 'storeFacility'])->name('clinic.facilities.store')->middleware('permission:clinic.manage');
+Route::put('/clinic/facilities/{facility}', [ClinicController::class, 'updateFacility'])->name('clinic.facilities.update')->middleware('permission:clinic.manage');
+Route::delete('/clinic/facilities/{facility}', [ClinicController::class, 'destroyFacility'])->name('clinic.facilities.destroy')->middleware('permission:clinic.manage');
     Route::post('/clinic/medicines', [ClinicController::class, 'storeMedicine'])->name('clinic.medicines.store')->middleware('permission:clinic.manage');
     Route::put('/clinic/medicines/{medicine}', [ClinicController::class, 'updateMedicine'])->name('clinic.medicines.update')->middleware('permission:clinic.manage');
     Route::delete('/clinic/medicines/{medicine}', [ClinicController::class, 'destroyMedicine'])->name('clinic.medicines.destroy')->middleware('permission:clinic.manage');

@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\ClinicVisit;
 use App\Models\Employee;
+use App\Models\MedicalPractitioner;
 use App\Models\MedicalRecord;
+use App\Models\ReferralFacility;
 use App\Models\Medicine;
 use App\Models\MedicineDispense;
 use App\Models\Student;
@@ -445,6 +447,9 @@ class ClinicController extends Controller
 
         return Inertia::render('Clinic/Practitioners', [
             'practitioners' => $practitioners,
+            'schools' => OptionLists::schools($user),
+            'branches' => OptionLists::branches($user),
+            'employees' => OptionLists::employees($user),
             'canManage' => $user->hasPermission('clinic.manage'),
         ]);
     }
@@ -461,8 +466,120 @@ class ClinicController extends Controller
 
         return Inertia::render('Clinic/Facilities', [
             'facilities' => $facilities,
+            'schools' => OptionLists::schools($user),
+            'branches' => OptionLists::branches($user),
             'canManage' => $user->hasPermission('clinic.manage'),
         ]);
+    }
+
+    public function storePractitioner(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'school_id' => ['required', 'uuid', 'exists:schools,id'],
+            'branch_id' => ['nullable', 'uuid', 'exists:branches,id'],
+            'employee_id' => ['nullable', 'uuid', 'exists:employees,id'],
+            'name' => ['required', 'string', 'max:120'],
+            'role_type' => ['required', Rule::in(['partner_doctor', 'uks_nurse'])],
+            'specialization' => ['nullable', 'string', 'max:120'],
+            'sip_number' => ['nullable', 'string', 'max:64', 'required_if:role_type,partner_doctor'],
+            'partner_hospital_name' => ['nullable', 'string', 'max:160'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
+        $data['is_active'] = (bool) ($data['is_active'] ?? true);
+
+        MedicalPractitioner::create($data);
+
+        return back()->with('success', 'Dokter / perawat UKS ditambahkan.');
+    }
+
+    public function updatePractitioner(Request $request, MedicalPractitioner $practitioner): RedirectResponse
+    {
+        abort_unless($this->canAccess($request, $practitioner->school_id), 403);
+
+        $data = $request->validate([
+            'school_id' => ['required', 'uuid', 'exists:schools,id'],
+            'branch_id' => ['nullable', 'uuid', 'exists:branches,id'],
+            'employee_id' => ['nullable', 'uuid', 'exists:employees,id'],
+            'name' => ['required', 'string', 'max:120'],
+            'role_type' => ['required', Rule::in(['partner_doctor', 'uks_nurse'])],
+            'specialization' => ['nullable', 'string', 'max:120'],
+            'sip_number' => ['nullable', 'string', 'max:64', 'required_if:role_type,partner_doctor'],
+            'partner_hospital_name' => ['nullable', 'string', 'max:160'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
+        $data['is_active'] = (bool) ($data['is_active'] ?? $practitioner->is_active);
+
+        $practitioner->update($data);
+
+        return back()->with('success', 'Data dokter / perawat UKS diperbarui.');
+    }
+
+    public function destroyPractitioner(Request $request, MedicalPractitioner $practitioner): RedirectResponse
+    {
+        abort_unless($this->canAccess($request, $practitioner->school_id), 403);
+
+        $practitioner->delete();
+
+        return back()->with('success', 'Dokter / perawat UKS dihapus.');
+    }
+
+    public function storeFacility(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'school_id' => ['required', 'uuid', 'exists:schools,id'],
+            'branch_id' => ['nullable', 'uuid', 'exists:branches,id'],
+            'name' => ['required', 'string', 'max:160'],
+            'facility_code' => ['nullable', 'string', 'max:48'],
+            'address' => ['required', 'string', 'max:500'],
+            'phone' => ['nullable', 'string', 'max:32'],
+            'is_mou_partner' => ['nullable', 'boolean'],
+            'available_services' => ['nullable', 'array'],
+            'available_services.*' => ['string', 'max:64'],
+        ]);
+
+        $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
+        $data['is_mou_partner'] = (bool) ($data['is_mou_partner'] ?? false);
+
+        ReferralFacility::create($data);
+
+        return back()->with('success', 'RS / klinik mitra ditambahkan.');
+    }
+
+    public function updateFacility(Request $request, ReferralFacility $facility): RedirectResponse
+    {
+        abort_unless($this->canAccess($request, $facility->school_id), 403);
+
+        $data = $request->validate([
+            'school_id' => ['required', 'uuid', 'exists:schools,id'],
+            'branch_id' => ['nullable', 'uuid', 'exists:branches,id'],
+            'name' => ['required', 'string', 'max:160'],
+            'facility_code' => ['nullable', 'string', 'max:48'],
+            'address' => ['required', 'string', 'max:500'],
+            'phone' => ['nullable', 'string', 'max:32'],
+            'is_mou_partner' => ['nullable', 'boolean'],
+            'available_services' => ['nullable', 'array'],
+            'available_services.*' => ['string', 'max:64'],
+        ]);
+
+        $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
+        $data['is_mou_partner'] = (bool) ($data['is_mou_partner'] ?? $facility->is_mou_partner);
+
+        $facility->update($data);
+
+        return back()->with('success', 'RS / klinik mitra diperbarui.');
+    }
+
+    public function destroyFacility(Request $request, ReferralFacility $facility): RedirectResponse
+    {
+        abort_unless($this->canAccess($request, $facility->school_id), 403);
+
+        $facility->delete();
+
+        return back()->with('success', 'RS / klinik mitra dihapus.');
     }
 
     protected function visitOptions(Request $request): array
