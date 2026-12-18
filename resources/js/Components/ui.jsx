@@ -110,6 +110,12 @@ export function StatusBadge({ value }) {
         sick: 'amber',
         leave: 'violet',
         holiday: 'slate',
+        baru: 'sky',
+        approval: 'emerald',
+        ditindaklanjuti: 'indigo',
+        darurat: 'rose',
+        segera: 'amber',
+        biasa: 'slate',
     };
 
     return <Badge tone={tones[value] ?? 'slate'}>{titleCase(value)}</Badge>;

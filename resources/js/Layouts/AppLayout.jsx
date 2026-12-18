@@ -18,11 +18,13 @@ import {
     GraduationCap,
     HeartPulse,
     Home,
+    Inbox,
     KeyRound,
     LayoutDashboard,
     LogOut,
     MapPin,
     Menu,
+    MessageSquareWarning,
     Package,
     Pill,
     Plug,
@@ -38,7 +40,7 @@ import {
     X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { cx, initials } from '../lib/format';
+import { cx, formatDateTime, initials } from '../lib/format';
 
 const NAV = [
     {
@@ -141,6 +143,20 @@ const NAV = [
     {
         label: 'Laporan & integrasi',
         items: [
+            {
+                label: 'Laporan saya',
+                href: '/laporan',
+                icon: MessageSquareWarning,
+                exceptRoles: ['super_admin', 'school_admin'],
+                desc: 'Kirim laporan pekerjaan atau kendala teknis',
+            },
+            {
+                label: 'Kelola laporan',
+                href: '/laporan/kelola',
+                icon: Inbox,
+                roles: ['super_admin', 'school_admin'],
+                desc: 'Tanggapi laporan dari staf',
+            },
             { label: 'Rekap presensi', href: '/attendance', icon: CalendarCheck, permission: 'attendance.view', exact: true, desc: 'Kehadiran seluruh akun' },
             { label: 'Laporan', href: '/reports', icon: BarChart3, permission: 'reports.view', desc: 'Laporan semua modul' },
             { label: 'Integrasi', href: '/settings/integration', icon: Plug, permission: 'integrations.view', desc: 'Koneksi layanan luar' },
@@ -156,6 +172,80 @@ const matchesItem = (item, url) =>
 
 const DATA_ICONS = { student: GraduationCap, employee: UsersRound, book: BookOpen };
 const DATA_LABELS = { student: 'Siswa', employee: 'Pegawai', book: 'Buku' };
+
+function NotificationBell({ data }) {
+    const [open, setOpen] = useState(false);
+    const items = data?.items ?? [];
+    const unread = data?.unread ?? 0;
+
+    return (
+        <div className="relative">
+            <button
+                type="button"
+                onClick={() => setOpen((value) => !value)}
+                className="relative rounded-lg p-2 text-slate-600 transition hover:bg-slate-100"
+                aria-label={unread > 0 ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'}
+            >
+                <Bell className="h-5 w-5" />
+                {unread > 0 && (
+                    <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+                        {unread > 9 ? '9+' : unread}
+                    </span>
+                )}
+            </button>
+
+            {open && (
+                <>
+                    <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+                    <div className="absolute right-0 z-20 mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:w-80">
+                        <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
+                            <p className="text-sm font-semibold text-slate-900">Notifikasi</p>
+                            {unread > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setOpen(false);
+                                        router.post('/notifications/read-all', {}, { preserveScroll: true });
+                                    }}
+                                    className="text-[11px] font-medium text-brand-700 hover:underline"
+                                >
+                                    Tandai semua dibaca
+                                </button>
+                            )}
+                        </div>
+                        <ul className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
+                            {items.length === 0 && (
+                                <li className="px-4 py-6 text-center text-xs text-slate-500">Belum ada notifikasi.</li>
+                            )}
+                            {items.map((item) => (
+                                <li key={item.id}>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setOpen(false);
+                                            router.post(`/notifications/${item.id}/read`);
+                                        }}
+                                        className={cx(
+                                            'block w-full px-4 py-2.5 text-left transition hover:bg-slate-50',
+                                            !item.read && 'bg-brand-50/40'
+                                        )}
+                                    >
+                                        <span className="flex items-start gap-2 text-xs font-semibold text-slate-800">
+                                            {!item.read && <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" />}
+                                            <span className="min-w-0">{item.title}</span>
+                                        </span>
+                                        {item.body && <span className="mt-0.5 line-clamp-2 block text-xs text-slate-500">{item.body}</span>}
+                                        <span className="mt-1 block text-[10px] text-slate-400">{formatDateTime(item.created_at)}</span>
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </>
+            )}
+        </div>
+    );
+}
 
 function GlobalSearch({ entries, inputRef, autoFocus = false, onNavigate, className }) {
     const [query, setQuery] = useState('');
@@ -331,7 +421,7 @@ function GlobalSearch({ entries, inputRef, autoFocus = false, onNavigate, classN
 
 export default function AppLayout({ title, children }) {
     const page = usePage();
-    const { auth, flash, appName, systemSettings, attendanceRequired } = page.props;
+    const { auth, flash, appName, systemSettings, attendanceRequired, notifications } = page.props;
     const user = auth?.user;
     const currentUrl = page.url.split('?')[0];
 
@@ -356,9 +446,16 @@ export default function AppLayout({ title, children }) {
     const closeTimer = useRef(null);
 
     const permissions = user?.permissions ?? [];
+    const roleSlugs = (user?.roles ?? []).map((role) => role.slug);
     // A super admin can open every module, even when an older database does not
     // have the newer permission rows attached to the role yet.
     const can = (permission) => Boolean(user?.is_super_admin) || permissions.includes(permission);
+    // Some menu items are limited to certain roles (for example staff reports).
+    const canSeeItem = (item) => {
+        if (item.roles && !item.roles.some((slug) => roleSlugs.includes(slug))) return false;
+        if (item.exceptRoles && item.exceptRoles.some((slug) => roleSlugs.includes(slug))) return false;
+        return true;
+    };
 
     const navGroups = useMemo(
         () =>
@@ -368,12 +465,15 @@ export default function AppLayout({ title, children }) {
                     .map((section) => ({
                         ...section,
                         items: section.items.filter(
-                            (item) => (!item.requiresAttendance || attendanceRequired) && (item.permission == null || can(item.permission))
+                            (item) =>
+                                canSeeItem(item) &&
+                                (!item.requiresAttendance || attendanceRequired) &&
+                                (item.permission == null || can(item.permission))
                         ),
                     }))
                     .filter((section) => section.items.length > 0),
             })).filter((group) => group.sections.length > 0),
-        [attendanceRequired, user?.is_super_admin, permissions.join('|')]
+        [attendanceRequired, user?.is_super_admin, permissions.join('|'), roleSlugs.join('|')]
     );
 
     const allItems = useMemo(
@@ -570,6 +670,8 @@ export default function AppLayout({ title, children }) {
                     >
                         <Search className="h-5 w-5" />
                     </button>
+
+                    <NotificationBell data={notifications} key={page.url} />
 
                     {user?.is_super_admin && (
                         <span className="hidden rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 sm:inline-flex">

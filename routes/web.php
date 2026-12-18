@@ -12,6 +12,7 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\IntegrationController;
 use App\Http\Controllers\LabelController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\PpdbDashboardController;
 use App\Http\Controllers\PpdbImportController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\SchoolController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\StaffReportController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TransportVehicleController;
 use Illuminate\Support\Facades\Route;
@@ -223,6 +225,18 @@ Route::middleware('auth')->group(function () {
     Route::delete('/ppdb/imports/{import}/rows/{row}', [PpdbImportController::class, 'destroyRow'])->name('ppdb.imports.rows.destroy')->middleware('permission:ppdb.manage');
     Route::post('/ppdb/imports/{import}/rematch', [PpdbImportController::class, 'rematch'])->name('ppdb.imports.rematch')->middleware('permission:ppdb.manage');
     Route::delete('/ppdb/imports/{import}', [PpdbImportController::class, 'destroy'])->name('ppdb.imports.destroy')->middleware('permission:ppdb.manage');
+
+    // Staff reports: work updates and technical issues collected by the super admin.
+    Route::get('/laporan', [StaffReportController::class, 'index'])->name('laporan.index');
+    Route::post('/laporan', [StaffReportController::class, 'store'])->name('laporan.store');
+    Route::get('/laporan/kelola', [StaffReportController::class, 'manage'])->name('laporan.manage');
+    Route::put('/laporan/{report}', [StaffReportController::class, 'update'])->name('laporan.update')->whereUuid('report');
+    Route::put('/laporan/{report}/tanggapan', [StaffReportController::class, 'respond'])->name('laporan.respond')->whereUuid('report');
+    Route::get('/laporan/{report}/lampiran/{attachment}', [StaffReportController::class, 'attachment'])->name('laporan.attachment')->whereUuid('report')->whereUuid('attachment');
+
+    // In-app notifications (report bell in the top bar).
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read')->whereUuid('notification');
 
     // Reports & integration
     Route::get('/reports', ReportController::class)->name('reports.index')->middleware('permission:reports.view');

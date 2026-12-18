@@ -74,6 +74,23 @@ class User extends Authenticatable
     }
 
     /**
+     * Staff (every role except super admin and school admin) can send reports.
+     */
+    public function canSubmitReports(): bool
+    {
+        return ! $this->isSuperAdmin() && ! $this->hasRole('school_admin');
+    }
+
+    /**
+     * Super admins and school admins open the report management page.
+     * Only super admins can write the response.
+     */
+    public function canManageReports(): bool
+    {
+        return $this->isSuperAdmin() || $this->hasRole('school_admin');
+    }
+
+    /**
      * Roles that work across the whole group instead of a single school.
      */
     public const GROUP_SCOPE_ROLES = ['super_admin', 'asset_manager', 'librarian', 'tu'];
