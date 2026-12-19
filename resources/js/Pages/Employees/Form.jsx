@@ -3,7 +3,7 @@ import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Card, CardHeader, Checkbox, Field, Input, PageHeader, PhotoField, Select, Textarea } from '../../Components/ui';
-import { titleCase } from '../../lib/format';
+import { enumLabel } from '../../lib/format';
 import { compressImage } from '../../lib/image';
 
 const toDate = (value) => (value ? String(value).slice(0, 10) : '');
@@ -56,54 +56,54 @@ export default function EmployeeForm({ employee, schools, branches, types, emplo
     };
 
     return (
-        <AppLayout title={isEdit ? 'Edit employee' : 'Add employee'}>
+        <AppLayout title={isEdit ? 'Ubah pegawai' : 'Tambah pegawai'}>
             <PageHeader
-                title={isEdit ? `Edit ${employee.full_name}` : 'Add an employee'}
-                description="Teachers, staff and general employees share this master record with a type discriminator."
+                title={isEdit ? `Ubah ${employee.full_name}` : 'Tambah pegawai'}
+                description="Guru, staf, dan pegawai umum memakai data induk ini dengan pembeda jenis."
             >
                 <Link href={isEdit ? `/employees/${employee.id}` : '/employees'} className="btn-secondary">
-                    <ArrowLeft className="h-4 w-4" /> Back
+                    <ArrowLeft className="h-4 w-4" /> Kembali
                 </Link>
             </PageHeader>
 
             <form onSubmit={submit} className="space-y-4">
                 <Card>
-                    <CardHeader title="Identity" description="Personal and identity details for HR records." />
+                    <CardHeader title="Identitas" description="Data pribadi dan identitas untuk arsip kepegawaian." />
                     <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
-                        <Field label="Full name" required error={errors.full_name} className="sm:col-span-2">
+                        <Field label="Nama lengkap" required error={errors.full_name} className="sm:col-span-2">
                             <Input value={data.full_name} onChange={(e) => setData('full_name', e.target.value)} required />
                         </Field>
-                        <Field label="Employee number" required error={errors.employee_number}>
+                        <Field label="Nomor pegawai" required error={errors.employee_number}>
                             <Input value={data.employee_number} onChange={(e) => setData('employee_number', e.target.value)} required />
                         </Field>
-                        <Field label="Nickname" error={errors.nickname}>
+                        <Field label="Nama panggilan" error={errors.nickname}>
                             <Input value={data.nickname} onChange={(e) => setData('nickname', e.target.value)} />
                         </Field>
-                        <Field label="Gender" required error={errors.gender}>
+                        <Field label="Jenis kelamin" required error={errors.gender}>
                             <Select value={data.gender} onChange={(e) => setData('gender', e.target.value)}>
-                                <option value="male">Male</option>
-                                <option value="female">Female</option>
+                                <option value="male">Laki-laki</option>
+                                <option value="female">Perempuan</option>
                             </Select>
                         </Field>
-                        <Field label="Birth place" error={errors.birth_place}>
+                        <Field label="Tempat lahir" error={errors.birth_place}>
                             <Input value={data.birth_place} onChange={(e) => setData('birth_place', e.target.value)} />
                         </Field>
-                        <Field label="Birth date" error={errors.birth_date}>
+                        <Field label="Tanggal lahir" error={errors.birth_date}>
                             <Input type="date" value={data.birth_date} onChange={(e) => setData('birth_date', e.target.value)} />
                         </Field>
-                        <Field label="Religion" error={errors.religion}>
+                        <Field label="Agama" error={errors.religion}>
                             <Input value={data.religion} onChange={(e) => setData('religion', e.target.value)} />
                         </Field>
-                        <Field label="Marital status" error={errors.marital_status}>
+                        <Field label="Status pernikahan" error={errors.marital_status}>
                             <Select value={data.marital_status} onChange={(e) => setData('marital_status', e.target.value)}>
-                                <option value="single">Single</option>
-                                <option value="married">Married</option>
-                                <option value="divorced">Divorced</option>
+                                <option value="single">Belum menikah</option>
+                                <option value="married">Menikah</option>
+                                <option value="divorced">Cerai</option>
                             </Select>
                         </Field>
-                        <Field label="Blood type" error={errors.blood_type}>
+                        <Field label="Golongan darah" error={errors.blood_type}>
                             <Select value={data.blood_type} onChange={(e) => setData('blood_type', e.target.value)}>
-                                <option value="">Unknown</option>
+                                <option value="">Tidak diketahui</option>
                                 {['A', 'B', 'AB', 'O'].map((type) => (
                                     <option key={type} value={type}>{type}</option>
                                 ))}
@@ -113,75 +113,75 @@ export default function EmployeeForm({ employee, schools, branches, types, emplo
                 </Card>
 
                 <Card>
-                    <CardHeader title="Employment" description="Role, placement and contract information." />
+                    <CardHeader title="Kepegawaian" description="Peran, penempatan, dan informasi kontrak." />
                     <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
-                        <Field label="School" required error={errors.school_id}>
+                        <Field label="Sekolah" required error={errors.school_id}>
                             <Select
                                 value={data.school_id}
                                 onChange={(e) => setData((values) => ({ ...values, school_id: e.target.value, branch_id: '' }))}
                             >
-                                <option value="">Select a school</option>
+                                <option value="">Pilih sekolah</option>
                                 {schools.map((school) => (
                                     <option key={school.id} value={school.id}>{school.name}</option>
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Branch" error={errors.branch_id}>
+                        <Field label="Cabang" error={errors.branch_id}>
                             <Select value={data.branch_id} onChange={(e) => setData('branch_id', e.target.value)}>
-                                <option value="">No specific branch</option>
+                                <option value="">Tanpa cabang tertentu</option>
                                 {visibleBranches.map((branch) => (
                                     <option key={branch.id} value={branch.id}>{branch.name}</option>
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Employee type" required error={errors.type}>
+                        <Field label="Jenis pegawai" required error={errors.type}>
                             <Select value={data.type} onChange={(e) => setData('type', e.target.value)}>
                                 {types.map((type) => (
-                                    <option key={type} value={type}>{titleCase(type)}</option>
+                                    <option key={type} value={type}>{enumLabel(type)}</option>
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Position" error={errors.position}>
-                            <Input value={data.position} onChange={(e) => setData('position', e.target.value)} placeholder="e.g. Mathematics Teacher" />
+                        <Field label="Jabatan" error={errors.position}>
+                            <Input value={data.position} onChange={(e) => setData('position', e.target.value)} placeholder="mis. Guru Matematika" />
                         </Field>
-                        <Field label="Department" error={errors.department}>
+                        <Field label="Unit kerja" error={errors.department}>
                             <Input value={data.department} onChange={(e) => setData('department', e.target.value)} />
                         </Field>
-                        <Field label="Employment status" required error={errors.employment_status}>
+                        <Field label="Status kepegawaian" required error={errors.employment_status}>
                             <Select value={data.employment_status} onChange={(e) => setData('employment_status', e.target.value)}>
                                 {employmentStatuses.map((status) => (
-                                    <option key={status} value={status}>{titleCase(status)}</option>
+                                    <option key={status} value={status}>{enumLabel(status)}</option>
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Join date" error={errors.join_date}>
+                        <Field label="Tanggal bergabung" error={errors.join_date}>
                             <Input type="date" value={data.join_date} onChange={(e) => setData('join_date', e.target.value)} />
                         </Field>
-                        <Field label="End date" error={errors.end_date} hint="Leave blank for active employees.">
+                        <Field label="Tanggal berakhir" error={errors.end_date} hint="Kosongkan untuk pegawai aktif.">
                             <Input type="date" value={data.end_date} onChange={(e) => setData('end_date', e.target.value)} />
                         </Field>
-                        <Field label="Education level" error={errors.education_level}>
+                        <Field label="Pendidikan terakhir" error={errors.education_level}>
                             <Input value={data.education_level} onChange={(e) => setData('education_level', e.target.value)} placeholder="S1 / S2 / D3" />
                         </Field>
-                        <Field label="Major" error={errors.major}>
+                        <Field label="Jurusan" error={errors.major}>
                             <Input value={data.major} onChange={(e) => setData('major', e.target.value)} />
                         </Field>
                         <Field label="Email" error={errors.email}>
                             <Input type="email" value={data.email} onChange={(e) => setData('email', e.target.value)} />
                         </Field>
-                        <Field label="Phone" error={errors.phone}>
+                        <Field label="Telepon" error={errors.phone}>
                             <Input value={data.phone} onChange={(e) => setData('phone', e.target.value)} />
                         </Field>
-                        <Field label="Address" error={errors.address} className="sm:col-span-2 lg:col-span-3">
+                        <Field label="Alamat" error={errors.address} className="sm:col-span-2 lg:col-span-3">
                             <Textarea rows={2} value={data.address} onChange={(e) => setData('address', e.target.value)} />
                         </Field>
-                        <Field label="Notes" error={errors.notes} className="sm:col-span-2 lg:col-span-3">
+                        <Field label="Catatan" error={errors.notes} className="sm:col-span-2 lg:col-span-3">
                             <Textarea rows={2} value={data.notes} onChange={(e) => setData('notes', e.target.value)} />
                         </Field>
                         <div className="sm:col-span-2 lg:col-span-3">
                             <Checkbox
-                                label="Active employee"
-                                description="Inactive employees keep their records but cannot receive new assignments."
+                                label="Pegawai aktif"
+                                description="Pegawai nonaktif tetap memiliki data, tetapi tidak bisa menerima penugasan baru."
                                 checked={data.is_active}
                                 onChange={(e) => setData('is_active', e.target.checked)}
                             />
@@ -190,7 +190,7 @@ export default function EmployeeForm({ employee, schools, branches, types, emplo
                 </Card>
 
                 <Card>
-                    <CardHeader title="Photo" description="JPG, PNG or WebP up to 2 MB. Large photos are resized before upload. Used on the profile and staff directory." />
+                    <CardHeader title="Foto" description="JPG, PNG, atau WebP maksimal 2 MB. Foto besar diperkecil sebelum diunggah. Dipakai di profil dan daftar pegawai." />
                     <PhotoField
                         preview={preview}
                         initials={data.full_name ? data.full_name.slice(0, 2).toUpperCase() : 'EM'}
@@ -211,10 +211,10 @@ export default function EmployeeForm({ employee, schools, branches, types, emplo
                 </Card>
 
                 <div className="flex items-center justify-end gap-2">
-                    <Link href="/employees" className="btn-secondary">Cancel</Link>
+                    <Link href="/employees" className="btn-secondary">Batal</Link>
                     <button type="submit" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                        {isEdit ? 'Save changes' : 'Create employee'}
+                        {isEdit ? 'Simpan perubahan' : 'Buat pegawai'}
                     </button>
                 </div>
             </form>

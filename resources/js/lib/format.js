@@ -38,6 +38,70 @@ export function titleCase(value) {
         .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
+const ENUM_LABELS = {
+    active: 'Aktif',
+    inactive: 'Nonaktif',
+    graduated: 'Lulus',
+    transferred: 'Pindah',
+    good: 'Baik',
+    minor_damage: 'Rusak ringan',
+    major_damage: 'Rusak berat',
+    broken: 'Rusak',
+    in_use: 'Digunakan',
+    in_storage: 'Disimpan',
+    maintenance: 'Perawatan',
+    retired: 'Dihentikan',
+    borrowed: 'Dipinjam',
+    returned: 'Dikembalikan',
+    overdue: 'Terlambat',
+    lost: 'Hilang',
+    picked_up: 'Dijemput',
+    dropped_off: 'Diantar',
+    absent: 'Alpa',
+    late: 'Terlambat',
+    returned_to_class: 'Kembali ke kelas',
+    sent_home: 'Dipulangkan',
+    referred_to_hospital: 'Dirujuk ke RS',
+    observation: 'Observasi',
+    suspended: 'Ditangguhkan',
+    expired: 'Kedaluwarsa',
+    permanent: 'Tetap',
+    contract: 'Kontrak',
+    part_time: 'Paruh waktu',
+    intern: 'Magang',
+    teacher: 'Guru',
+    staff: 'Staf',
+    general: 'Umum',
+    present: 'Hadir',
+    remote: 'Daring',
+    sick: 'Sakit',
+    leave: 'Izin',
+    holiday: 'Libur',
+    baru: 'Baru',
+    approval: 'Disetujui',
+    ditindaklanjuti: 'Ditindaklanjuti',
+    darurat: 'Darurat',
+    segera: 'Segera',
+    biasa: 'Biasa',
+    male: 'Laki-laki',
+    female: 'Perempuan',
+    father: 'Ayah',
+    mother: 'Ibu',
+    guardian: 'Wali',
+    single: 'Belum menikah',
+    married: 'Menikah',
+    divorced: 'Cerai',
+    main: 'Pusat',
+    campus: 'Kampus',
+    wing: 'Sayap',
+    annex: 'Cabang pembantu',
+};
+
+export function enumLabel(value) {
+    if (!value) return '—';
+    return ENUM_LABELS[String(value)] ?? titleCase(value);
+}
+
 export function statusTone(value) {
     const key = String(value ?? '').toLowerCase();
 

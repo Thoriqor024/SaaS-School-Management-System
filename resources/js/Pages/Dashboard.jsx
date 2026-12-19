@@ -37,13 +37,13 @@ export default function Dashboard({
     greeting,
 }) {
     const can = useCan();
-    const userName = usePage().props.auth?.user?.name?.split(' ')[0] ?? 'there';
+    const userName = usePage().props.auth?.user?.name?.split(' ')[0] ?? 'Sobat';
     const maxStudents = Math.max(1, ...schoolBreakdown.map((school) => school.students));
     const totalEmployees = Math.max(1, stats.employees.total);
     const genderTotal = Math.max(1, studentGender.reduce((sum, item) => sum + item.value, 0));
 
     return (
-        <AppLayout title="Dashboard">
+        <AppLayout title="Dasbor">
             <div className="space-y-5">
                 <section className="card relative overflow-hidden p-5 sm:p-6">
                     <div className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-brand-100/70 blur-2xl" />
@@ -57,23 +57,23 @@ export default function Dashboard({
                                 {greeting}, {userName}
                             </h1>
                             <p className="mt-1 max-w-xl text-sm text-slate-500">
-                                Here is the consolidated picture of your schools, people and operations today.
+                                Berikut gambaran terpadu sekolah, orang, dan operasional Anda hari ini.
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
                             {can('students.manage') && (
                                 <Link href="/students/create" className="btn-primary">
-                                    <Plus className="h-4 w-4" /> Student
+                                    <Plus className="h-4 w-4" /> Siswa
                                 </Link>
                             )}
                             {can('clinic.manage') && (
                                 <Link href="/clinic/visits/create" className="btn-secondary">
-                                    <Stethoscope className="h-4 w-4" /> Clinic visit
+                                    <Stethoscope className="h-4 w-4" /> Kunjungan klinik
                                 </Link>
                             )}
                             {can('library.manage') && (
                                 <Link href="/library/loans" className="btn-secondary">
-                                    <BookMarked className="h-4 w-4" /> Issue book
+                                    <BookMarked className="h-4 w-4" /> Pinjamkan buku
                                 </Link>
                             )}
                         </div>
@@ -82,44 +82,44 @@ export default function Dashboard({
 
                 <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     <StatCard
-                        label="Students"
+                        label="Siswa"
                         value={formatNumber(stats.students.total)}
-                        hint={`${formatNumber(stats.students.active)} active · ${stats.students.new} new this year`}
+                        hint={`${formatNumber(stats.students.active)} aktif · ${stats.students.new} baru tahun ini`}
                         icon={GraduationCap}
                         tone="indigo"
                         href={can('students.view') ? '/students' : undefined}
                     />
                     <StatCard
-                        label="Employees"
+                        label="Pegawai"
                         value={formatNumber(stats.employees.total)}
                         hint={
                             employeesByType.map((item) => `${formatNumber(item.value)} ${item.label.toLowerCase()}`).join(' · ') ||
-                            'No employees yet'
+                            'Belum ada pegawai'
                         }
                         icon={UsersRound}
                         tone="sky"
                         href={can('employees.view') ? '/employees' : undefined}
                     />
                     <StatCard
-                        label="Asset units"
+                        label="Unit aset"
                         value={formatNumber(stats.assets.units)}
-                        hint={`${stats.assets.needs_attention} need attention · ${stats.assets.maintenance} in repair`}
+                        hint={`${stats.assets.needs_attention} perlu perhatian · ${stats.assets.maintenance} dalam perbaikan`}
                         icon={Boxes}
                         tone="amber"
                         href={can('assets.view') ? '/assets' : undefined}
                     />
                     <StatCard
-                        label="Vehicles"
+                        label="Kendaraan"
                         value={formatNumber(stats.transport.vehicles)}
-                        hint="Fleet vehicles"
+                        hint="Kendaraan armada"
                         icon={Bus}
                         tone="teal"
                         href={can('transport.view') ? '/transport/vehicles' : undefined}
                     />
                     <StatCard
-                        label="Clinic today"
+                        label="Klinik hari ini"
                         value={formatNumber(stats.clinic.visits_today)}
-                        hint={`${stats.clinic.visits_week} visits this week · ${stats.clinic.low_stock} low stock`}
+                        hint={`${stats.clinic.visits_week} kunjungan minggu ini · ${stats.clinic.low_stock} stok menipis`}
                         icon={HeartPulse}
                         tone="rose"
                         href={can('clinic.view') ? '/clinic/visits' : undefined}
@@ -132,9 +132,9 @@ export default function Dashboard({
                         href={can('attendance.view') ? '/attendance' : '/attendance/me'}
                     />
                     <StatCard
-                        label="Library loans"
+                        label="Pinjaman perpustakaan"
                         value={formatNumber(stats.library.active_loans)}
-                        hint={`${stats.library.overdue} overdue · ${formatNumber(stats.library.copies)} copies`}
+                        hint={`${stats.library.overdue} terlambat · ${formatNumber(stats.library.copies)} eksemplar`}
                         icon={BookMarked}
                         tone="violet"
                         href={can('library.view') ? '/library/loans' : undefined}
@@ -144,12 +144,12 @@ export default function Dashboard({
                 <section className="grid gap-4 lg:grid-cols-3">
                     <Card className="lg:col-span-2">
                         <CardHeader
-                            title="Headcount by school"
-                            description="Active global student and employee records, grouped by institution."
+                            title="Jumlah orang per sekolah"
+                            description="Data siswa dan pegawai aktif, dikelompokkan per sekolah."
                             action={
                                 can('reports.view') ? (
                                     <Link href="/reports" className="text-xs font-semibold text-brand-700 hover:text-brand-800">
-                                        Full report
+                                        Laporan lengkap
                                     </Link>
                                 ) : null
                             }
@@ -158,11 +158,11 @@ export default function Dashboard({
                             <table className="min-w-full">
                                 <thead className="bg-slate-50/80">
                                     <tr>
-                                        <th className="th">School</th>
-                                        <th className="th">Branches</th>
-                                        <th className="th">Students</th>
-                                        <th className="th">Employees</th>
-                                        <th className="th hidden sm:table-cell">Distribution</th>
+                                        <th className="th">Sekolah</th>
+                                        <th className="th">Cabang</th>
+                                        <th className="th">Siswa</th>
+                                        <th className="th">Pegawai</th>
+                                        <th className="th hidden sm:table-cell">Distribusi</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -195,7 +195,7 @@ export default function Dashboard({
                                 </tbody>
                                 <tfoot className="bg-slate-50/70">
                                     <tr>
-                                        <td className="td font-semibold text-slate-700">Group total</td>
+                                        <td className="td font-semibold text-slate-700">Total grup</td>
                                         <td className="td">{schoolBreakdown.reduce((sum, s) => sum + s.branches, 0)}</td>
                                         <td className="td font-bold text-slate-900">{formatNumber(stats.students.total)}</td>
                                         <td className="td font-bold text-slate-900">{formatNumber(stats.employees.total)}</td>
@@ -208,7 +208,7 @@ export default function Dashboard({
 
                     <div className="space-y-4">
                         <Card>
-                            <CardHeader title="Workforce composition" />
+                            <CardHeader title="Komposisi pegawai" />
                             <div className="space-y-3 px-4 py-4 sm:px-5">
                                 {employeesByType.map((item, index) => (
                                     <Bar
@@ -223,7 +223,7 @@ export default function Dashboard({
                         </Card>
 
                         <Card>
-                            <CardHeader title="Student gender split" />
+                            <CardHeader title="Rasio gender siswa" />
                             <div className="px-4 py-4 sm:px-5">
                                 <div className="flex h-3 overflow-hidden rounded-full bg-slate-100">
                                     <div
@@ -237,11 +237,11 @@ export default function Dashboard({
                                 </div>
                                 <div className="mt-3 flex items-center justify-between text-xs">
                                     <span className="flex items-center gap-1.5 text-slate-600">
-                                        <span className="h-2 w-2 rounded-full bg-brand-500" /> Male{' '}
+                                        <span className="h-2 w-2 rounded-full bg-brand-500" /> Laki-laki{' '}
                                         <span className="font-semibold text-slate-800">{formatNumber(studentGender[0].value)}</span>
                                     </span>
                                     <span className="flex items-center gap-1.5 text-slate-600">
-                                        <span className="h-2 w-2 rounded-full bg-rose-400" /> Female{' '}
+                                        <span className="h-2 w-2 rounded-full bg-rose-400" /> Perempuan{' '}
                                         <span className="font-semibold text-slate-800">{formatNumber(studentGender[1].value)}</span>
                                     </span>
                                 </div>
@@ -270,17 +270,17 @@ export default function Dashboard({
                 <section className="grid gap-4 lg:grid-cols-3">
                     <Card>
                         <CardHeader
-                            title="Recent clinic visits"
+                            title="Kunjungan klinik terbaru"
                             action={
                                 can('clinic.view') ? (
                                     <Link href="/clinic/visits" className="text-xs font-semibold text-brand-700 hover:text-brand-800">
-                                        All visits
+                                        Semua kunjungan
                                     </Link>
                                 ) : null
                             }
                         />
                         {recentVisits.length === 0 ? (
-                            <EmptyState icon={HeartPulse} title="No visits recorded" />
+                            <EmptyState icon={HeartPulse} title="Belum ada kunjungan tercatat" />
                         ) : (
                             <ul className="divide-y divide-slate-100">
                                 {recentVisits.map((visit) => (
@@ -301,17 +301,17 @@ export default function Dashboard({
 
                     <Card>
                         <CardHeader
-                            title="Library circulation"
+                            title="Sirkulasi perpustakaan"
                             action={
                                 can('library.view') ? (
                                     <Link href="/library/loans" className="text-xs font-semibold text-brand-700 hover:text-brand-800">
-                                        All loans
+                                        Semua pinjaman
                                     </Link>
                                 ) : null
                             }
                         />
                         {recentLoans.length === 0 ? (
-                            <EmptyState icon={BookMarked} title="No loans yet" />
+                            <EmptyState icon={BookMarked} title="Belum ada pinjaman" />
                         ) : (
                             <ul className="divide-y divide-slate-100">
                                 {recentLoans.map((loan) => (
@@ -323,7 +323,7 @@ export default function Dashboard({
                                             </div>
                                             <StatusBadge value={loan.status} />
                                         </div>
-                                        <p className="mt-1 text-[11px] text-slate-400">Due {formatDate(loan.due_at)}</p>
+                                        <p className="mt-1 text-[11px] text-slate-400">Jatuh tempo {formatDate(loan.due_at)}</p>
                                     </li>
                                 ))}
                             </ul>
@@ -331,11 +331,11 @@ export default function Dashboard({
                     </Card>
 
                     <Card>
-                        <CardHeader title="Stock alerts" description="Medicines and kitchen supplies at or below minimum." />
+                        <CardHeader title="Peringatan stok" description="Obat dan bahan dapur yang berada pada atau di bawah stok minimum." />
                         <div className="space-y-3 px-4 py-4 sm:px-5">
                             {lowStock.medicines.length === 0 && lowStock.cafeteria.length === 0 && (
                                 <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
-                                    All inventory levels are healthy.
+                                    Semua tingkat stok aman.
                                 </p>
                             )}
                             {lowStock.medicines.map((medicine) => (
@@ -346,7 +346,7 @@ export default function Dashboard({
                                         <p className="text-[10px] text-slate-400">{medicine.school}</p>
                                     </div>
                                     <Badge tone={medicine.stock <= 0 ? 'rose' : 'amber'}>
-                                        {medicine.stock <= 0 ? 'Out' : 'Low'}
+                                        {medicine.stock <= 0 ? 'Habis' : 'Menipis'}
                                     </Badge>
                                 </div>
                             ))}
@@ -359,7 +359,7 @@ export default function Dashboard({
                                         </p>
                                         <p className="text-[10px] text-slate-400">{item.school}</p>
                                     </div>
-                                    <Badge tone="amber">Low</Badge>
+                                    <Badge tone="amber">Menipis</Badge>
                                 </div>
                             ))}
                         </div>
@@ -369,18 +369,18 @@ export default function Dashboard({
                 <section className="grid gap-4 lg:grid-cols-3">
                     <Card className="lg:col-span-2">
                         <CardHeader
-                            title="Upcoming cafeteria menus"
-                            description={`Today's meals served: ${formatNumber(stats.cafeteria.meals_today)} · ${stats.cafeteria.menus_week} menus planned this week`}
+                            title="Menu kafetaria mendatang"
+                            description={`Porsi hari ini: ${formatNumber(stats.cafeteria.meals_today)} · ${stats.cafeteria.menus_week} menu direncanakan minggu ini`}
                             action={
                                 can('cafeteria.view') ? (
                                     <Link href="/cafeteria/menus" className="text-xs font-semibold text-brand-700 hover:text-brand-800">
-                                        Menu planner
+                                        Perencana menu
                                     </Link>
                                 ) : null
                             }
                         />
                         {upcomingMenus.length === 0 ? (
-                            <EmptyState icon={UtensilsCrossed} title="No upcoming menus" />
+                            <EmptyState icon={UtensilsCrossed} title="Belum ada menu mendatang" />
                         ) : (
                             <ul className="divide-y divide-slate-100">
                                 {upcomingMenus.map((menu) => (
@@ -405,23 +405,23 @@ export default function Dashboard({
                     </Card>
 
                     <Card>
-                        <CardHeader title="Today at a glance" />
+                        <CardHeader title="Ringkasan hari ini" />
                         <div className="grid grid-cols-2 gap-3 px-4 py-4 sm:px-5">
                             <MiniMetric
                                 icon={UtensilsCrossed}
-                                label="Meals served"
+                                label="Porsi disajikan"
                                 value={formatNumber(stats.cafeteria.meals_today)}
                             />
-                            <MiniMetric icon={Bus} label="Vehicles" value={formatNumber(stats.transport.vehicles)} />
-                            <MiniMetric icon={Package} label="Low kitchen stock" value={formatNumber(stats.cafeteria.low_stock)} />
-                            <MiniMetric icon={HeartPulse} label="Clinic visits (7d)" value={formatNumber(stats.clinic.visits_week)} />
+                            <MiniMetric icon={Bus} label="Kendaraan" value={formatNumber(stats.transport.vehicles)} />
+                            <MiniMetric icon={Package} label="Stok dapur menipis" value={formatNumber(stats.cafeteria.low_stock)} />
+                            <MiniMetric icon={HeartPulse} label="Kunjungan klinik (7 hr)" value={formatNumber(stats.clinic.visits_week)} />
                         </div>
                         <div className="border-t border-slate-100 px-4 py-3 sm:px-5">
                             <Link
                                 href="/reports"
                                 className="flex items-center justify-between text-xs font-semibold text-brand-700 hover:text-brand-800"
                             >
-                                Open cross-module reports
+                                Buka laporan lintas modul
                                 <ArrowRight className="h-3.5 w-3.5" />
                             </Link>
                         </div>

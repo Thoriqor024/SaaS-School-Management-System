@@ -14,7 +14,7 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatDate, formatNumber, titleCase } from '../../lib/format';
+import { enumLabel, formatDate, formatNumber } from '../../lib/format';
 
 export default function EmployeesIndex({ employees, filters, schools, branches, types, employmentStatuses, counts }) {
     const can = useCan();
@@ -36,7 +36,7 @@ export default function EmployeesIndex({ employees, filters, schools, branches, 
     const columns = [
         {
             key: 'full_name',
-            label: 'Employee',
+            label: 'Pegawai',
             render: (employee) => (
                 <div className="flex items-center gap-2.5">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[11px] font-bold text-sky-700">
@@ -51,7 +51,7 @@ export default function EmployeesIndex({ employees, filters, schools, branches, 
         },
         {
             key: 'position',
-            label: 'Position',
+            label: 'Jabatan',
             render: (employee) => (
                 <div>
                     <p className="text-slate-700">{employee.position || '—'}</p>
@@ -59,43 +59,43 @@ export default function EmployeesIndex({ employees, filters, schools, branches, 
                 </div>
             ),
         },
-        { key: 'type', label: 'Type', render: (employee) => <StatusBadge value={employee.type} /> },
-        { key: 'employment_status', label: 'Employment', render: (employee) => <StatusBadge value={employee.employment_status} /> },
+        { key: 'type', label: 'Jenis', render: (employee) => <StatusBadge value={employee.type} /> },
+        { key: 'employment_status', label: 'Status kepegawaian', render: (employee) => <StatusBadge value={employee.employment_status} /> },
         {
             key: 'branch',
-            label: 'School / branch',
+            label: 'Sekolah / cabang',
             render: (employee) => (
                 <div>
                     <p className="text-slate-700">{employee.school?.name ?? '—'}</p>
-                    <p className="text-[11px] text-slate-500">{employee.branch?.name ?? 'No branch'}</p>
+                    <p className="text-[11px] text-slate-500">{employee.branch?.name ?? 'Tanpa cabang'}</p>
                 </div>
             ),
         },
         {
             key: 'join_date',
-            label: 'Joined',
+            label: 'Bergabung',
             render: (employee) => <span className="text-slate-600">{formatDate(employee.join_date)}</span>,
         },
         {
             key: 'actions',
-            label: 'Actions',
+            label: 'Aksi',
             className: 'text-right',
             headerClassName: 'text-right',
             render: (employee) => (
                 <div className="flex items-center justify-end gap-1">
-                    <Link href={`/employees/${employee.id}`} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-700" title="View profile">
+                    <Link href={`/employees/${employee.id}`} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-700" title="Lihat profil">
                         <Eye className="h-4 w-4" />
                     </Link>
                     {can('employees.manage') && (
                         <>
-                            <Link href={`/employees/${employee.id}/edit`} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-700" title="Edit">
+                            <Link href={`/employees/${employee.id}/edit`} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-700" title="Ubah">
                                 <Pencil className="h-4 w-4" />
                             </Link>
                             <button
                                 type="button"
-                                onClick={() => confirmDelete(`/employees/${employee.id}`, `Remove ${employee.full_name} from the employee database?`)}
+                                onClick={() => confirmDelete(`/employees/${employee.id}`, `Hapus ${employee.full_name} dari basis data pegawai?`)}
                                 className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                                title="Delete"
+                                title="Hapus"
                             >
                                 <Trash2 className="h-4 w-4" />
                             </button>
@@ -107,45 +107,45 @@ export default function EmployeesIndex({ employees, filters, schools, branches, 
     ];
 
     return (
-        <AppLayout title="Employees">
+        <AppLayout title="Pegawai">
             <PageHeader
-                title="Teachers, staff & general employees"
-                description="One master record per person, whether they teach, run administration or keep the campus running."
+                title="Guru, staf & pegawai umum"
+                description="Satu data induk per orang, baik mengajar, menjalankan administrasi, maupun menjaga operasional sekolah."
             >
                 {can('employees.manage') && (
                     <Link href="/employees/create" className="btn-primary">
-                        <Plus className="h-4 w-4" /> Add employee
+                        <Plus className="h-4 w-4" /> Tambah pegawai
                     </Link>
                 )}
             </PageHeader>
 
             <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                <Tile label="Total employees" value={counts.total} icon={UsersRound} />
+                <Tile label="Total pegawai" value={counts.total} icon={UsersRound} />
                 {types.map((type) => (
-                    <Tile key={type} label={titleCase(type)} value={counts.by_type?.[type] ?? 0} icon={Briefcase} />
+                    <Tile key={type} label={enumLabel(type)} value={counts.by_type?.[type] ?? 0} icon={Briefcase} />
                 ))}
             </div>
 
             <Card className="overflow-hidden">
                 <div className="border-b border-slate-100 p-4">
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <SearchInput value={search} onChange={setSearch} placeholder="Search name, number, position…" />
+                        <SearchInput value={search} onChange={setSearch} placeholder="Cari nama, nomor, jabatan…" />
                         <Select value={filters.school_id ?? ''} onChange={(event) => apply({ school_id: event.target.value })}>
-                            <option value="">All schools</option>
+                            <option value="">Semua sekolah</option>
                             {schools.map((school) => (
                                 <option key={school.id} value={school.id}>{school.name}</option>
                             ))}
                         </Select>
                         <Select value={filters.type ?? ''} onChange={(event) => apply({ type: event.target.value })}>
-                            <option value="">All types</option>
+                            <option value="">Semua jenis</option>
                             {types.map((type) => (
-                                <option key={type} value={type}>{titleCase(type)}</option>
+                                <option key={type} value={type}>{enumLabel(type)}</option>
                             ))}
                         </Select>
                         <Select value={filters.employment_status ?? ''} onChange={(event) => apply({ employment_status: event.target.value })}>
-                            <option value="">All employment</option>
+                            <option value="">Semua status kepegawaian</option>
                             {employmentStatuses.map((status) => (
-                                <option key={status} value={status}>{titleCase(status)}</option>
+                                <option key={status} value={status}>{enumLabel(status)}</option>
                             ))}
                         </Select>
                     </div>
@@ -157,8 +157,8 @@ export default function EmployeesIndex({ employees, filters, schools, branches, 
                     empty={
                         <EmptyState
                             icon={UsersRound}
-                            title="No employees match these filters"
-                            description="Adjust the filters or add a new employee record."
+                            title="Tidak ada pegawai yang cocok dengan filter ini"
+                            description="Sesuaikan filter atau tambah data pegawai baru."
                         />
                     }
                 />

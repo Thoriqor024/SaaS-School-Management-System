@@ -204,7 +204,7 @@ class DashboardController extends Controller
 
             return [
                 'date' => $day->toDateString(),
-                'label' => $day->format('D'),
+                'label' => ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][$day->dayOfWeek],
                 'required' => $requiredAccounts,
                 'recorded' => (clone $rows)->count(),
                 'present' => (clone $rows)->whereIn('status', ['present', 'remote'])->count(),
@@ -219,12 +219,17 @@ class DashboardController extends Controller
             'schoolBreakdown' => $schoolBreakdown,
             'employeesByType' => $employeeTypes->map(fn (string $type) => [
                 'type' => $type,
-                'label' => Str::headline($type),
+                'label' => match ($type) {
+                    'teacher' => 'Guru',
+                    'staff' => 'Staf',
+                    'general' => 'Umum',
+                    default => Str::headline($type),
+                },
                 'value' => $employeeTypeCounts[$type] ?? 0,
             ])->values(),
             'studentGender' => [
-                ['label' => 'Male', 'value' => $stats['students']['male']],
-                ['label' => 'Female', 'value' => $stats['students']['female']],
+                ['label' => 'Laki-laki', 'value' => $stats['students']['male']],
+                ['label' => 'Perempuan', 'value' => $stats['students']['female']],
             ],
             'recentVisits' => $recentVisits,
             'recentLoans' => $recentLoans,
@@ -240,10 +245,10 @@ class DashboardController extends Controller
         $hour = (int) now()->format('H');
 
         return match (true) {
-            $hour < 11 => 'Good morning',
-            $hour < 15 => 'Good afternoon',
-            $hour < 18 => 'Good evening',
-            default => 'Good evening',
+            $hour < 11 => 'Selamat pagi',
+            $hour < 15 => 'Selamat siang',
+            $hour < 18 => 'Selamat sore',
+            default => 'Selamat malam',
         };
     }
 }

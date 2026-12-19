@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Card, CardHeader, Field, Input, PageHeader, PhotoField, Select, Textarea } from '../../Components/ui';
 import { compressImage } from '../../lib/image';
+import { enumLabel } from '../../lib/format';
 
 const toDate = (value) => (value ? String(value).slice(0, 10) : '');
 
@@ -59,50 +60,50 @@ export default function StudentForm({ student, schools, branches, gradeLevels, s
     };
 
     return (
-        <AppLayout title={isEdit ? 'Edit student' : 'Add student'}>
+        <AppLayout title={isEdit ? 'Ubah siswa' : 'Tambah siswa'}>
             <PageHeader
-                title={isEdit ? `Edit ${student.full_name}` : 'Add a student'}
-                description="This record becomes the central identity used by library, clinic, transport and your legacy systems."
+                title={isEdit ? `Ubah ${student.full_name}` : 'Tambah siswa'}
+                description="Data ini menjadi identitas utama yang dipakai perpustakaan, klinik, transportasi, dan sistem lama Anda."
             >
                 <Link href={isEdit ? `/students/${student.id}` : '/students'} className="btn-secondary">
-                    <ArrowLeft className="h-4 w-4" /> Back
+                    <ArrowLeft className="h-4 w-4" /> Kembali
                 </Link>
             </PageHeader>
 
             <form onSubmit={submit} className="space-y-4">
                 <Card>
-                    <CardHeader title="Identity" description="Core personal details as they appear on official documents." />
+                    <CardHeader title="Identitas" description="Data pribadi utama sesuai dokumen resmi." />
                     <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
-                        <Field label="Full name" required error={errors.full_name} className="sm:col-span-2">
-                            <Input value={data.full_name} onChange={(e) => setData('full_name', e.target.value)} placeholder="Student's legal name" required />
+                        <Field label="Nama lengkap" required error={errors.full_name} className="sm:col-span-2">
+                            <Input value={data.full_name} onChange={(e) => setData('full_name', e.target.value)} placeholder="Nama resmi siswa" required />
                         </Field>
-                        <Field label="Nickname" error={errors.nickname}>
+                        <Field label="Nama panggilan" error={errors.nickname}>
                             <Input value={data.nickname} onChange={(e) => setData('nickname', e.target.value)} />
                         </Field>
-                        <Field label="NISN" error={errors.nisn} hint="National student number, unique across the group.">
+                        <Field label="NISN" error={errors.nisn} hint="Nomor induk siswa nasional, unik di seluruh grup.">
                             <Input value={data.nisn} onChange={(e) => setData('nisn', e.target.value)} placeholder="00xxxxxxxx" />
                         </Field>
-                        <Field label="Local NIS" error={errors.nis}>
+                        <Field label="NIS lokal" error={errors.nis}>
                             <Input value={data.nis} onChange={(e) => setData('nis', e.target.value)} />
                         </Field>
-                        <Field label="Gender" required error={errors.gender}>
+                        <Field label="Jenis kelamin" required error={errors.gender}>
                             <Select value={data.gender} onChange={(e) => setData('gender', e.target.value)}>
-                                <option value="male">Male</option>
-                                <option value="female">Female</option>
+                                <option value="male">Laki-laki</option>
+                                <option value="female">Perempuan</option>
                             </Select>
                         </Field>
-                        <Field label="Birth place" error={errors.birth_place}>
+                        <Field label="Tempat lahir" error={errors.birth_place}>
                             <Input value={data.birth_place} onChange={(e) => setData('birth_place', e.target.value)} />
                         </Field>
-                        <Field label="Birth date" error={errors.birth_date}>
+                        <Field label="Tanggal lahir" error={errors.birth_date}>
                             <Input type="date" value={data.birth_date} onChange={(e) => setData('birth_date', e.target.value)} />
                         </Field>
-                        <Field label="Religion" error={errors.religion}>
+                        <Field label="Agama" error={errors.religion}>
                             <Input value={data.religion} onChange={(e) => setData('religion', e.target.value)} />
                         </Field>
-                        <Field label="Blood type" error={errors.blood_type}>
+                        <Field label="Golongan darah" error={errors.blood_type}>
                             <Select value={data.blood_type} onChange={(e) => setData('blood_type', e.target.value)}>
-                                <option value="">Unknown</option>
+                                <option value="">Tidak diketahui</option>
                                 {['A', 'B', 'AB', 'O'].map((type) => (
                                     <option key={type} value={type}>{type}</option>
                                 ))}
@@ -112,24 +113,24 @@ export default function StudentForm({ student, schools, branches, gradeLevels, s
                 </Card>
 
                 <Card>
-                    <CardHeader title="School placement" description="Which institution and branch owns this student record." />
+                    <CardHeader title="Penempatan sekolah" description="Sekolah dan cabang yang memiliki data siswa ini." />
                     <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
-                        <Field label="School" required error={errors.school_id}>
+                        <Field label="Sekolah" required error={errors.school_id}>
                             <Select
                                 value={data.school_id}
                                 onChange={(e) => {
                                     setData((values) => ({ ...values, school_id: e.target.value, branch_id: '' }));
                                 }}
                             >
-                                <option value="">Select a school</option>
+                                <option value="">Pilih sekolah</option>
                                 {schools.map((school) => (
                                     <option key={school.id} value={school.id}>{school.name}</option>
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Branch" error={errors.branch_id}>
+                        <Field label="Cabang" error={errors.branch_id}>
                             <Select value={data.branch_id} onChange={(e) => setData('branch_id', e.target.value)}>
-                                <option value="">No specific branch</option>
+                                <option value="">Tanpa cabang tertentu</option>
                                 {visibleBranches.map((branch) => (
                                     <option key={branch.id} value={branch.id}>{branch.name}</option>
                                 ))}
@@ -138,66 +139,66 @@ export default function StudentForm({ student, schools, branches, gradeLevels, s
                         <Field label="Status" required error={errors.status}>
                             <Select value={data.status} onChange={(e) => setData('status', e.target.value)}>
                                 {statuses.map((status) => (
-                                    <option key={status} value={status} className="capitalize">{status}</option>
+                                    <option key={status} value={status} className="capitalize">{enumLabel(status)}</option>
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Grade level" error={errors.grade_level}>
+                        <Field label="Tingkat kelas" error={errors.grade_level}>
                             <Select value={data.grade_level} onChange={(e) => setData('grade_level', e.target.value)}>
-                                <option value="">Not assigned</option>
+                                <option value="">Belum ditentukan</option>
                                 {gradeLevels.map((grade) => (
-                                    <option key={grade} value={grade}>Grade {grade}</option>
+                                    <option key={grade} value={grade}>Kelas {grade}</option>
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Classroom" error={errors.classroom}>
-                            <Input value={data.classroom} onChange={(e) => setData('classroom', e.target.value)} placeholder="e.g. 10A" />
+                        <Field label="Ruang kelas" error={errors.classroom}>
+                            <Input value={data.classroom} onChange={(e) => setData('classroom', e.target.value)} placeholder="mis. 10A" />
                         </Field>
-                        <Field label="Enrollment year" error={errors.enrollment_year}>
+                        <Field label="Tahun masuk" error={errors.enrollment_year}>
                             <Input value={data.enrollment_year} onChange={(e) => setData('enrollment_year', e.target.value)} placeholder="2026" />
                         </Field>
-                        <Field label="Admission date" error={errors.admission_date}>
+                        <Field label="Tanggal diterima" error={errors.admission_date}>
                             <Input type="date" value={data.admission_date} onChange={(e) => setData('admission_date', e.target.value)} />
                         </Field>
-                        <Field label="Student email" error={errors.email}>
+                        <Field label="Email siswa" error={errors.email}>
                             <Input type="email" value={data.email} onChange={(e) => setData('email', e.target.value)} />
                         </Field>
-                        <Field label="Student phone" error={errors.phone}>
+                        <Field label="Telepon siswa" error={errors.phone}>
                             <Input value={data.phone} onChange={(e) => setData('phone', e.target.value)} />
                         </Field>
-                        <Field label="Address" error={errors.address} className="sm:col-span-2 lg:col-span-3">
+                        <Field label="Alamat" error={errors.address} className="sm:col-span-2 lg:col-span-3">
                             <Textarea value={data.address} onChange={(e) => setData('address', e.target.value)} rows={2} />
                         </Field>
                     </div>
                 </Card>
 
                 <Card>
-                    <CardHeader title="Guardian" description="Primary contact for clinic and transport coordination." />
+                    <CardHeader title="Wali" description="Kontak utama untuk koordinasi klinik dan transportasi." />
                     <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
-                        <Field label="Guardian name" error={errors.guardian_name}>
+                        <Field label="Nama wali" error={errors.guardian_name}>
                             <Input value={data.guardian_name} onChange={(e) => setData('guardian_name', e.target.value)} />
                         </Field>
-                        <Field label="Relation" error={errors.guardian_relation}>
+                        <Field label="Hubungan" error={errors.guardian_relation}>
                             <Select value={data.guardian_relation} onChange={(e) => setData('guardian_relation', e.target.value)}>
-                                <option value="father">Father</option>
-                                <option value="mother">Mother</option>
-                                <option value="guardian">Guardian</option>
+                                <option value="father">Ayah</option>
+                                <option value="mother">Ibu</option>
+                                <option value="guardian">Wali</option>
                             </Select>
                         </Field>
-                        <Field label="Phone" error={errors.guardian_phone}>
+                        <Field label="Telepon" error={errors.guardian_phone}>
                             <Input value={data.guardian_phone} onChange={(e) => setData('guardian_phone', e.target.value)} />
                         </Field>
                         <Field label="Email" error={errors.guardian_email}>
                             <Input type="email" value={data.guardian_email} onChange={(e) => setData('guardian_email', e.target.value)} />
                         </Field>
-                        <Field label="Occupation" error={errors.guardian_occupation}>
+                        <Field label="Pekerjaan" error={errors.guardian_occupation}>
                             <Input value={data.guardian_occupation} onChange={(e) => setData('guardian_occupation', e.target.value)} />
                         </Field>
                     </div>
                 </Card>
 
                 <Card>
-                    <CardHeader title="Photo" description="JPG, PNG or WebP up to 2 MB. Large photos are resized before upload. Used on the profile and printed lists." />
+                    <CardHeader title="Foto" description="JPG, PNG, atau WebP maksimal 2 MB. Foto besar diperkecil sebelum diunggah. Dipakai di profil dan daftar cetak." />
                     <PhotoField
                         preview={preview}
                         initials={data.full_name ? data.full_name.slice(0, 2).toUpperCase() : 'ST'}
@@ -218,7 +219,7 @@ export default function StudentForm({ student, schools, branches, gradeLevels, s
                 </Card>
 
                 <Card>
-                    <CardHeader title="Notes" description="Internal remarks only visible to staff with student access." />
+                    <CardHeader title="Catatan" description="Catatan internal yang hanya terlihat oleh petugas dengan akses siswa." />
                     <div className="p-4 sm:p-5">
                         <Field error={errors.notes}>
                             <Textarea value={data.notes} onChange={(e) => setData('notes', e.target.value)} rows={3} />
@@ -227,10 +228,10 @@ export default function StudentForm({ student, schools, branches, gradeLevels, s
                 </Card>
 
                 <div className="flex items-center justify-end gap-2">
-                    <Link href="/students" className="btn-secondary">Cancel</Link>
+                    <Link href="/students" className="btn-secondary">Batal</Link>
                     <button type="submit" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                        {isEdit ? 'Save changes' : 'Create student'}
+                        {isEdit ? 'Simpan perubahan' : 'Buat siswa'}
                     </button>
                 </div>
             </form>

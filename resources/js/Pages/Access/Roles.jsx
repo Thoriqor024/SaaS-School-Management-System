@@ -4,12 +4,28 @@ import { useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Badge, Card, PageHeader } from '../../Components/ui';
 
+const GROUP_LABELS = {
+    dashboard: 'Dasbor',
+    students: 'Siswa',
+    employees: 'Pegawai',
+    access: 'Hak akses',
+    schools: 'Sekolah',
+    assets: 'Aset',
+    transport: 'Transportasi',
+    library: 'Perpustakaan',
+    clinic: 'Klinik',
+    cafeteria: 'Kafetaria',
+    ppdb: 'PPDB',
+    reports: 'Laporan',
+    integrations: 'Integrasi',
+};
+
 export default function Roles({ roles, permissionGroups, canManage }) {
     return (
-        <AppLayout title="Roles & permissions">
+        <AppLayout title="Peran & hak akses">
             <PageHeader
-                title="Roles & permissions"
-                description="Every module route is protected by a permission. Adjust what each role can see and change."
+                title="Peran & hak akses"
+                description="Setiap rute modul dilindungi hak akses. Atur apa yang bisa dilihat dan diubah oleh tiap peran."
             />
 
             <div className="grid gap-4 xl:grid-cols-2">
@@ -54,22 +70,22 @@ function RoleCard({ role, permissionGroups, canManage }) {
                     <div className="flex items-center gap-2">
                         <h2 className="text-sm font-semibold text-slate-900">{role.name}</h2>
                         <Badge tone={role.slug === 'super_admin' ? 'indigo' : 'slate'}>Level {role.level}</Badge>
-                        {role.is_system && <Badge tone="slate">System</Badge>}
+                        {role.is_system && <Badge tone="slate">Sistem</Badge>}
                     </div>
                     <p className="mt-1 max-w-md text-xs text-slate-500">{role.description}</p>
                     <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
-                        <Users className="h-3 w-3" /> {role.users_count} account{role.users_count === 1 ? '' : 's'} ·
-                        <ShieldCheck className="h-3 w-3" /> {selected.length} permissions
+                        <Users className="h-3 w-3" /> {role.users_count} akun ·
+                        <ShieldCheck className="h-3 w-3" /> {selected.length} hak akses
                     </p>
                 </div>
                 {!locked ? (
                     <button type="button" onClick={save} disabled={saving} className="btn-primary btn-sm">
                         {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-                        Save
+                        Simpan
                     </button>
                 ) : (
                     <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1.5 text-[11px] font-medium text-slate-500">
-                        <Lock className="h-3 w-3" /> {role.slug === 'super_admin' ? 'Full access' : 'Read only'}
+                        <Lock className="h-3 w-3" /> {role.slug === 'super_admin' ? 'Akses penuh' : 'Hanya baca'}
                     </span>
                 )}
             </div>
@@ -81,14 +97,14 @@ function RoleCard({ role, permissionGroups, canManage }) {
                     return (
                         <div key={group.group}>
                             <div className="mb-1.5 flex items-center justify-between">
-                                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{group.group}</p>
+                                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{GROUP_LABELS[group.group] ?? group.group}</p>
                                 {!locked && (
                                     <button
                                         type="button"
                                         onClick={() => toggleGroup(group.permissions, !allSelected)}
                                         className="text-[10px] font-medium text-brand-700 hover:text-brand-800"
                                     >
-                                        {allSelected ? 'Clear' : 'Select all'}
+                                        {allSelected ? 'Kosongkan' : 'Pilih semua'}
                                     </button>
                                 )}
                             </div>

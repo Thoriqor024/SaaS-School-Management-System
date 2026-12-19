@@ -15,7 +15,7 @@ import {
 import AppLayout from '../../Layouts/AppLayout';
 import { Card, CardHeader, EmptyState, PageHeader, StatusBadge } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatDate, formatDateTime, titleCase } from '../../lib/format';
+import { enumLabel, formatDate, formatDateTime } from '../../lib/format';
 
 export default function EmployeeShow({ employee, visits, attendance = [] }) {
     const can = useCan();
@@ -23,13 +23,13 @@ export default function EmployeeShow({ employee, visits, attendance = [] }) {
 
     return (
         <AppLayout title={employee.full_name}>
-            <PageHeader title="Employee profile" description="HR master record, driving assignments and clinic history.">
+            <PageHeader title="Profil pegawai" description="Data induk kepegawaian, penugasan operasional, dan riwayat klinik.">
                 <Link href="/employees" className="btn-secondary">
-                    <ArrowLeft className="h-4 w-4" /> Employees
+                    <ArrowLeft className="h-4 w-4" /> Pegawai
                 </Link>
                 {can('employees.manage') && (
                     <Link href={`/employees/${employee.id}/edit`} className="btn-primary">
-                        <Pencil className="h-4 w-4" /> Edit
+                        <Pencil className="h-4 w-4" /> Ubah
                     </Link>
                 )}
             </PageHeader>
@@ -56,41 +56,41 @@ export default function EmployeeShow({ employee, visits, attendance = [] }) {
                                 {!employee.is_active && <StatusBadge value="inactive" />}
                             </div>
                             <p className="mt-0.5 text-sm text-slate-500">
-                                {employee.position || 'No position'} · {employee.department || 'No department'}
+                                {employee.position || 'Belum ada jabatan'} · {employee.department || 'Belum ada unit kerja'}
                             </p>
                             <p className="mt-1 text-xs text-slate-500">
-                                {employee.school?.name} · {employee.branch?.name ?? 'No branch'} · {employee.employee_number}
+                                {employee.school?.name} · {employee.branch?.name ?? 'Tanpa cabang'} · {employee.employee_number}
                             </p>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 gap-x-6 gap-y-4 border-t border-slate-100 p-5 sm:grid-cols-2">
-                        <Detail icon={UserRound} label="Gender" value={titleCase(employee.gender)} />
-                        <Detail icon={CalendarDays} label="Birth" value={`${employee.birth_place ?? '—'}, ${formatDate(employee.birth_date)}`} />
-                        <Detail icon={ShieldAlert} label="Blood type" value={employee.blood_type ?? '—'} />
-                        <Detail icon={GraduationCap} label="Education" value={`${employee.education_level ?? '—'} ${employee.major ? `· ${employee.major}` : ''}`} />
-                        <Detail icon={Phone} label="Phone" value={employee.phone ?? '—'} />
+                        <Detail icon={UserRound} label="Jenis kelamin" value={enumLabel(employee.gender)} />
+                        <Detail icon={CalendarDays} label="Kelahiran" value={`${employee.birth_place ?? '—'}, ${formatDate(employee.birth_date)}`} />
+                        <Detail icon={ShieldAlert} label="Golongan darah" value={employee.blood_type ?? '—'} />
+                        <Detail icon={GraduationCap} label="Pendidikan" value={`${employee.education_level ?? '—'} ${employee.major ? `· ${employee.major}` : ''}`} />
+                        <Detail icon={Phone} label="Telepon" value={employee.phone ?? '—'} />
                         <Detail icon={Mail} label="Email" value={employee.email ?? '—'} />
-                        <Detail icon={CalendarDays} label="Joined" value={formatDate(employee.join_date)} />
-                        <Detail icon={CalendarDays} label="Contract ends" value={formatDate(employee.end_date)} />
-                        <Detail icon={MapPin} label="Address" value={employee.address ?? '—'} className="sm:col-span-2" />
+                        <Detail icon={CalendarDays} label="Bergabung" value={formatDate(employee.join_date)} />
+                        <Detail icon={CalendarDays} label="Kontrak berakhir" value={formatDate(employee.end_date)} />
+                        <Detail icon={MapPin} label="Alamat" value={employee.address ?? '—'} className="sm:col-span-2" />
                     </div>
                 </Card>
 
                 <div className="space-y-4">
                     <Card>
-                        <CardHeader title="Medical alert" />
+                        <CardHeader title="Peringatan medis" />
                         <div className="space-y-2 px-4 py-4 text-sm sm:px-5">
                             {record ? (
                                 <>
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Allergies</p>
-                                    <p className="text-slate-700">{record.allergies || 'None recorded'}</p>
-                                    <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Chronic conditions</p>
-                                    <p className="text-slate-700">{record.chronic_conditions || 'None recorded'}</p>
-                                    <p className="mt-2 text-[11px] text-slate-400">Last checkup {formatDate(record.last_checkup_at)}</p>
+                                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Alergi</p>
+                                    <p className="text-slate-700">{record.allergies || 'Tidak ada catatan'}</p>
+                                    <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Penyakit kronis</p>
+                                    <p className="text-slate-700">{record.chronic_conditions || 'Tidak ada catatan'}</p>
+                                    <p className="mt-2 text-[11px] text-slate-400">Pemeriksaan terakhir {formatDate(record.last_checkup_at)}</p>
                                 </>
                             ) : (
-                                <p className="text-xs text-slate-500">No medical record yet.</p>
+                                <p className="text-xs text-slate-500">Belum ada rekam medis.</p>
                             )}
                         </div>
                     </Card>
@@ -98,7 +98,7 @@ export default function EmployeeShow({ employee, visits, attendance = [] }) {
 
                     {employee.login_account && (
                         <Card>
-                            <CardHeader title="Login account" />
+                            <CardHeader title="Akun masuk" />
                             <div className="px-4 py-4 text-sm sm:px-5">
                                 <p className="font-medium text-slate-800">{employee.login_account.name}</p>
                                 <p className="text-xs text-slate-500">{employee.login_account.email}</p>
@@ -110,20 +110,20 @@ export default function EmployeeShow({ employee, visits, attendance = [] }) {
 
             {can('attendance.view') && (
                 <Card className="mt-4">
-                    <CardHeader title="Attendance history" description="Latest ten attendance records for this employee." />
+                    <CardHeader title="Riwayat presensi" description="Sepuluh catatan presensi terbaru untuk pegawai ini." />
                     {attendance.length === 0 ? (
-                        <EmptyState icon={CalendarCheck} title="No attendance records" />
+                        <EmptyState icon={CalendarCheck} title="Belum ada catatan presensi" />
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="min-w-full">
                                 <thead className="bg-slate-50/80">
                                     <tr>
-                                        <th className="th">Date</th>
+                                        <th className="th">Tanggal</th>
                                         <th className="th">Status</th>
-                                        <th className="th">Check in</th>
-                                        <th className="th">Check out</th>
-                                        <th className="th">Late</th>
-                                        <th className="th">Notes</th>
+                                        <th className="th">Masuk</th>
+                                        <th className="th">Pulang</th>
+                                        <th className="th">Terlambat</th>
+                                        <th className="th">Catatan</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -133,7 +133,7 @@ export default function EmployeeShow({ employee, visits, attendance = [] }) {
                                             <td className="td"><StatusBadge value={row.status} /></td>
                                             <td className="td tabular-nums">{formatDateTime(row.check_in_at)}</td>
                                             <td className="td tabular-nums">{formatDateTime(row.check_out_at)}</td>
-                                            <td className="td tabular-nums">{row.late_minutes ? `${row.late_minutes} min` : '—'}</td>
+                                            <td className="td tabular-nums">{row.late_minutes ? `${row.late_minutes} mnt` : '—'}</td>
                                             <td className="td">{row.notes || '—'}</td>
                                         </tr>
                                     ))}
@@ -145,9 +145,9 @@ export default function EmployeeShow({ employee, visits, attendance = [] }) {
             )}
 
             <Card className="mt-4">
-                <CardHeader title="Recent clinic visits" description="Latest five visits for this employee." />
+                <CardHeader title="Kunjungan klinik terbaru" description="Lima kunjungan terbaru untuk pegawai ini." />
                 {visits.length === 0 ? (
-                    <EmptyState icon={HeartPulse} title="No clinic visits" />
+                    <EmptyState icon={HeartPulse} title="Belum ada kunjungan klinik" />
                 ) : (
                     <ul className="divide-y divide-slate-100">
                         {visits.map((visit) => (
@@ -155,7 +155,7 @@ export default function EmployeeShow({ employee, visits, attendance = [] }) {
                                 <div>
 
                                     <p className="text-sm font-medium text-slate-800">{visit.complaint}</p>
-                                    <p className="text-xs text-slate-500">{visit.diagnosis || 'No diagnosis'}</p>
+                                    <p className="text-xs text-slate-500">{visit.diagnosis || 'Belum ada diagnosis'}</p>
                                     <p className="mt-0.5 text-[11px] text-slate-400">{formatDateTime(visit.visit_date)}</p>
                                 </div>
                                 <StatusBadge value={visit.disposition} />

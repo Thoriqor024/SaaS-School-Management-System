@@ -8,7 +8,7 @@ import {
     X,
 } from 'lucide-react';
 import { useEffect } from 'react';
-import { cx, titleCase } from '../lib/format';
+import { cx, enumLabel } from '../lib/format';
 
 /* ------------------------------------------------------------------ layout */
 
@@ -118,7 +118,7 @@ export function StatusBadge({ value }) {
         biasa: 'slate',
     };
 
-    return <Badge tone={tones[value] ?? 'slate'}>{titleCase(value)}</Badge>;
+    return <Badge tone={tones[value] ?? 'slate'}>{enumLabel(value)}</Badge>;
 }
 
 /* --------------------------------------------------------------- stat card */
@@ -319,7 +319,7 @@ export function PhotoField({ preview, initials = 'ST', currentUrl, error, progre
     return (
         <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
             {preview ? (
-                <img src={preview} alt="Photo preview" className="h-20 w-20 rounded-2xl object-cover ring-1 ring-slate-200" />
+                <img src={preview} alt="Pratinjau foto" className="h-20 w-20 rounded-2xl object-cover ring-1 ring-slate-200" />
             ) : (
                 <span className="flex h-20 w-20 items-center justify-center rounded-2xl bg-slate-100 text-lg font-bold text-slate-400">
                     {initials}
@@ -332,7 +332,7 @@ export function PhotoField({ preview, initials = 'ST', currentUrl, error, progre
                     onChange={(event) => onFile(event.target.files?.[0] ?? null)}
                     className="block text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200"
                 />
-                <p className="text-[11px] text-slate-500">Square photos look best. Leave empty to keep the current picture.</p>
+                <p className="text-[11px] text-slate-500">Foto persegi terlihat paling rapi. Kosongkan untuk mempertahankan foto saat ini.</p>
                 {progress && (
                     <div className="h-1 w-40 overflow-hidden rounded-full bg-slate-100">
                         <div className="h-full bg-brand-500" style={{ width: `${progress.percentage}%` }} />
@@ -346,7 +346,7 @@ export function PhotoField({ preview, initials = 'ST', currentUrl, error, progre
                             onChange={(event) => onToggleRemove(event.target.checked)}
                             className="h-3.5 w-3.5 rounded border-slate-300"
                         />
-                        Remove current photo
+                        Hapus foto saat ini
                     </label>
                 )}
                 {error && <p className="text-[11px] text-rose-600">{error}</p>}
@@ -355,7 +355,7 @@ export function PhotoField({ preview, initials = 'ST', currentUrl, error, progre
     );
 }
 
-export function SearchInput({ value, onChange, placeholder = 'Search…', className = '' }) {
+export function SearchInput({ value, onChange, placeholder = 'Cari…', className = '' }) {
     return (
         <div className={cx('relative', className)}>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -412,7 +412,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
                         type="button"
                         onClick={onClose}
                         className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                        aria-label="Close dialog"
+                        aria-label="Tutup dialog"
                     >
                         <X className="h-4 w-4" />
                     </button>
@@ -461,7 +461,7 @@ export function Alert({ tone = 'amber', children }) {
     );
 }
 
-export function confirmDelete(url, message = 'Delete this record? This action cannot be undone.') {
+export function confirmDelete(url, message = 'Hapus data ini? Tindakan ini tidak dapat dibatalkan.') {
     if (typeof window !== 'undefined' && window.confirm(message)) {
         router.delete(url, { preserveScroll: true });
     }

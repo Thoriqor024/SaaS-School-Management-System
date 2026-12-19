@@ -15,7 +15,7 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatNumber } from '../../lib/format';
+import { enumLabel, formatNumber } from '../../lib/format';
 
 export default function StudentsIndex({ students, filters, schools, branches, gradeLevels, statuses, counts }) {
     const can = useCan();
@@ -41,7 +41,7 @@ export default function StudentsIndex({ students, filters, schools, branches, gr
     const columns = [
         {
             key: 'full_name',
-            label: 'Student',
+            label: 'Siswa',
             render: (student) => (
                 <div className="flex items-center gap-2.5">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-[11px] font-bold text-brand-700">
@@ -50,7 +50,7 @@ export default function StudentsIndex({ students, filters, schools, branches, gr
                     <div className="min-w-0">
                         <p className="truncate font-medium text-slate-800">{student.full_name}</p>
                         <p className="truncate text-[11px] text-slate-500">
-                            {student.nisn ? `NISN ${student.nisn}` : 'No NISN'} {student.age ? `· ${student.age} yrs` : ''}
+                            {student.nisn ? `NISN ${student.nisn}` : 'Belum ada NISN'} {student.age ? `· ${student.age} thn` : ''}
                         </p>
                     </div>
                 </div>
@@ -58,27 +58,27 @@ export default function StudentsIndex({ students, filters, schools, branches, gr
         },
         {
             key: 'classroom',
-            label: 'Class',
+            label: 'Kelas',
             render: (student) => (
                 <div>
                     <p className="font-medium text-slate-700">{student.classroom || '—'}</p>
-                    <p className="text-[11px] text-slate-500">Grade {student.grade_level || '—'}</p>
+                    <p className="text-[11px] text-slate-500">Kelas {student.grade_level || '—'}</p>
                 </div>
             ),
         },
         {
             key: 'branch',
-            label: 'School / branch',
+            label: 'Sekolah / cabang',
             render: (student) => (
                 <div>
                     <p className="text-slate-700">{student.school || '—'}</p>
-                    <p className="text-[11px] text-slate-500">{student.branch || 'No branch'}</p>
+                    <p className="text-[11px] text-slate-500">{student.branch || 'Tanpa cabang'}</p>
                 </div>
             ),
         },
         {
             key: 'guardian_name',
-            label: 'Guardian',
+            label: 'Wali',
             render: (student) => (
                 <div>
                     <p className="text-slate-700">{student.guardian_name || '—'}</p>
@@ -88,13 +88,13 @@ export default function StudentsIndex({ students, filters, schools, branches, gr
         },
         {
             key: 'gender',
-            label: 'Gender',
-            render: (student) => <span className="capitalize text-slate-600">{student.gender}</span>,
+            label: 'Jenis kelamin',
+            render: (student) => <span className="text-slate-600">{enumLabel(student.gender)}</span>,
         },
         { key: 'status', label: 'Status', render: (student) => <StatusBadge value={student.status} /> },
         {
             key: 'actions',
-            label: 'Actions',
+            label: 'Aksi',
             className: 'text-right',
             headerClassName: 'text-right',
             render: (student) => (
@@ -102,7 +102,7 @@ export default function StudentsIndex({ students, filters, schools, branches, gr
                     <Link
                         href={`/students/${student.id}`}
                         className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-700"
-                        title="View profile"
+                        title="Lihat profil"
                     >
                         <Eye className="h-4 w-4" />
                     </Link>
@@ -111,15 +111,15 @@ export default function StudentsIndex({ students, filters, schools, branches, gr
                             <Link
                                 href={`/students/${student.id}/edit`}
                                 className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-700"
-                                title="Edit student"
+                                title="Ubah siswa"
                             >
                                 <Pencil className="h-4 w-4" />
                             </Link>
                             <button
                                 type="button"
-                                onClick={() => confirmDelete(`/students/${student.id}`, `Remove ${student.full_name} from the database?`)}
+                                onClick={() => confirmDelete(`/students/${student.id}`, `Hapus ${student.full_name} dari basis data?`)}
                                 className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                                title="Delete student"
+                                title="Hapus siswa"
                             >
                                 <Trash2 className="h-4 w-4" />
                             </button>
@@ -131,23 +131,23 @@ export default function StudentsIndex({ students, filters, schools, branches, gr
     ];
 
     return (
-        <AppLayout title="Students">
+        <AppLayout title="Siswa">
             <PageHeader
-                title="Global student database"
-                description="The central student identity record shared by every school and branch. Designed with UUID keys for legacy system mapping."
+                title="Basis data siswa global"
+                description="Data identitas siswa terpusat yang dipakai semua sekolah dan cabang. Dirancang dengan kunci UUID untuk pemetaan sistem lama."
             >
                 {can('students.manage') && (
                     <Link href="/students/create" className="btn-primary">
-                        <Plus className="h-4 w-4" /> Add student
+                        <Plus className="h-4 w-4" /> Tambah siswa
                     </Link>
                 )}
             </PageHeader>
 
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <SummaryTile label="Total students" value={counts.total} icon={GraduationCap} tone="text-brand-600 bg-brand-50" />
-                <SummaryTile label="Active" value={counts.active} icon={UserRound} tone="text-emerald-600 bg-emerald-50" />
-                <SummaryTile label="Male" value={counts.male} icon={UserRound} tone="text-sky-600 bg-sky-50" />
-                <SummaryTile label="Female" value={counts.female} icon={UserRound} tone="text-rose-600 bg-rose-50" />
+                <SummaryTile label="Total siswa" value={counts.total} icon={GraduationCap} tone="text-brand-600 bg-brand-50" />
+                <SummaryTile label="Aktif" value={counts.active} icon={UserRound} tone="text-emerald-600 bg-emerald-50" />
+                <SummaryTile label="Laki-laki" value={counts.male} icon={UserRound} tone="text-sky-600 bg-sky-50" />
+                <SummaryTile label="Perempuan" value={counts.female} icon={UserRound} tone="text-rose-600 bg-rose-50" />
             </div>
 
             <Card className="overflow-hidden">
@@ -156,17 +156,17 @@ export default function StudentsIndex({ students, filters, schools, branches, gr
                         <SearchInput
                             value={search}
                             onChange={setSearch}
-                            placeholder="Search name, NISN, class…"
+                            placeholder="Cari nama, NISN, kelas…"
                             className="lg:col-span-1"
                         />
                         <Select value={filters.school_id ?? ''} onChange={(event) => apply({ school_id: event.target.value })}>
-                            <option value="">All schools</option>
+                            <option value="">Semua sekolah</option>
                             {schools.map((school) => (
                                 <option key={school.id} value={school.id}>{school.name}</option>
                             ))}
                         </Select>
                         <Select value={filters.branch_id ?? ''} onChange={(event) => apply({ branch_id: event.target.value })}>
-                            <option value="">All branches</option>
+                            <option value="">Semua cabang</option>
                             {branches
                                 .filter((branch) => !filters.school_id || branch.school_id === filters.school_id)
                                 .map((branch) => (
@@ -175,15 +175,15 @@ export default function StudentsIndex({ students, filters, schools, branches, gr
                         </Select>
                         <div className="grid grid-cols-2 gap-2">
                             <Select value={filters.grade_level ?? ''} onChange={(event) => apply({ grade_level: event.target.value })}>
-                                <option value="">All grades</option>
+                                <option value="">Semua kelas</option>
                                 {gradeLevels.map((grade) => (
-                                    <option key={grade} value={grade}>Grade {grade}</option>
+                                    <option key={grade} value={grade}>Kelas {grade}</option>
                                 ))}
                             </Select>
                             <Select value={filters.status ?? ''} onChange={(event) => apply({ status: event.target.value })}>
-                                <option value="">All status</option>
+                                <option value="">Semua status</option>
                                 {statuses.map((status) => (
-                                    <option key={status} value={status}>{status}</option>
+                                    <option key={status} value={status}>{enumLabel(status)}</option>
                                 ))}
                             </Select>
                         </div>
@@ -196,12 +196,12 @@ export default function StudentsIndex({ students, filters, schools, branches, gr
                     empty={
                         <EmptyState
                             icon={GraduationCap}
-                            title="No students match these filters"
-                            description="Try a different school, branch or search term."
+                            title="Tidak ada siswa yang cocok dengan filter ini"
+                            description="Coba sekolah, cabang, atau kata kunci lain."
                             action={
                                 can('students.manage') ? (
                                     <Link href="/students/create" className="btn-primary btn-sm">
-                                        <Plus className="h-3.5 w-3.5" /> Add student
+                                        <Plus className="h-3.5 w-3.5" /> Tambah siswa
                                     </Link>
                                 ) : null
                             }
@@ -213,7 +213,7 @@ export default function StudentsIndex({ students, filters, schools, branches, gr
             </Card>
 
             <p className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400">
-                <Download className="h-3 w-3" /> Need bulk export? Use the read-only integration API for the legacy systems.
+                <Download className="h-3 w-3" /> Perlu ekspor massal? Gunakan API integrasi hanya-baca untuk sistem lama.
             </p>
         </AppLayout>
     );

@@ -14,7 +14,7 @@ import {
 import AppLayout from '../../Layouts/AppLayout';
 import { Card, CardHeader, EmptyState, PageHeader, StatusBadge } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatDate, formatDateTime, titleCase } from '../../lib/format';
+import { enumLabel, formatDate, formatDateTime } from '../../lib/format';
 
 export default function StudentShow({ student, visits, loans }) {
     const can = useCan();
@@ -22,13 +22,13 @@ export default function StudentShow({ student, visits, loans }) {
 
     return (
         <AppLayout title={student.full_name}>
-            <PageHeader title="Student profile" description="Central identity, guardians, transport and health summary.">
+            <PageHeader title="Profil siswa" description="Identitas utama, wali, transportasi, dan ringkasan kesehatan.">
                 <Link href="/students" className="btn-secondary">
-                    <ArrowLeft className="h-4 w-4" /> Students
+                    <ArrowLeft className="h-4 w-4" /> Siswa
                 </Link>
                 {can('students.manage') && (
                     <Link href={`/students/${student.id}/edit`} className="btn-primary">
-                        <Pencil className="h-4 w-4" /> Edit
+                        <Pencil className="h-4 w-4" /> Ubah
                     </Link>
                 )}
             </PageHeader>
@@ -53,34 +53,34 @@ export default function StudentShow({ student, visits, loans }) {
                                 <StatusBadge value={student.status} />
                             </div>
                             <p className="mt-0.5 text-sm text-slate-500">
-                                {student.school?.name} · {student.branch?.name ?? 'No branch'}
+                                {student.school?.name} · {student.branch?.name ?? 'Tanpa cabang'}
                             </p>
                             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
                                 <span>NISN {student.nisn ?? '—'}</span>
                                 <span>NIS {student.nis ?? '—'}</span>
-                                <span>{student.grade_level ? `Grade ${student.grade_level}` : 'Grade —'} {student.classroom}</span>
-                                <span>{student.age ? `${student.age} years old` : 'Age —'}</span>
+                                <span>{student.grade_level ? `Kelas ${student.grade_level}` : 'Kelas —'} {student.classroom}</span>
+                                <span>{student.age ? `${student.age} tahun` : 'Usia —'}</span>
                             </div>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 gap-x-6 gap-y-4 border-t border-slate-100 p-5 sm:grid-cols-2">
-                        <Detail icon={UserRound} label="Gender" value={titleCase(student.gender)} />
-                        <Detail icon={CalendarDays} label="Birth" value={`${student.birth_place ?? '—'}, ${formatDate(student.birth_date)}`} />
-                        <Detail icon={ShieldAlert} label="Blood type" value={student.blood_type ?? '—'} />
-                        <Detail icon={CalendarDays} label="Enrolled" value={`${student.enrollment_year ?? '—'} · admitted ${formatDate(student.admission_date)}`} />
-                        <Detail icon={Phone} label="Phone" value={student.phone ?? '—'} />
+                        <Detail icon={UserRound} label="Jenis kelamin" value={enumLabel(student.gender)} />
+                        <Detail icon={CalendarDays} label="Kelahiran" value={`${student.birth_place ?? '—'}, ${formatDate(student.birth_date)}`} />
+                        <Detail icon={ShieldAlert} label="Golongan darah" value={student.blood_type ?? '—'} />
+                        <Detail icon={CalendarDays} label="Terdaftar" value={`${student.enrollment_year ?? '—'} · diterima ${formatDate(student.admission_date)}`} />
+                        <Detail icon={Phone} label="Telepon" value={student.phone ?? '—'} />
                         <Detail icon={Mail} label="Email" value={student.email ?? '—'} />
-                        <Detail icon={MapPin} label="Address" value={student.address ?? '—'} className="sm:col-span-2" />
+                        <Detail icon={MapPin} label="Alamat" value={student.address ?? '—'} className="sm:col-span-2" />
                     </div>
                 </Card>
 
                 <div className="space-y-4">
                     <Card>
-                        <CardHeader title="Guardian" />
+                        <CardHeader title="Wali" />
                         <div className="space-y-2.5 px-4 py-4 text-sm sm:px-5">
-                            <p className="font-medium text-slate-800">{student.guardian_name ?? 'Not recorded'}</p>
-                            <p className="text-xs text-slate-500">{titleCase(student.guardian_relation)}</p>
+                            <p className="font-medium text-slate-800">{student.guardian_name ?? 'Belum dicatat'}</p>
+                            <p className="text-xs text-slate-500">{enumLabel(student.guardian_relation)}</p>
                             <p className="flex items-center gap-2 text-slate-600"><Phone className="h-3.5 w-3.5 text-slate-400" />{student.guardian_phone ?? '—'}</p>
                             <p className="flex items-center gap-2 text-slate-600"><Mail className="h-3.5 w-3.5 text-slate-400" />{student.guardian_email ?? '—'}</p>
                             <p className="text-xs text-slate-500">{student.guardian_occupation ?? ''}</p>
@@ -88,18 +88,18 @@ export default function StudentShow({ student, visits, loans }) {
                     </Card>
 
                     <Card>
-                        <CardHeader title="Medical alert" />
+                        <CardHeader title="Peringatan medis" />
                         <div className="space-y-2 px-4 py-4 text-sm sm:px-5">
                             {record ? (
                                 <>
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Allergies</p>
-                                    <p className="text-slate-700">{record.allergies || 'None recorded'}</p>
-                                    <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Chronic conditions</p>
-                                    <p className="text-slate-700">{record.chronic_conditions || 'None recorded'}</p>
-                                    <p className="mt-2 text-[11px] text-slate-400">Last checkup {formatDate(record.last_checkup_at)}</p>
+                                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Alergi</p>
+                                    <p className="text-slate-700">{record.allergies || 'Tidak ada catatan'}</p>
+                                    <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Penyakit kronis</p>
+                                    <p className="text-slate-700">{record.chronic_conditions || 'Tidak ada catatan'}</p>
+                                    <p className="mt-2 text-[11px] text-slate-400">Pemeriksaan terakhir {formatDate(record.last_checkup_at)}</p>
                                 </>
                             ) : (
-                                <p className="text-xs text-slate-500">No medical record yet.</p>
+                                <p className="text-xs text-slate-500">Belum ada rekam medis.</p>
                             )}
                         </div>
                     </Card>
@@ -108,16 +108,16 @@ export default function StudentShow({ student, visits, loans }) {
 
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
                 <Card>
-                    <CardHeader title="Recent clinic visits" description="Latest five visits across branches." />
+                    <CardHeader title="Kunjungan klinik terbaru" description="Lima kunjungan terbaru di semua cabang." />
                     {visits.length === 0 ? (
-                        <EmptyState icon={HeartPulse} title="No clinic visits" />
+                        <EmptyState icon={HeartPulse} title="Belum ada kunjungan klinik" />
                     ) : (
                         <ul className="divide-y divide-slate-100">
                             {visits.map((visit) => (
                                 <li key={visit.id} className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5">
                                     <div className="min-w-0">
                                         <p className="text-sm font-medium text-slate-800">{visit.complaint}</p>
-                                        <p className="text-xs text-slate-500">{visit.diagnosis || 'No diagnosis'}</p>
+                                        <p className="text-xs text-slate-500">{visit.diagnosis || 'Belum ada diagnosis'}</p>
                                         <p className="mt-0.5 text-[11px] text-slate-400">{formatDateTime(visit.visit_date)}</p>
                                     </div>
                                     <StatusBadge value={visit.disposition} />
@@ -128,16 +128,16 @@ export default function StudentShow({ student, visits, loans }) {
                 </Card>
 
                 <Card>
-                    <CardHeader title="Library history" description="Borrowing records linked to this student." />
+                    <CardHeader title="Riwayat perpustakaan" description="Catatan peminjaman yang terkait dengan siswa ini." />
                     {loans.length === 0 ? (
-                        <EmptyState icon={BookMarked} title="No loans recorded" />
+                        <EmptyState icon={BookMarked} title="Belum ada catatan peminjaman" />
                     ) : (
                         <ul className="divide-y divide-slate-100">
                             {loans.map((loan) => (
                                 <li key={loan.id} className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5">
                                     <div className="min-w-0">
                                         <p className="truncate text-sm font-medium text-slate-800">{loan.book}</p>
-                                        <p className="text-xs text-slate-500">Borrowed {formatDate(loan.borrowed_at)} · due {formatDate(loan.due_at)}</p>
+                                        <p className="text-xs text-slate-500">Dipinjam {formatDate(loan.borrowed_at)} · jatuh tempo {formatDate(loan.due_at)}</p>
                                     </div>
                                     <StatusBadge value={loan.status} />
                                 </li>
@@ -149,7 +149,7 @@ export default function StudentShow({ student, visits, loans }) {
 
             {student.notes && (
                 <Card className="mt-4">
-                    <CardHeader title="Internal notes" />
+                    <CardHeader title="Catatan internal" />
                     <p className="whitespace-pre-line px-4 py-4 text-sm text-slate-600 sm:px-5">{student.notes}</p>
                 </Card>
             )}

@@ -608,7 +608,7 @@ export default function AppLayout({ title, children }) {
     );
 
     const breadcrumb = (
-        <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+        <nav aria-label="Jejak halaman" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
             <Link href="/" className="flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:bg-slate-100 hover:text-slate-800">
                 <Home className="h-3.5 w-3.5" />
                 <span>Beranda</span>
@@ -938,7 +938,7 @@ export default function AppLayout({ title, children }) {
                             type="button"
                             onClick={() => setToast(null)}
                             className="rounded p-0.5 text-slate-400 hover:text-slate-600"
-                            aria-label="Dismiss"
+                            aria-label="Tutup notifikasi"
                         >
                             <X className="h-3.5 w-3.5" />
                         </button>

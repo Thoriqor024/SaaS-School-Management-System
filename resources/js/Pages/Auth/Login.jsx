@@ -14,12 +14,12 @@ import {
 import { useState } from 'react';
 
 const MODULES = [
-    { icon: GraduationCap, label: 'Global student & staff database' },
-    { icon: Boxes, label: 'Assets across every branch' },
-    { icon: Bus, label: 'Fleet management' },
-    { icon: Library, label: 'Library circulation' },
-    { icon: HeartPulse, label: 'Clinic visits & medicines' },
-    { icon: UtensilsCrossed, label: 'Menus & meal logs' },
+    { icon: GraduationCap, label: 'Basis data siswa & pegawai terpusat' },
+    { icon: Boxes, label: 'Aset di semua cabang' },
+    { icon: Bus, label: 'Manajemen armada' },
+    { icon: Library, label: 'Sirkulasi perpustakaan' },
+    { icon: HeartPulse, label: 'Kunjungan klinik & obat' },
+    { icon: UtensilsCrossed, label: 'Menu & catatan makan' },
 ];
 
 export default function Login() {
@@ -40,7 +40,7 @@ export default function Login() {
 
     return (
         <>
-            <Head title="Sign in" />
+            <Head title="Masuk" />
             <div className="flex min-h-screen bg-slate-50">
                 <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-700 via-brand-800 to-slate-950 p-10 text-white lg:flex xl:p-14">
                     <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
@@ -53,16 +53,16 @@ export default function Login() {
                             </span>
                             <div>
                                 <p className="text-lg font-bold tracking-tight">SiswaHub</p>
-                                <p className="text-xs text-brand-100">Multi-school management platform</p>
+                                <p className="text-xs text-brand-100">Platform manajemen multi-sekolah</p>
                             </div>
                         </div>
 
                         <h1 className="mt-14 max-w-md text-4xl font-bold leading-tight tracking-tight">
-                            One clean source of truth for every school and branch.
+                            Satu sumber data yang rapi untuk setiap sekolah dan cabang.
                         </h1>
                         <p className="mt-4 max-w-md text-sm leading-relaxed text-brand-100">
-                            Centralise students, teachers, staff and employees, then run the operational modules your
-                            legacy systems do not cover.
+                            Pusatkan data siswa, guru, dan pegawai, lalu jalankan modul operasional yang belum
+                            dicakup sistem lama Anda.
                         </p>
 
                         <ul className="mt-10 grid max-w-md grid-cols-1 gap-3 text-sm text-brand-50 sm:grid-cols-2">
@@ -78,7 +78,7 @@ export default function Login() {
                     </div>
 
                     <p className="relative text-xs text-brand-200">
-                        UUID-based records · Read-only API for finance &amp; dormitory integration
+                        Data berbasis UUID · API hanya-baca untuk integrasi keuangan &amp; asrama
                     </p>
                 </div>
 
@@ -90,16 +90,16 @@ export default function Login() {
                             </span>
                             <div>
                                 <p className="text-base font-bold tracking-tight text-slate-900">SiswaHub</p>
-                                <p className="text-xs text-slate-500">Core school database</p>
+                                <p className="text-xs text-slate-500">Basis data inti sekolah</p>
                             </div>
                         </div>
 
-                        <h2 className="text-2xl font-bold tracking-tight text-slate-900">Welcome back</h2>
-                        <p className="mt-1.5 text-sm text-slate-500">Sign in to manage your schools and branches.</p>
+                        <h2 className="text-2xl font-bold tracking-tight text-slate-900">Selamat datang kembali</h2>
+                        <p className="mt-1.5 text-sm text-slate-500">Masuk untuk mengelola sekolah dan cabang Anda.</p>
 
                         <form onSubmit={submit} className="mt-8 space-y-4">
                             <div>
-                                <label htmlFor="email" className="label">Email address</label>
+                                <label htmlFor="email" className="label">Alamat email</label>
                                 <div className="relative">
                                     <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                                     <input
@@ -117,7 +117,7 @@ export default function Login() {
                             </div>
 
                             <div>
-                                <label htmlFor="password" className="label">Password</label>
+                                <label htmlFor="password" className="label">Kata sandi</label>
                                 <div className="relative">
                                     <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                                     <input
@@ -135,7 +135,7 @@ export default function Login() {
                                         onClick={() => setShowPassword((shown) => !shown)}
                                         className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-500 hover:bg-slate-100"
                                     >
-                                        {showPassword ? 'Hide' : 'Show'}
+                                        {showPassword ? 'Sembunyikan' : 'Tampilkan'}
                                     </button>
                                 </div>
                                 {errors.password && <p className="mt-1 text-xs font-medium text-rose-600">{errors.password}</p>}
@@ -148,12 +148,12 @@ export default function Login() {
                                     onChange={(event) => setData('remember', event.target.checked)}
                                     className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
                                 />
-                                Keep me signed in
+                                Tetap masuk di perangkat ini
                             </label>
 
                             <button type="submit" disabled={processing} className="btn-primary w-full py-2.5">
                                 {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                                Sign in
+                                Masuk
                                 {!processing && <ArrowRight className="h-4 w-4" />}
                             </button>
                         </form>
