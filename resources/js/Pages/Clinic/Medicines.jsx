@@ -17,7 +17,7 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatDate, formatNumber, titleCase } from '../../lib/format';
+import { enumLabel, formatDate, formatNumber } from '../../lib/format';
 
 export default function Medicines({ medicines, schools, branches, filters, counts }) {
     const can = useCan();
@@ -39,7 +39,7 @@ export default function Medicines({ medicines, schools, branches, filters, count
     const columns = [
         {
             key: 'name',
-            label: 'Medicine',
+            label: 'Obat',
             render: (medicine) => (
                 <div className="flex items-center gap-2.5">
                     <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
@@ -47,48 +47,48 @@ export default function Medicines({ medicines, schools, branches, filters, count
                     </span>
                     <div>
                         <p className="font-medium text-slate-800">{medicine.name}</p>
-                        <p className="text-[11px] text-slate-500">{titleCase(medicine.category)} · {medicine.batch_number ?? 'No batch'}</p>
+                        <p className="text-[11px] text-slate-500">{enumLabel(medicine.category)} · {medicine.batch_number ?? 'Tanpa batch'}</p>
                     </div>
                 </div>
             ),
         },
         {
             key: 'stock',
-            label: 'Stock',
+            label: 'Stok',
             render: (medicine) => (
                 <div>
                     <p className={`font-semibold tabular-nums ${medicine.stock <= 0 ? 'text-rose-600' : medicine.is_low_stock ? 'text-amber-600' : 'text-slate-800'}`}>
                         {medicine.stock} {medicine.unit}
                     </p>
-                    <p className="text-[11px] text-slate-500">min {medicine.min_stock}</p>
+                    <p className="text-[11px] text-slate-500">min. {medicine.min_stock}</p>
                 </div>
             ),
         },
         {
             key: 'expiry_date',
-            label: 'Expiry',
+            label: 'Kedaluwarsa',
             render: (medicine) => (
                 <span className={`text-xs ${medicine.is_expired ? 'font-semibold text-rose-600' : 'text-slate-600'}`}>
                     {formatDate(medicine.expiry_date)}
                 </span>
             ),
         },
-        { key: 'branch', label: 'Branch', render: (medicine) => <span className="text-xs text-slate-600">{medicine.branch ?? '—'}</span> },
+        { key: 'branch', label: 'Cabang', render: (medicine) => <span className="text-xs text-slate-600">{medicine.branch ?? '—'}</span> },
         {
             key: 'status',
             label: 'Status',
             render: (medicine) =>
                 medicine.stock <= 0 ? (
-                    <Badge tone="rose">Out of stock</Badge>
+                    <Badge tone="rose">Stok habis</Badge>
                 ) : medicine.is_low_stock ? (
-                    <Badge tone="amber">Low stock</Badge>
+                    <Badge tone="amber">Stok menipis</Badge>
                 ) : (
-                    <Badge tone="emerald">Available</Badge>
+                    <Badge tone="emerald">Tersedia</Badge>
                 ),
         },
         {
             key: 'actions',
-            label: 'Actions',
+            label: 'Aksi',
             className: 'text-right',
             headerClassName: 'text-right',
             render: (medicine) =>
@@ -103,7 +103,7 @@ export default function Medicines({ medicines, schools, branches, filters, count
                         </button>
                         <button
                             type="button"
-                            onClick={() => confirmDelete(`/clinic/medicines/${medicine.id}`, `Delete ${medicine.name} from inventory?`)}
+                            onClick={() => confirmDelete(`/clinic/medicines/${medicine.id}`, `Hapus ${medicine.name} dari inventaris?`)}
                             className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
                         >
                             <Trash2 className="h-4 w-4" />
@@ -114,26 +114,26 @@ export default function Medicines({ medicines, schools, branches, filters, count
     ];
 
     return (
-        <AppLayout title="Clinic medicines">
-            <PageHeader title="Clinic medicine inventory" description="Stock levels, expiry dates and low-stock alerts for the school clinic.">
+        <AppLayout title="Stok obat klinik">
+            <PageHeader title="Inventaris obat klinik" description="Level stok, tanggal kedaluwarsa, dan peringatan stok menipis untuk klinik sekolah.">
                 {can('clinic.manage') && (
                     <button type="button" onClick={() => setEditing('new')} className="btn-primary">
-                        <Plus className="h-4 w-4" /> Add medicine
+                        <Plus className="h-4 w-4" /> Tambah obat
                     </button>
                 )}
             </PageHeader>
             <ClinicTabs active="medicines" />
 
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Tile label="Medicines" value={counts.total} icon={Pill} />
-                <Tile label="Low stock" value={counts.low_stock} icon={AlertTriangle} tone="amber" />
-                <Tile label="Out of stock" value={counts.out_of_stock} icon={AlertTriangle} tone="rose" />
-                <Tile label="Expiring soon" value={counts.expiring} icon={Pill} tone="sky" />
+                <Tile label="Obat" value={counts.total} icon={Pill} />
+                <Tile label="Stok menipis" value={counts.low_stock} icon={AlertTriangle} tone="amber" />
+                <Tile label="Stok habis" value={counts.out_of_stock} icon={AlertTriangle} tone="rose" />
+                <Tile label="Segera kedaluwarsa" value={counts.expiring} icon={Pill} tone="sky" />
             </div>
 
             <Card className="overflow-hidden">
                 <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row">
-                    <SearchInput value={search} onChange={setSearch} placeholder="Search medicine…" className="sm:max-w-xs" />
+                    <SearchInput value={search} onChange={setSearch} placeholder="Cari obat…" className="sm:max-w-xs" />
                     <button
                         type="button"
                         onClick={() => {
@@ -144,14 +144,14 @@ export default function Medicines({ medicines, schools, branches, filters, count
                             lowStockOnly ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-slate-300 bg-white text-slate-600'
                         }`}
                     >
-                        <AlertTriangle className="h-3.5 w-3.5" /> Low stock only
+                        <AlertTriangle className="h-3.5 w-3.5" /> Hanya stok menipis
                     </button>
                 </div>
 
                 <DataTable
                     columns={columns}
                     rows={filtered}
-                    empty={<EmptyState icon={Pill} title="No medicines found" description="Add medicines so clinic visits can dispense them." />}
+                    empty={<EmptyState icon={Pill} title="Belum ada obat" description="Tambahkan obat agar kunjungan klinik dapat memberikannya." />}
                 />
             </Card>
 
@@ -215,59 +215,59 @@ function MedicineModal({ medicine, schools, branches, onClose }) {
         <Modal
             open
             onClose={onClose}
-            title={isEdit ? `Edit ${medicine.name}` : 'Add medicine'}
+            title={isEdit ? `Edit ${medicine.name}` : 'Tambah obat'}
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={onClose} className="btn-secondary">Batal</button>
                     <button type="submit" form="medicine-form" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                        {isEdit ? 'Save changes' : 'Add medicine'}
+                        {isEdit ? 'Simpan perubahan' : 'Tambah obat'}
                     </button>
                 </div>
             }
         >
             <form id="medicine-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-                <Field label="Name" required error={errors.name} className="sm:col-span-2">
+                <Field label="Nama" required error={errors.name} className="sm:col-span-2">
                     <Input value={data.name} onChange={(e) => setData('name', e.target.value)} required />
                 </Field>
-                <Field label="Category" required error={errors.category}>
+                <Field label="Kategori" required error={errors.category}>
                     <Select value={data.category} onChange={(e) => setData('category', e.target.value)}>
                         {['analgesic', 'antibiotic', 'antihistamine', 'vitamin', 'first_aid', 'other'].map((category) => (
-                            <option key={category} value={category}>{titleCase(category)}</option>
+                            <option key={category} value={category}>{enumLabel(category)}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Unit" required error={errors.unit}>
-                    <Input value={data.unit} onChange={(e) => setData('unit', e.target.value)} placeholder="tablet / bottle" />
+                <Field label="Satuan" required error={errors.unit}>
+                    <Input value={data.unit} onChange={(e) => setData('unit', e.target.value)} placeholder="tablet / botol" />
                 </Field>
-                <Field label="Stock" required error={errors.stock}>
+                <Field label="Stok" required error={errors.stock}>
                     <Input type="number" min="0" value={data.stock} onChange={(e) => setData('stock', e.target.value)} />
                 </Field>
-                <Field label="Minimum stock" required error={errors.min_stock}>
+                <Field label="Stok minimum" required error={errors.min_stock}>
                     <Input type="number" min="0" value={data.min_stock} onChange={(e) => setData('min_stock', e.target.value)} />
                 </Field>
-                <Field label="Expiry date" error={errors.expiry_date}>
+                <Field label="Tanggal kedaluwarsa" error={errors.expiry_date}>
                     <Input type="date" value={data.expiry_date} onChange={(e) => setData('expiry_date', e.target.value)} />
                 </Field>
-                <Field label="Batch number" error={errors.batch_number}>
+                <Field label="Nomor batch" error={errors.batch_number}>
                     <Input value={data.batch_number} onChange={(e) => setData('batch_number', e.target.value)} />
                 </Field>
-                <Field label="School" required error={errors.school_id} className="sm:col-span-2">
+                <Field label="Sekolah" required error={errors.school_id} className="sm:col-span-2">
                     <Select value={data.school_id} onChange={(e) => setData((values) => ({ ...values, school_id: e.target.value, branch_id: '' }))}>
                         {schools.map((school) => (
                             <option key={school.id} value={school.id}>{school.name}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Branch" error={errors.branch_id}>
+                <Field label="Cabang" error={errors.branch_id}>
                     <Select value={data.branch_id} onChange={(e) => setData('branch_id', e.target.value)}>
-                        <option value="">No specific branch</option>
+                        <option value="">Tanpa cabang tertentu</option>
                         {visibleBranches.map((branch) => (
                             <option key={branch.id} value={branch.id}>{branch.name}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Notes" error={errors.notes}>
+                <Field label="Catatan" error={errors.notes}>
                     <Input value={data.notes} onChange={(e) => setData('notes', e.target.value)} />
                 </Field>
             </form>

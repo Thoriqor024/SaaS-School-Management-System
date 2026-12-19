@@ -19,14 +19,14 @@ class LibrarySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            ['name' => 'Fiction', 'code' => 'FIC', 'description' => 'Novels, short stories and literature.'],
-            ['name' => 'Science', 'code' => 'SCI', 'description' => 'Physics, biology, chemistry and general science.'],
-            ['name' => 'History & Social', 'code' => 'HIS', 'description' => 'History, geography and social studies.'],
-            ['name' => 'Reference', 'code' => 'REF', 'description' => 'Dictionaries, encyclopedias and atlases.'],
-            ['name' => 'Language', 'code' => 'LNG', 'description' => 'Indonesian, English and foreign language learning.'],
-            ['name' => 'Children', 'code' => 'CHL', 'description' => 'Picture books and early readers.'],
-            ['name' => 'Technology', 'code' => 'TEC', 'description' => 'Computing, engineering and coding.'],
-            ['name' => 'Religion & Ethics', 'code' => 'REL', 'description' => 'Religious studies and character education.'],
+            ['name' => 'Fiksi', 'code' => 'FIC', 'description' => 'Novel, cerpen, dan sastra.'],
+            ['name' => 'Sains', 'code' => 'SCI', 'description' => 'Fisika, biologi, kimia, dan sains umum.'],
+            ['name' => 'Sejarah & Sosial', 'code' => 'HIS', 'description' => 'Sejarah, geografi, dan ilmu sosial.'],
+            ['name' => 'Referensi', 'code' => 'REF', 'description' => 'Kamus, ensiklopedia, dan atlas.'],
+            ['name' => 'Bahasa', 'code' => 'LNG', 'description' => 'Pembelajaran bahasa Indonesia, Inggris, dan asing.'],
+            ['name' => 'Anak', 'code' => 'CHL', 'description' => 'Buku bergambar dan bacaan awal.'],
+            ['name' => 'Teknologi', 'code' => 'TEC', 'description' => 'Komputasi, rekayasa, dan pemrograman.'],
+            ['name' => 'Agama & Etika', 'code' => 'REL', 'description' => 'Studi agama dan pendidikan karakter.'],
         ];
 
         $categoryModels = [];

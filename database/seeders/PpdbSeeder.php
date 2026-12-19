@@ -88,7 +88,7 @@ class PpdbSeeder extends Seeder
                         'accuracy_meters' => 12,
                         'distance_meters' => 82,
                         'is_verified' => true,
-                        'notes' => 'Presented the PPDB programme and met the school counsellor.',
+                        'notes' => 'Memaparkan program PPDB dan bertemu guru BK.',
                         'verified_by' => $officer->id,
                         'verified_at' => now()->subDays(6 - $index),
                     ]
@@ -109,7 +109,7 @@ class PpdbSeeder extends Seeder
                     'accuracy_meters' => 35,
                     'distance_meters' => 8400,
                     'is_verified' => false,
-                    'notes' => 'Check-in recorded while still on the road, needs admin review.',
+                    'notes' => 'Check-in dicatat saat masih di perjalanan, perlu ditinjau admin.',
                 ]
             );
 

@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>SiswaHub report</title>
+    <title>Laporan SiswaHub</title>
     <style>
         @page { margin: 28px 32px; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #1e293b; }
@@ -25,31 +25,31 @@
 </head>
 <body>
     <div class="header">
-        <h1>SiswaHub · Cross-module report</h1>
+        <h1>SiswaHub · Laporan lintas modul</h1>
         <p class="muted">
-            Scope: {{ $context['school'] ?? 'All schools' }} · Generated {{ \Illuminate\Support\Carbon::parse($generatedAt)->format('d M Y H:i') }}
-            · Financial and dormitory data stay in the legacy systems.
+            Cakupan: {{ $context['school'] ?? 'Semua sekolah' }} · Dibuat {{ \Illuminate\Support\Carbon::parse($generatedAt)->format('d M Y H:i') }}
+            · Data keuangan dan asrama tetap di sistem lama.
         </p>
     </div>
 
     <table class="cards">
         <tr>
-            <td><div class="value">{{ number_format($summary['students']) }}</div><div class="label">Active students</div></td>
-            <td><div class="value">{{ number_format($summary['employees']) }}</div><div class="label">Active employees</div></td>
-            <td><div class="value">{{ number_format($summary['asset_units']) }}</div><div class="label">Asset units</div></td>
-            <td><div class="value">{{ number_format($summary['book_copies']) }}</div><div class="label">Book copies</div></td>
+            <td><div class="value">{{ number_format($summary['students']) }}</div><div class="label">Siswa aktif</div></td>
+            <td><div class="value">{{ number_format($summary['employees']) }}</div><div class="label">Pegawai aktif</div></td>
+            <td><div class="value">{{ number_format($summary['asset_units']) }}</div><div class="label">Unit aset</div></td>
+            <td><div class="value">{{ number_format($summary['book_copies']) }}</div><div class="label">Eksemplar buku</div></td>
         </tr>
     </table>
 
-    <h2>School overview</h2>
+    <h2>Ikhtisar sekolah</h2>
     <table class="data">
         <thead>
             <tr>
-                <th>School</th>
-                <th class="num">Students</th>
-                <th class="num">Employees</th>
-                <th class="num">Asset units</th>
-                <th class="num">Book copies</th>
+                <th>Sekolah</th>
+                <th class="num">Siswa</th>
+                <th class="num">Pegawai</th>
+                <th class="num">Unit aset</th>
+                <th class="num">Eksemplar buku</th>
             </tr>
         </thead>
         <tbody>
@@ -68,7 +68,7 @@
     <table class="two">
         <tr>
             <td>
-                <h2>Students by grade</h2>
+                <h2>Siswa per tingkat</h2>
                 <table class="data">
                     <tbody>
                         @foreach ($byGrade as $row)
@@ -78,7 +78,7 @@
                 </table>
             </td>
             <td>
-                <h2>Employees by type</h2>
+                <h2>Pegawai per jenis</h2>
                 <table class="data">
                     <tbody>
                         @foreach ($employeesByType as $row)
@@ -94,10 +94,10 @@
     <table class="two">
         <tr>
             <td>
-                <h2>Attendance · last 7 days</h2>
+                <h2>Presensi · 7 hari terakhir</h2>
                 <table class="data">
                     <thead>
-                        <tr><th>Date</th><th class="num">Present</th><th class="num">Late</th><th class="num">Sick / leave</th></tr>
+                        <tr><th>Tanggal</th><th class="num">Hadir</th><th class="num">Terlambat</th><th class="num">Sakit / izin</th></tr>
                     </thead>
                     <tbody>
                         @foreach ($attendanceTrend as $row)
@@ -112,7 +112,7 @@
                 </table>
             </td>
             <td>
-                <h2>Attendance by status · 30 days</h2>
+                <h2>Presensi per status · 30 hari</h2>
                 <table class="data">
                     <tbody>
                         @foreach ($attendanceByStatus as $row)
@@ -127,7 +127,7 @@
     <table class="two">
         <tr>
             <td>
-                <h2>Clinic dispositions</h2>
+                <h2>Disposisi klinik</h2>
                 <table class="data">
                     <tbody>
                         @foreach ($clinicByDisposition as $row)
@@ -137,7 +137,7 @@
                 </table>
             </td>
             <td>
-                <h2>Top clinic complaints</h2>
+                <h2>Keluhan klinik terbanyak</h2>
                 <table class="data">
                     <tbody>
                         @foreach ($topComplaints as $row)
@@ -149,14 +149,14 @@
         </tr>
     </table>
 
-    <h2>Kitchen stock movements</h2>
+    <h2>Mutasi stok dapur</h2>
     <table class="data">
         <thead>
             <tr>
-                <th class="num">Stock in</th>
-                <th class="num">Stock out</th>
-                <th class="num">Opname variance</th>
-                <th class="num">Opname count</th>
+                <th class="num">Stok masuk</th>
+                <th class="num">Stok keluar</th>
+                <th class="num">Selisih opname</th>
+                <th class="num">Jumlah opname</th>
             </tr>
         </thead>
         <tbody>
@@ -170,11 +170,11 @@
     </table>
 
     <div class="foot">
-        Active loans: {{ number_format($summary['active_loans']) }} ·
-        Library members: {{ number_format($context['library_members']) }} ·
-        Low-stock kitchen items: {{ number_format($context['low_stock_items']) }} ·
-        Clinic visits (30d): {{ number_format($summary['clinic_visits_30d']) }} ·
-        Meals served (30d): {{ number_format($summary['meals_served_30d']) }}
+        Pinjaman aktif: {{ number_format($summary['active_loans']) }} ·
+        Anggota perpustakaan: {{ number_format($context['library_members']) }} ·
+        Item dapur stok menipis: {{ number_format($context['low_stock_items']) }} ·
+        Kunjungan klinik (30 hari): {{ number_format($summary['clinic_visits_30d']) }} ·
+        Porsi disajikan (30 hari): {{ number_format($summary['meals_served_30d']) }}
     </div>
 </body>
 </html>

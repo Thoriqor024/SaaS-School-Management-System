@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>PPDB monitoring report</title>
+    <title>Laporan monitoring PPDB</title>
     <style>
         @page { margin: 28px 32px; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 9px; color: #1e293b; }
@@ -23,45 +23,45 @@
 </head>
 <body>
     <div class="header">
-        <h1>PPDB monitoring · Visit spread & effectiveness</h1>
+        <h1>Monitoring PPDB · Sebaran & efektivitas kunjungan</h1>
         <p class="muted">
-            File: {{ $import['original_name'] ?? 'No import yet' }}
-            @if ($import) · Period {{ $import['period_label'] }} @endif
-            · Generated {{ \Illuminate\Support\Carbon::parse($generatedAt)->format('d M Y H:i') }}
+            File: {{ $import['original_name'] ?? 'Belum ada impor' }}
+            @if ($import) · Periode {{ $import['period_label'] }} @endif
+            · Dibuat {{ \Illuminate\Support\Carbon::parse($generatedAt)->format('d M Y H:i') }}
         </p>
     </div>
 
     <table class="cards">
         <tr>
-            <td><div class="value">{{ number_format($summary['targets']) }}</div><div class="label">Target schools</div></td>
-            <td><div class="value">{{ number_format($summary['visited']) }}</div><div class="label">Visited ({{ $summary['coverage'] }}%)</div></td>
-            <td><div class="value">{{ number_format($summary['applicants']) }}</div><div class="label">Applicants in file</div></td>
-            <td><div class="value">{{ number_format($summary['applicants_from_visited']) }}</div><div class="label">From visited schools</div></td>
-            <td><div class="value">{{ $summary['effectiveness'] }}%</div><div class="label">Visit effectiveness</div></td>
+            <td><div class="value">{{ number_format($summary['targets']) }}</div><div class="label">Sekolah target</div></td>
+            <td><div class="value">{{ number_format($summary['visited']) }}</div><div class="label">Dikunjungi ({{ $summary['coverage'] }}%)</div></td>
+            <td><div class="value">{{ number_format($summary['applicants']) }}</div><div class="label">Pendaftar di file</div></td>
+            <td><div class="value">{{ number_format($summary['applicants_from_visited']) }}</div><div class="label">Dari sekolah dikunjungi</div></td>
+            <td><div class="value">{{ $summary['effectiveness'] }}%</div><div class="label">Efektivitas kunjungan</div></td>
         </tr>
         <tr>
-            <td><div class="value">{{ number_format($summary['brochures']) }}</div><div class="label">Brochures distributed</div></td>
-            <td><div class="value">{{ number_format($summary['audience']) }}</div><div class="label">Students addressed</div></td>
-            <td><div class="value">{{ $summary['conversion'] !== null ? $summary['conversion'].'%' : '—' }}</div><div class="label">Brochure conversion</div></td>
-            <td><div class="value">{{ number_format($summary['pending']) }}</div><div class="label">Pending schools</div></td>
-            <td><div class="value">{{ number_format($summary['applicants_unmatched']) }}</div><div class="label">Unmatched applicants</div></td>
+            <td><div class="value">{{ number_format($summary['brochures']) }}</div><div class="label">Brosur dibagikan</div></td>
+            <td><div class="value">{{ number_format($summary['audience']) }}</div><div class="label">Siswa dijangkau</div></td>
+            <td><div class="value">{{ $summary['conversion'] !== null ? $summary['conversion'].'%' : '—' }}</div><div class="label">Konversi brosur</div></td>
+            <td><div class="value">{{ number_format($summary['pending']) }}</div><div class="label">Sekolah tertunda</div></td>
+            <td><div class="value">{{ number_format($summary['applicants_unmatched']) }}</div><div class="label">Pendaftar belum cocok</div></td>
         </tr>
     </table>
 
-    <h2>Target schools</h2>
+    <h2>Sekolah target</h2>
     <table class="data">
         <thead>
             <tr>
-                <th>School</th>
-                <th>District</th>
-                <th>State</th>
-                <th>Officers</th>
-                <th>Last visit</th>
-                <th class="num">Brochures</th>
-                <th class="num">Applicants</th>
-                <th class="num">Conversion</th>
-                <th class="num">Coverage</th>
-                <th class="num">Share</th>
+                <th>Sekolah</th>
+                <th>Kecamatan</th>
+                <th>Status kunjungan</th>
+                <th>Petugas</th>
+                <th>Kunjungan terakhir</th>
+                <th class="num">Brosur</th>
+                <th class="num">Pendaftar</th>
+                <th class="num">Konversi</th>
+                <th class="num">Cakupan</th>
+                <th class="num">Porsi</th>
             </tr>
         </thead>
         <tbody>
@@ -79,23 +79,23 @@
                     <td class="num">{{ $row['share'] }}%</td>
                 </tr>
             @empty
-                <tr><td colspan="10" class="muted">No target schools recorded.</td></tr>
+                <tr><td colspan="10" class="muted">Belum ada sekolah target tercatat.</td></tr>
             @endforelse
         </tbody>
     </table>
 
-    <h2>Officer performance</h2>
+    <h2>Kinerja petugas</h2>
     <table class="data">
         <thead>
             <tr>
-                <th>Officer</th>
-                <th class="num">Visits</th>
-                <th class="num">Verified</th>
-                <th class="num">Out of radius</th>
-                <th class="num">Schools visited</th>
-                <th class="num">Brochures</th>
-                <th class="num">Applicants</th>
-                <th class="num">Conversion</th>
+                <th>Petugas</th>
+                <th class="num">Kunjungan</th>
+                <th class="num">Terverifikasi</th>
+                <th class="num">Di luar radius</th>
+                <th class="num">Sekolah dikunjungi</th>
+                <th class="num">Brosur</th>
+                <th class="num">Pendaftar</th>
+                <th class="num">Konversi</th>
             </tr>
         </thead>
         <tbody>
@@ -111,13 +111,13 @@
                     <td class="num">{{ $row['conversion'] !== null ? $row['conversion'].'%' : '—' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="muted">No visits recorded.</td></tr>
+                <tr><td colspan="8" class="muted">Belum ada kunjungan tercatat.</td></tr>
             @endforelse
         </tbody>
     </table>
 
     @if (count($unmatchedNames) > 0)
-        <h2>Origin rows that need mapping ({{ number_format($summary['applicants_unmatched']) }} applicants)</h2>
+        <h2>Baris asal yang perlu dipetakan ({{ number_format($summary['applicants_unmatched']) }} pendaftar)</h2>
         <table class="data">
             <tbody>
                 @foreach ($unmatchedNames as $name)
@@ -128,10 +128,10 @@
     @endif
 
     <div class="foot">
-        Visits: {{ number_format($summary['visits']) }} ({{ number_format($summary['verified_visits']) }} verified) ·
-        Pending schools: {{ number_format($summary['pending']) }} ·
-        Out-of-radius schools: {{ number_format($summary['out_of_range']) }} ·
-        Unmatched applicant rows: {{ number_format($summary['applicants_unmatched']) }}
+        Kunjungan: {{ number_format($summary['visits']) }} ({{ number_format($summary['verified_visits']) }} terverifikasi) ·
+        Sekolah tertunda: {{ number_format($summary['pending']) }} ·
+        Sekolah di luar radius: {{ number_format($summary['out_of_range']) }} ·
+        Baris pendaftar belum cocok: {{ number_format($summary['applicants_unmatched']) }}
     </div>
 </body>
 </html>

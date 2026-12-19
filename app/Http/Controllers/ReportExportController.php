@@ -31,65 +31,65 @@ class ReportExportController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel opens it correctly.
 
-            fputcsv($out, ['SiswaHub cross-module report']);
-            fputcsv($out, ['Generated', $data['generatedAt']]);
-            fputcsv($out, ['Scope', $data['context']['school'] ?? 'All schools']);
+            fputcsv($out, ['Laporan lintas modul SiswaHub']);
+            fputcsv($out, ['Dibuat', $data['generatedAt']]);
+            fputcsv($out, ['Cakupan', $data['context']['school'] ?? 'Semua sekolah']);
             fputcsv($out, []);
 
-            fputcsv($out, ['Summary metric', 'Value']);
+            fputcsv($out, ['Metrik ringkasan', 'Nilai']);
             foreach ($data['summary'] as $key => $value) {
                 fputcsv($out, [ucwords(str_replace('_', ' ', $key)), $value]);
             }
             fputcsv($out, []);
 
-            fputcsv($out, ['School', 'Code', 'Active students', 'Active employees', 'Asset units', 'Book copies']);
+            fputcsv($out, ['Sekolah', 'Kode', 'Siswa aktif', 'Pegawai aktif', 'Unit aset', 'Eksemplar buku']);
             foreach ($data['schoolRows'] as $row) {
                 fputcsv($out, [$row['name'], $row['code'], $row['students'], $row['employees'], $row['assets'], $row['books']]);
             }
             fputcsv($out, []);
 
-            fputcsv($out, ['Students by grade', 'Total']);
+            fputcsv($out, ['Siswa per tingkat', 'Total']);
             foreach ($data['byGrade'] as $row) {
                 fputcsv($out, [$row['label'], $row['value']]);
             }
             fputcsv($out, []);
 
-            fputcsv($out, ['Employees by type', 'Total']);
+            fputcsv($out, ['Pegawai per jenis', 'Total']);
             foreach ($data['employeesByType'] as $row) {
                 fputcsv($out, [$row['label'], $row['value']]);
             }
             fputcsv($out, []);
 
 
-            fputcsv($out, ['Attendance last 7 days', 'Present', 'Late', 'Sick / leave']);
+            fputcsv($out, ['Presensi 7 hari terakhir', 'Hadir', 'Terlambat', 'Sakit / izin']);
             foreach ($data['attendanceTrend'] as $row) {
                 fputcsv($out, [$row['date'], $row['present'], $row['late'], $row['leave']]);
             }
             fputcsv($out, []);
 
-            fputcsv($out, ['Attendance by status (30 days)', 'Total']);
+            fputcsv($out, ['Presensi per status (30 hari)', 'Total']);
             foreach ($data['attendanceByStatus'] as $row) {
                 fputcsv($out, [$row['label'], $row['value']]);
             }
             fputcsv($out, []);
 
-            fputcsv($out, ['Clinic disposition', 'Visits']);
+            fputcsv($out, ['Disposisi klinik', 'Kunjungan']);
             foreach ($data['clinicByDisposition'] as $row) {
                 fputcsv($out, [$row['label'], $row['value']]);
             }
             fputcsv($out, []);
 
-            fputcsv($out, ['Top clinic complaints', 'Visits']);
+            fputcsv($out, ['Keluhan klinik terbanyak', 'Kunjungan']);
             foreach ($data['topComplaints'] as $row) {
                 fputcsv($out, [$row['label'], $row['value']]);
             }
             fputcsv($out, []);
 
-            fputcsv($out, ['Kitchen stock movements', 'Value']);
-            fputcsv($out, ['Stock in', $data['cafeteriaStock']['stock_in']]);
-            fputcsv($out, ['Stock out', $data['cafeteriaStock']['stock_out']]);
-            fputcsv($out, ['Opname variance', $data['cafeteriaStock']['opname_variance']]);
-            fputcsv($out, ['Opname count', $data['cafeteriaStock']['opname_count']]);
+            fputcsv($out, ['Mutasi stok dapur', 'Nilai']);
+            fputcsv($out, ['Stok masuk', $data['cafeteriaStock']['stock_in']]);
+            fputcsv($out, ['Stok keluar', $data['cafeteriaStock']['stock_out']]);
+            fputcsv($out, ['Selisih opname', $data['cafeteriaStock']['opname_variance']]);
+            fputcsv($out, ['Jumlah opname', $data['cafeteriaStock']['opname_count']]);
 
             fclose($out);
         }, "siswahub-report-{$stamp}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);

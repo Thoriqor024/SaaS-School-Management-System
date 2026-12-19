@@ -1,5 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import AppLayout from '../../Layouts/AppLayout';
+import { enumLabel } from '../../lib/format';
 import { Card, CardHeader, Field, Input, PageHeader, Select, Textarea } from '../../Components/ui';
 
 export default function ClinicReferralShow({ referral, canManage }) {
@@ -23,7 +24,7 @@ export default function ClinicReferralShow({ referral, canManage }) {
                     <p>Pasien: {referral.visit?.student?.full_name ?? referral.visit?.employee?.full_name}</p>
                     <p>RS Mitra: {referral.facility?.name}</p>
                     <p>Dokter: {referral.practitioner?.name} ({referral.practitioner?.sip_number})</p>
-                    <p>Status: {referral.status}</p>
+                    <p>Status: {enumLabel(referral.status)}</p>
                     <a href={'/clinic/referrals/'+referral.id+'/pdf'} className="btn-secondary">Cetak PDF</a>
                 </div>
             </Card>

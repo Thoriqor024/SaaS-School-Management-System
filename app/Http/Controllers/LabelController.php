@@ -25,16 +25,16 @@ class LabelController extends Controller
         return $this->label(
             code: $book->barcode ?: $book->id,
             title: $book->title,
-            subtitle: $book->author ?: 'Library collection',
+            subtitle: $book->author ?: 'Koleksi perpustakaan',
             lines: [
                 $book->category?->name,
                 $book->isbn ? 'ISBN '.$book->isbn : null,
-                $book->total_copies.' '.($book->total_copies === 1 ? 'copy' : 'copies'),
-                $book->published_year ? 'Published '.$book->published_year : null,
-                $book->shelf_location ? 'Shelf '.$book->shelf_location : null,
+                $book->total_copies.' eksemplar',
+                $book->published_year ? 'Terbit '.$book->published_year : null,
+                $book->shelf_location ? 'Rak '.$book->shelf_location : null,
             ],
             backUrl: '/library/books',
-            backLabel: 'Back to catalog',
+            backLabel: 'Kembali ke katalog',
         );
     }
 
@@ -45,14 +45,14 @@ class LabelController extends Controller
         return $this->label(
             code: $member->member_code,
             title: $member->displayName(),
-            subtitle: $member->student?->classroom ?? $member->employee?->position ?? ucfirst($member->member_type).' member',
+            subtitle: $member->student?->classroom ?? $member->employee?->position ?? 'Anggota '.strtolower($member->member_type === 'student' ? 'Siswa' : 'Pegawai'),
             lines: [
-                'Library member',
-                ucfirst($member->status),
-                $member->expires_at ? 'Valid until '.$member->expires_at->toDateString() : null,
+                'Anggota perpustakaan',
+                $member->status === 'active' ? 'Aktif' : 'Ditangguhkan',
+                $member->expires_at ? 'Berlaku sampai '.$member->expires_at->toDateString() : null,
             ],
             backUrl: '/library/members',
-            backLabel: 'Back to members',
+            backLabel: 'Kembali ke anggota',
         );
     }
 
@@ -63,14 +63,14 @@ class LabelController extends Controller
         return $this->label(
             code: $asset->asset_code,
             title: $asset->name,
-            subtitle: $asset->category?->name ?: 'Physical asset',
+            subtitle: $asset->category?->name ?: 'Aset fisik',
             lines: [
                 $asset->location,
                 $asset->branch?->name,
                 $asset->quantity.' '.$asset->unit,
             ],
             backUrl: '/assets',
-            backLabel: 'Back to assets',
+            backLabel: 'Kembali ke aset',
         );
     }
 
@@ -124,7 +124,7 @@ class LabelController extends Controller
                         ->get()
                         ->map(fn (BookLoan $loan) => [
                             'id' => $loan->id,
-                            'member' => $loan->member?->displayName() ?? 'Unknown member',
+                            'member' => $loan->member?->displayName() ?? 'Anggota tidak diketahui',
                             'member_code' => $loan->member?->member_code,
                             'due_at' => $loan->due_at?->toDateString(),
                             'overdue' => $loan->isOverdue(),

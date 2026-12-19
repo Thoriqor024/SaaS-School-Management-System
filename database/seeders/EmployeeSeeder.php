@@ -18,16 +18,16 @@ class EmployeeSeeder extends Seeder
         $faker = \Faker\Factory::create('id_ID');
 
         $templates = [
-            ['type' => 'teacher', 'position' => 'Mathematics Teacher', 'department' => 'Academic', 'education' => 'S1', 'major' => 'Mathematics Education'],
-            ['type' => 'teacher', 'position' => 'Indonesian Language Teacher', 'department' => 'Academic', 'education' => 'S1', 'major' => 'Indonesian Literature'],
-            ['type' => 'teacher', 'position' => 'Science Teacher', 'department' => 'Academic', 'education' => 'S2', 'major' => 'Biology'],
-            ['type' => 'teacher', 'position' => 'English Teacher', 'department' => 'Academic', 'education' => 'S1', 'major' => 'English Education'],
-            ['type' => 'staff', 'position' => 'Administrative Officer', 'department' => 'Administration', 'education' => 'D3', 'major' => 'Office Administration'],
-            ['type' => 'staff', 'position' => 'Finance Staff', 'department' => 'Finance', 'education' => 'S1', 'major' => 'Accounting'],
-            ['type' => 'staff', 'position' => 'IT Support', 'department' => 'Technology', 'education' => 'S1', 'major' => 'Information Systems'],
-            ['type' => 'general', 'position' => 'School Bus Driver', 'department' => 'Operations', 'education' => 'SMA', 'major' => null],
-            ['type' => 'general', 'position' => 'Security Officer', 'department' => 'Operations', 'education' => 'SMA', 'major' => null],
-            ['type' => 'general', 'position' => 'Cleaning Staff', 'department' => 'Operations', 'education' => 'SMP', 'major' => null],
+            ['type' => 'teacher', 'position' => 'Guru Matematika', 'department' => 'Akademik', 'education' => 'S1', 'major' => 'Pendidikan Matematika'],
+            ['type' => 'teacher', 'position' => 'Guru Bahasa Indonesia', 'department' => 'Akademik', 'education' => 'S1', 'major' => 'Sastra Indonesia'],
+            ['type' => 'teacher', 'position' => 'Guru IPA', 'department' => 'Akademik', 'education' => 'S2', 'major' => 'Biologi'],
+            ['type' => 'teacher', 'position' => 'Guru Bahasa Inggris', 'department' => 'Akademik', 'education' => 'S1', 'major' => 'Pendidikan Bahasa Inggris'],
+            ['type' => 'staff', 'position' => 'Staf Administrasi', 'department' => 'Administrasi', 'education' => 'D3', 'major' => 'Administrasi Perkantoran'],
+            ['type' => 'staff', 'position' => 'Staf Keuangan', 'department' => 'Keuangan', 'education' => 'S1', 'major' => 'Akuntansi'],
+            ['type' => 'staff', 'position' => 'Dukungan TI', 'department' => 'Teknologi', 'education' => 'S1', 'major' => 'Sistem Informasi'],
+            ['type' => 'general', 'position' => 'Sopir Bus Sekolah', 'department' => 'Operasional', 'education' => 'SMA', 'major' => null],
+            ['type' => 'general', 'position' => 'Petugas Keamanan', 'department' => 'Operasional', 'education' => 'SMA', 'major' => null],
+            ['type' => 'general', 'position' => 'Petugas Kebersihan', 'department' => 'Operasional', 'education' => 'SMP', 'major' => null],
         ];
 
         $branches = Branch::with('school')->get();
@@ -48,7 +48,7 @@ class EmployeeSeeder extends Seeder
                         'gender' => $gender,
                         'birth_place' => $faker->city(),
                         'birth_date' => $faker->dateTimeBetween('-58 years', '-22 years')->format('Y-m-d'),
-                        'religion' => $faker->randomElement(['Islam', 'Christian', 'Catholic', 'Hindu', 'Buddhist']),
+                        'religion' => $faker->randomElement(['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha']),
                         'marital_status' => $faker->randomElement(['single', 'married']),
                         'blood_type' => $faker->randomElement(['A', 'B', 'AB', 'O']),
                         'type' => $template['type'],
@@ -74,15 +74,15 @@ class EmployeeSeeder extends Seeder
         $teacher = Employee::where('school_id', $school->id)->where('type', 'teacher')->first();
 
         $accounts = [
-            ['name' => 'Ahmad Fauzi', 'email' => 'admin@siswahub.test', 'role' => 'super_admin', 'job' => 'System Administrator', 'school' => null, 'branch' => null, 'employee' => null],
-            ['name' => 'Dewi Lestari', 'email' => 'principal@siswahub.test', 'role' => 'school_admin', 'job' => 'Principal', 'school' => $school, 'branch' => $branch, 'employee' => null],
-            ['name' => 'Rina Puspita', 'email' => 'hr@siswahub.test', 'role' => 'hr_manager', 'job' => 'HR Manager', 'school' => $school, 'branch' => $branch, 'employee' => null],
-            ['name' => 'Yoga Pratama', 'email' => 'assets@siswahub.test', 'role' => 'asset_manager', 'job' => 'Asset Manager', 'school' => $school, 'branch' => $branch, 'employee' => null],
-            ['name' => 'Maya Anggraini', 'email' => 'library@siswahub.test', 'role' => 'librarian', 'job' => 'Head Librarian', 'school' => $school, 'branch' => $branch, 'employee' => null],
-            ['name' => 'Nadia Safitri', 'email' => 'clinic@siswahub.test', 'role' => 'clinic_officer', 'job' => 'School Nurse', 'school' => $school, 'branch' => $branch, 'employee' => null],
-            ['name' => 'Joko Susilo', 'email' => 'transport@siswahub.test', 'role' => 'transport_manager', 'job' => 'Transport Coordinator', 'school' => $school, 'branch' => $branch, 'employee' => null],
-            ['name' => 'Sari Wulandari', 'email' => 'cafeteria@siswahub.test', 'role' => 'cafeteria_manager', 'job' => 'Cafeteria Manager', 'school' => $school, 'branch' => $branch, 'employee' => null],
-            ['name' => 'Budi Setiawan', 'email' => 'teacher@siswahub.test', 'role' => 'teacher', 'job' => 'Mathematics Teacher', 'school' => $school, 'branch' => $branch, 'employee' => $teacher],
+            ['name' => 'Ahmad Fauzi', 'email' => 'admin@siswahub.test', 'role' => 'super_admin', 'job' => 'Administrator Sistem', 'school' => null, 'branch' => null, 'employee' => null],
+            ['name' => 'Dewi Lestari', 'email' => 'principal@siswahub.test', 'role' => 'school_admin', 'job' => 'Kepala Sekolah', 'school' => $school, 'branch' => $branch, 'employee' => null],
+            ['name' => 'Rina Puspita', 'email' => 'hr@siswahub.test', 'role' => 'hr_manager', 'job' => 'Manajer SDM', 'school' => $school, 'branch' => $branch, 'employee' => null],
+            ['name' => 'Yoga Pratama', 'email' => 'assets@siswahub.test', 'role' => 'asset_manager', 'job' => 'Manajer Aset', 'school' => $school, 'branch' => $branch, 'employee' => null],
+            ['name' => 'Maya Anggraini', 'email' => 'library@siswahub.test', 'role' => 'librarian', 'job' => 'Kepala Pustakawan', 'school' => $school, 'branch' => $branch, 'employee' => null],
+            ['name' => 'Nadia Safitri', 'email' => 'clinic@siswahub.test', 'role' => 'clinic_officer', 'job' => 'Perawat Sekolah', 'school' => $school, 'branch' => $branch, 'employee' => null],
+            ['name' => 'Joko Susilo', 'email' => 'transport@siswahub.test', 'role' => 'transport_manager', 'job' => 'Koordinator Transportasi', 'school' => $school, 'branch' => $branch, 'employee' => null],
+            ['name' => 'Sari Wulandari', 'email' => 'cafeteria@siswahub.test', 'role' => 'cafeteria_manager', 'job' => 'Manajer Kafetaria', 'school' => $school, 'branch' => $branch, 'employee' => null],
+            ['name' => 'Budi Setiawan', 'email' => 'teacher@siswahub.test', 'role' => 'teacher', 'job' => 'Guru Matematika', 'school' => $school, 'branch' => $branch, 'employee' => $teacher],
         ];
 
         foreach ($accounts as $account) {

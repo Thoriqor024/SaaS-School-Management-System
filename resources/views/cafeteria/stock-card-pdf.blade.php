@@ -25,33 +25,33 @@
     <div class="header">
         <h1>Kartu stok · {{ $item['name'] }}</h1>
         <p class="muted">
-            {{ ucfirst(str_replace('_', ' ', $item['category'])) }} · {{ $item['branch'] ?? 'All branches' }}
-            · Unit {{ $item['unit'] }}
-            · Period {{ \Illuminate\Support\Carbon::parse($filters['from'])->format('d M Y') }} – {{ \Illuminate\Support\Carbon::parse($filters['to'])->format('d M Y') }}
+            {{ ucfirst(str_replace('_', ' ', $item['category'])) }} · {{ $item['branch'] ?? 'Semua cabang' }}
+            · Satuan {{ $item['unit'] }}
+            · Periode {{ \Illuminate\Support\Carbon::parse($filters['from'])->format('d M Y') }} – {{ \Illuminate\Support\Carbon::parse($filters['to'])->format('d M Y') }}
         </p>
     </div>
 
     <table class="cards">
         <tr>
             <td><div class="value">{{ number_format($summary['opening'], 2) }}</div><div class="label">Stok Awal</div></td>
-            <td><div class="value">{{ number_format($summary['stock_in'], 2) }}</div><div class="label">Stock In</div></td>
-            <td><div class="value">{{ number_format($summary['stock_out'], 2) }}</div><div class="label">Stock Out</div></td>
-            <td><div class="value">{{ $summary['end_stock'] === null ? '—' : number_format($summary['end_stock'], 2) }}</div><div class="label">End Stock (Opname)</div></td>
-            <td><div class="value">{{ $summary['variance'] === null ? '—' : ($summary['variance'] > 0 ? '+' : '').number_format($summary['variance'], 2) }}</div><div class="label">Selisih (Variance)</div></td>
+            <td><div class="value">{{ number_format($summary['stock_in'], 2) }}</div><div class="label">Stok Masuk</div></td>
+            <td><div class="value">{{ number_format($summary['stock_out'], 2) }}</div><div class="label">Stok Keluar</div></td>
+            <td><div class="value">{{ $summary['end_stock'] === null ? '—' : number_format($summary['end_stock'], 2) }}</div><div class="label">Stok Akhir (Opname)</div></td>
+            <td><div class="value">{{ $summary['variance'] === null ? '—' : ($summary['variance'] > 0 ? '+' : '').number_format($summary['variance'], 2) }}</div><div class="label">Selisih (Varians)</div></td>
         </tr>
     </table>
 
-    <h2>Stock movements</h2>
+    <h2>Mutasi stok</h2>
     <table class="data">
         <thead>
             <tr>
-                <th>Date</th>
-                <th>Type</th>
-                <th class="num">In</th>
-                <th class="num">Out</th>
-                <th class="num">Balance</th>
-                <th class="num">Variance</th>
-                <th>Details</th>
+                <th>Tanggal</th>
+                <th>Jenis</th>
+                <th class="num">Masuk</th>
+                <th class="num">Keluar</th>
+                <th class="num">Saldo</th>
+                <th class="num">Varians</th>
+                <th>Detail</th>
             </tr>
         </thead>
         <tbody>
@@ -64,20 +64,20 @@
                     <td class="num">{{ number_format($movement['balance_after'], 2) }}</td>
                     <td class="num">{{ $movement['variance'] === null ? '—' : ($movement['variance'] > 0 ? '+' : '').number_format($movement['variance'], 2) }}</td>
                     <td>
-                        {{ collect([$movement['reference'], $movement['reason'], $movement['note'], $movement['recorded_by'] ? 'by '.$movement['recorded_by'] : null])->filter()->implode(' · ') ?: '—' }}
+                        {{ collect([$movement['reference'], $movement['reason'], $movement['note'], $movement['recorded_by'] ? 'oleh '.$movement['recorded_by'] : null])->filter()->implode(' · ') ?: '—' }}
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="muted">No movements in this period.</td></tr>
+                <tr><td colspan="7" class="muted">Tidak ada mutasi pada periode ini.</td></tr>
             @endforelse
         </tbody>
     </table>
 
     <div class="foot">
-        Current stock: {{ number_format($item['quantity'], 2) }} {{ $item['unit'] }}
-        · Minimum stock: {{ number_format($item['min_quantity'], 2) }} {{ $item['unit'] }}
-        · System stock in period: {{ number_format($summary['system_stock'], 2) }} {{ $item['unit'] }}
-        · Generated {{ now()->format('d M Y H:i') }}
+        Stok saat ini: {{ number_format($item['quantity'], 2) }} {{ $item['unit'] }}
+        · Stok minimum: {{ number_format($item['min_quantity'], 2) }} {{ $item['unit'] }}
+        · Stok sistem pada periode: {{ number_format($summary['system_stock'], 2) }} {{ $item['unit'] }}
+        · Dibuat {{ now()->format('d M Y H:i') }}
     </div>
 </body>
 </html>

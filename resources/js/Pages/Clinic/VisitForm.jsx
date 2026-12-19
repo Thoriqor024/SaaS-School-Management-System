@@ -5,7 +5,7 @@ import AppLayout from '../../Layouts/AppLayout';
 import { Card, CardHeader, Field, Input, PageHeader, Select, Textarea } from '../../Components/ui';
 import ClinicTabs from './Partials/ClinicTabs';
 import { useCan } from '../../lib/auth';
-import { nowLocalInput, titleCase } from '../../lib/format';
+import { enumLabel, nowLocalInput } from '../../lib/format';
 
 export default function VisitForm({ visit, students, employees, schools, branches, attendants, dispositions, practitioners, icd10s }) {
     const isEdit = Boolean(visit);
@@ -49,13 +49,13 @@ export default function VisitForm({ visit, students, employees, schools, branche
     };
 
     return (
-        <AppLayout title={isEdit ? 'Edit visit' : 'New clinic visit'}>
+        <AppLayout title={isEdit ? 'Edit kunjungan' : 'Kunjungan klinik baru'}>
             <PageHeader
-                title={isEdit ? 'Edit clinic visit' : 'Record a clinic visit'}
-                description="Vitals, diagnosis and treatment. Medicines can be dispensed from the visits list afterwards."
+                title={isEdit ? 'Edit kunjungan klinik' : 'Catat kunjungan klinik'}
+                description="Tanda vital, diagnosis, dan tindakan. Obat bisa diberikan dari daftar kunjungan setelahnya."
             >
                 <Link href="/clinic/visits" className="btn-secondary">
-                    <ArrowLeft className="h-4 w-4" /> Back
+                    <ArrowLeft className="h-4 w-4" /> Kembali
                 </Link>
             </PageHeader>
             <ClinicTabs active="visits" />
@@ -68,19 +68,19 @@ export default function VisitForm({ visit, students, employees, schools, branche
             <form onSubmit={submit} className="space-y-4">
                 <fieldset disabled={locked} className="space-y-4">
                 <Card>
-                    <CardHeader title="Patient & visit" />
+                    <CardHeader title="Pasien & kunjungan" />
                     <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
-                        <Field label="Patient type" required error={errors.patient_type}>
+                        <Field label="Jenis pasien" required error={errors.patient_type}>
                             <Select
                                 value={data.patient_type}
                                 onChange={(e) => setData((values) => ({ ...values, patient_type: e.target.value, student_id: '', employee_id: '' }))}
                             >
-                                <option value="student">Student</option>
-                                <option value="employee">Teacher / staff</option>
+                                <option value="student">Siswa</option>
+                                <option value="employee">Guru / pegawai</option>
                             </Select>
                         </Field>
                         <Field
-                            label={data.patient_type === 'student' ? 'Student' : 'Employee'}
+                            label={data.patient_type === 'student' ? 'Siswa' : 'Pegawai'}
                             required
                             error={errors.student_id ?? errors.employee_id}
                             className="sm:col-span-2"
@@ -90,7 +90,7 @@ export default function VisitForm({ visit, students, employees, schools, branche
                                 onChange={(e) => setData(data.patient_type === 'student' ? 'student_id' : 'employee_id', e.target.value)}
                                 required
                             >
-                                <option value="">Select patient</option>
+                                <option value="">Pilih pasien</option>
                                 {patients.map((patient) => (
                                     <option key={patient.id} value={patient.id}>
                                         {patient.full_name} {patient.classroom ? `· ${patient.classroom}` : patient.position ? `· ${patient.position}` : ''}
@@ -98,10 +98,10 @@ export default function VisitForm({ visit, students, employees, schools, branche
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Visit date & time" required error={errors.visit_date}>
+                        <Field label="Tanggal & waktu kunjungan" required error={errors.visit_date}>
                             <Input type="datetime-local" value={data.visit_date} onChange={(e) => setData('visit_date', e.target.value)} />
                         </Field>
-                        <Field label="School" required error={errors.school_id}>
+                        <Field label="Sekolah" required error={errors.school_id}>
                             <Select
                                 value={data.school_id}
                                 onChange={(e) => setData((values) => ({ ...values, school_id: e.target.value, branch_id: '' }))}
@@ -111,69 +111,69 @@ export default function VisitForm({ visit, students, employees, schools, branche
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Branch" error={errors.branch_id}>
+                        <Field label="Cabang" error={errors.branch_id}>
                             <Select value={data.branch_id} onChange={(e) => setData('branch_id', e.target.value)}>
-                                <option value="">No specific branch</option>
+                                <option value="">Tanpa cabang tertentu</option>
                                 {visibleBranches.map((branch) => (
                                     <option key={branch.id} value={branch.id}>{branch.name}</option>
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Attended by" error={errors.attended_by_employee_id}>
+                        <Field label="Ditangani oleh" error={errors.attended_by_employee_id}>
                             <Select value={data.attended_by_employee_id} onChange={(e) => setData('attended_by_employee_id', e.target.value)}>
-                                <option value="">Not recorded</option>
+                                <option value="">Tidak dicatat</option>
                                 {attendants.map((attendant) => (
                                     <option key={attendant.id} value={attendant.id}>{attendant.full_name}</option>
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Complaint" required error={errors.complaint} className="sm:col-span-2">
-                            <Input value={data.complaint} onChange={(e) => setData('complaint', e.target.value)} placeholder="e.g. Headache and mild fever" required />
+                        <Field label="Keluhan" required error={errors.complaint} className="sm:col-span-2">
+                            <Input value={data.complaint} onChange={(e) => setData('complaint', e.target.value)} placeholder="mis. Sakit kepala dan demam ringan" required />
                         </Field>
                     </div>
                 </Card>
 
                 <Card>
-                    <CardHeader title="Vitals" description="Optional measurements recorded at intake." />
+                    <CardHeader title="Tanda vital" description="Pengukuran opsional yang dicatat saat pendaftaran." />
                     <div className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 sm:p-5 lg:grid-cols-5">
-                        <Field label="Temperature (°C)" error={errors.temperature}>
+                        <Field label="Suhu (°C)" error={errors.temperature}>
                             <Input type="number" step="0.1" min="30" max="45" value={data.temperature} onChange={(e) => setData('temperature', e.target.value)} />
                         </Field>
-                        <Field label="Blood pressure" error={errors.blood_pressure}>
+                        <Field label="Tekanan darah" error={errors.blood_pressure}>
                             <Input value={data.blood_pressure} onChange={(e) => setData('blood_pressure', e.target.value)} placeholder="120/80" />
                         </Field>
-                        <Field label="Pulse" error={errors.pulse}>
+                        <Field label="Nadi" error={errors.pulse}>
                             <Input type="number" value={data.pulse} onChange={(e) => setData('pulse', e.target.value)} />
                         </Field>
-                        <Field label="Weight (kg)" error={errors.weight}>
+                        <Field label="Berat (kg)" error={errors.weight}>
                             <Input type="number" step="0.1" value={data.weight} onChange={(e) => setData('weight', e.target.value)} />
                         </Field>
-                        <Field label="Height (cm)" error={errors.height}>
+                        <Field label="Tinggi (cm)" error={errors.height}>
                             <Input type="number" step="0.1" value={data.height} onChange={(e) => setData('height', e.target.value)} />
                         </Field>
                     </div>
                 </Card>
 
                 <Card>
-                    <CardHeader title="Clinical notes" />
+                    <CardHeader title="Catatan klinis" />
                     <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
                         <Field label="Diagnosis" error={errors.diagnosis}>
                             <Textarea rows={2} value={data.diagnosis} onChange={(e) => setData('diagnosis', e.target.value)} />
                         </Field>
-                        <Field label="Treatment given" error={errors.treatment}>
+                        <Field label="Tindakan yang diberikan" error={errors.treatment}>
                             <Textarea rows={2} value={data.treatment} onChange={(e) => setData('treatment', e.target.value)} />
                         </Field>
-                        <Field label="Disposition" required error={errors.disposition}>
+                        <Field label="Disposisi" required error={errors.disposition}>
                             <Select value={data.disposition} onChange={(e) => setData('disposition', e.target.value)}>
                                 {dispositions.map((disposition) => (
-                                    <option key={disposition} value={disposition}>{titleCase(disposition)}</option>
+                                    <option key={disposition} value={disposition}>{enumLabel(disposition)}</option>
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Follow-up date" error={errors.follow_up_date}>
+                        <Field label="Tanggal kontrol" error={errors.follow_up_date}>
                             <Input type="date" value={data.follow_up_date ?? ''} onChange={(e) => setData('follow_up_date', e.target.value)} />
                         </Field>
-                        <Field label="Internal notes" error={errors.notes} className="sm:col-span-2">
+                        <Field label="Catatan internal" error={errors.notes} className="sm:col-span-2">
                             <Textarea rows={2} value={data.notes} onChange={(e) => setData('notes', e.target.value)} />
                         </Field>
                     </div>
@@ -181,7 +181,7 @@ export default function VisitForm({ visit, students, employees, schools, branche
 
                 {isEdit && visit.dispenses?.length > 0 && (
                     <Card>
-                        <CardHeader title="Medicines already issued" description="Stock was deducted when each item was dispensed." />
+                        <CardHeader title="Obat yang sudah diberikan" description="Stok sudah dikurangi saat setiap item diberikan." />
                         <ul className="divide-y divide-slate-100">
                             {visit.dispenses.map((dispense) => (
                                 <li key={dispense.id} className="flex items-center justify-between px-4 py-2.5 text-sm sm:px-5">
@@ -232,7 +232,7 @@ export default function VisitForm({ visit, students, employees, schools, branche
                 </Card>
                 </fieldset>
                 <div className="flex items-center justify-end gap-2">
-                    <Link href="/clinic/visits" className="btn-secondary">Cancel</Link>
+                    <Link href="/clinic/visits" className="btn-secondary">Batal</Link>
                     {isEdit && can('clinic.manage') && !locked && (
                         <button type="button" onClick={() => router.post(`/clinic/visits/${visit.id}/finalize`)} className="btn-secondary">
                             Kunci Rekam Medis (Finalize)
@@ -245,7 +245,7 @@ export default function VisitForm({ visit, students, employees, schools, branche
                     )}
                     <button type="submit" disabled={processing || locked} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                        {isEdit ? 'Save changes' : 'Record visit'}
+                        {isEdit ? 'Simpan perubahan' : 'Catat kunjungan'}
                     </button>
                 </div>
 

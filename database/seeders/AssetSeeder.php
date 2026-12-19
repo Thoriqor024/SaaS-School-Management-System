@@ -13,14 +13,14 @@ class AssetSeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            ['name' => 'IT & Computers', 'code' => 'IT', 'kind' => 'fixed', 'description' => 'Laptops, desktops, projectors and network hardware.'],
-            ['name' => 'Classroom Furniture', 'code' => 'FURN', 'kind' => 'fixed', 'description' => 'Student desks, chairs, whiteboards and cabinets.'],
-            ['name' => 'Laboratory Equipment', 'code' => 'LAB', 'kind' => 'fixed', 'description' => 'Science lab instruments and safety equipment.'],
-            ['name' => 'Sports Equipment', 'code' => 'SPT', 'kind' => 'fixed', 'description' => 'Balls, nets, mats and athletics gear.'],
-            ['name' => 'Office Supplies', 'code' => 'SUP', 'kind' => 'consumable', 'description' => 'Paper, stationery and printer consumables.'],
-            ['name' => 'Cleaning Supplies', 'code' => 'CLN', 'kind' => 'consumable', 'description' => 'Detergents, disinfectants and cleaning tools.'],
-            ['name' => 'Library Assets', 'code' => 'LIB', 'kind' => 'fixed', 'description' => 'Shelving, reading tables and catalog terminals.'],
-            ['name' => 'Kitchen & Cafeteria', 'code' => 'CAF', 'kind' => 'fixed', 'description' => 'Cooking equipment, trays and serving tools.'],
+            ['name' => 'IT & Komputer', 'code' => 'IT', 'kind' => 'fixed', 'description' => 'Laptop, desktop, proyektor, dan perangkat jaringan.'],
+            ['name' => 'Perabot Kelas', 'code' => 'FURN', 'kind' => 'fixed', 'description' => 'Meja, kursi, papan tulis, dan lemari siswa.'],
+            ['name' => 'Peralatan Laboratorium', 'code' => 'LAB', 'kind' => 'fixed', 'description' => 'Instrumen lab sains dan perlengkapan keselamatan.'],
+            ['name' => 'Peralatan Olahraga', 'code' => 'SPT', 'kind' => 'fixed', 'description' => 'Bola, net, matras, dan perlengkapan atletik.'],
+            ['name' => 'Perlengkapan Kantor', 'code' => 'SUP', 'kind' => 'consumable', 'description' => 'Kertas, alat tulis, dan habis pakai printer.'],
+            ['name' => 'Perlengkapan Kebersihan', 'code' => 'CLN', 'kind' => 'consumable', 'description' => 'Deterjen, disinfektan, dan alat kebersihan.'],
+            ['name' => 'Aset Perpustakaan', 'code' => 'LIB', 'kind' => 'fixed', 'description' => 'Rak, meja baca, dan terminal katalog.'],
+            ['name' => 'Dapur & Kafetaria', 'code' => 'CAF', 'kind' => 'fixed', 'description' => 'Peralatan masak, nampan, dan alat saji.'],
         ];
 
         $categoryModels = [];
@@ -29,33 +29,33 @@ class AssetSeeder extends Seeder
         }
 
         $templates = [
-            ['IT', 'Student Laptop', 'fixed', 12, 'unit'],
-            ['IT', 'Classroom Projector', 'fixed', 3, 'unit'],
-            ['IT', 'Network Switch 24-port', 'fixed', 1, 'unit'],
-            ['IT', 'Desktop Computer (Lab)', 'fixed', 10, 'unit'],
-            ['FURN', 'Student Desk', 'fixed', 40, 'unit'],
-            ['FURN', 'Student Chair', 'fixed', 40, 'unit'],
-            ['FURN', 'Teacher Desk', 'fixed', 2, 'unit'],
-            ['FURN', 'Whiteboard 120x240', 'fixed', 2, 'unit'],
-            ['LAB', 'Microscope', 'fixed', 6, 'unit'],
-            ['LAB', 'Bunsen Burner', 'fixed', 8, 'unit'],
-            ['LAB', 'Safety Goggles', 'fixed', 30, 'unit'],
-            ['SPT', 'Basketball', 'fixed', 8, 'unit'],
-            ['SPT', 'Volleyball Net', 'fixed', 2, 'unit'],
-            ['SPT', 'Athletics Mat', 'fixed', 4, 'unit'],
-            ['SUP', 'A4 Paper Ream', 'consumable', 120, 'ream'],
-            ['SUP', 'Whiteboard Marker', 'consumable', 90, 'piece'],
-            ['SUP', 'Printer Toner', 'consumable', 12, 'cartridge'],
-            ['CLN', 'Floor Cleaner 5L', 'consumable', 24, 'bottle'],
-            ['CLN', 'Hand Sanitiser 1L', 'consumable', 30, 'bottle'],
-            ['LIB', 'Library Reading Table', 'fixed', 6, 'unit'],
-            ['LIB', 'Book Shelf', 'fixed', 12, 'unit'],
-            ['CAF', 'Stainless Cooking Pot', 'fixed', 6, 'unit'],
-            ['CAF', 'Food Tray', 'fixed', 150, 'unit'],
-            ['CAF', 'Dish Rack', 'fixed', 8, 'unit'],
+            ['IT', 'Laptop Siswa', 'fixed', 12, 'unit'],
+            ['IT', 'Proyektor Kelas', 'fixed', 3, 'unit'],
+            ['IT', 'Switch Jaringan 24-port', 'fixed', 1, 'unit'],
+            ['IT', 'Komputer Desktop (Lab)', 'fixed', 10, 'unit'],
+            ['FURN', 'Meja Siswa', 'fixed', 40, 'unit'],
+            ['FURN', 'Kursi Siswa', 'fixed', 40, 'unit'],
+            ['FURN', 'Meja Guru', 'fixed', 2, 'unit'],
+            ['FURN', 'Papan Tulis 120x240', 'fixed', 2, 'unit'],
+            ['LAB', 'Mikroskop', 'fixed', 6, 'unit'],
+            ['LAB', 'Pembakar Bunsen', 'fixed', 8, 'unit'],
+            ['LAB', 'Kacamata Pelindung', 'fixed', 30, 'unit'],
+            ['SPT', 'Bola Basket', 'fixed', 8, 'unit'],
+            ['SPT', 'Net Bola Voli', 'fixed', 2, 'unit'],
+            ['SPT', 'Matras Atletik', 'fixed', 4, 'unit'],
+            ['SUP', 'Rim Kertas A4', 'consumable', 120, 'rim'],
+            ['SUP', 'Spidol Papan Tulis', 'consumable', 90, 'buah'],
+            ['SUP', 'Toner Printer', 'consumable', 12, 'kartrid'],
+            ['CLN', 'Pembersih Lantai 5L', 'consumable', 24, 'botol'],
+            ['CLN', 'Hand Sanitizer 1L', 'consumable', 30, 'botol'],
+            ['LIB', 'Meja Baca Perpustakaan', 'fixed', 6, 'unit'],
+            ['LIB', 'Rak Buku', 'fixed', 12, 'unit'],
+            ['CAF', 'Panci Masak Stainless', 'fixed', 6, 'unit'],
+            ['CAF', 'Nampan Makan', 'fixed', 150, 'unit'],
+            ['CAF', 'Rak Piring', 'fixed', 8, 'unit'],
         ];
 
-        $locations = ['Room 101', 'Room 102', 'Science Lab', 'Computer Lab', 'Library', 'Main Hall', 'Admin Office', 'Warehouse', 'Cafeteria', 'Sports Hall'];
+        $locations = ['Ruang 101', 'Ruang 102', 'Lab Sains', 'Lab Komputer', 'Perpustakaan', 'Aula Utama', 'Kantor Tata Usaha', 'Gudang', 'Kafetaria', 'Aula Olahraga'];
         $conditions = ['good', 'good', 'good', 'good', 'good', 'good', 'minor_damage', 'minor_damage', 'major_damage', 'broken'];
         $statuses = ['in_use', 'in_use', 'in_use', 'in_use', 'in_storage', 'maintenance', 'retired'];
 

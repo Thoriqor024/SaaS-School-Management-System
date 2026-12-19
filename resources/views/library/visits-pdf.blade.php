@@ -55,7 +55,7 @@
                     <td>{{ \Illuminate\Support\Carbon::parse($visit['visited_at'])->format('d M Y H:i') }}</td>
                     <td>{{ $visit['member_code'] }}</td>
                     <td>{{ $visit['name'] }}</td>
-                    <td>{{ $visit['member_type'] }}</td>
+                    <td>{{ $visit['member_type'] === 'student' ? 'Siswa' : 'Pegawai' }}</td>
                     <td>{{ $visit['classroom'] ?? '—' }}</td>
                     <td>{{ $visit['purpose'] }}</td>
                     <td>{{ $visit['notes'] ?? '—' }}</td>
@@ -68,7 +68,7 @@
     </table>
 
     <div class="foot">
-        Generated {{ now()->format('d M Y H:i') }}
+        Dibuat {{ now()->format('d M Y H:i') }}
     </div>
 </body>
 </html>

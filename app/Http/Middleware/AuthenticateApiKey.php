@@ -21,7 +21,7 @@ class AuthenticateApiKey
         $provided = $request->header('X-API-Key') ?? $request->bearerToken();
 
         if (! is_string($provided) || ! hash_equals($expected, $provided)) {
-            return response()->json(['message' => 'Invalid API key.'], 401);
+            return response()->json(['message' => 'Kunci API tidak valid.'], 401);
         }
 
         return $next($request);

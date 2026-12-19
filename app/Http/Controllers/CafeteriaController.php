@@ -180,7 +180,7 @@ class CafeteriaController extends Controller
                     'quantity_out' => max(0, $before - $after),
                     'balance_after' => $after,
                     'variance' => round($after - $before, 2),
-                    'note' => 'Stock adjusted from the item form',
+                    'note' => 'Stok disesuaikan dari formulir item',
                 ], $request->user()?->id);
             }
         });
@@ -348,12 +348,12 @@ class CafeteriaController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel opens it correctly.
 
-            fputcsv($out, ['Kitchen stock card', $data['item']['name']]);
-            fputcsv($out, ['Unit', $data['item']['unit']]);
-            fputcsv($out, ['Period', $data['filters']['from'].' to '.$data['filters']['to']]);
+            fputcsv($out, ['Kartu stok dapur', $data['item']['name']]);
+            fputcsv($out, ['Satuan', $data['item']['unit']]);
+            fputcsv($out, ['Periode', $data['filters']['from'].' s.d. '.$data['filters']['to']]);
             fputcsv($out, []);
 
-            fputcsv($out, ['Stok Awal', 'Stock In', 'Stock Out', 'End Stock (Opname)', 'Selisih (Variance)']);
+            fputcsv($out, ['Stok Awal', 'Stok Masuk', 'Stok Keluar', 'Stok Akhir (Opname)', 'Selisih (Varians)']);
             fputcsv($out, [
                 $data['summary']['opening'],
                 $data['summary']['stock_in'],
@@ -363,7 +363,7 @@ class CafeteriaController extends Controller
             ]);
             fputcsv($out, []);
 
-            fputcsv($out, ['Date', 'Type', 'In', 'Out', 'Balance', 'Variance', 'Reason', 'Reference', 'Note', 'Recorded by']);
+            fputcsv($out, ['Tanggal', 'Jenis', 'Masuk', 'Keluar', 'Saldo', 'Varians', 'Alasan', 'Referensi', 'Catatan', 'Dicatat oleh']);
             foreach ($data['movements'] as $movement) {
                 fputcsv($out, [
                     $movement['movement_date'],

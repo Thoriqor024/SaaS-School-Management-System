@@ -51,17 +51,17 @@ class PpdbReportController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel opens it correctly.
 
-            fputcsv($out, ['PPDB monitoring report']);
-            fputcsv($out, ['Generated', $data['generatedAt']]);
-            fputcsv($out, ['Imported file', $data['import']['original_name'] ?? 'No import yet']);
-            fputcsv($out, ['Period', $data['import']['period_label'] ?? '—']);
+            fputcsv($out, ['Laporan monitoring PPDB']);
+            fputcsv($out, ['Dibuat', $data['generatedAt']]);
+            fputcsv($out, ['File diimpor', $data['import']['original_name'] ?? 'Belum ada impor']);
+            fputcsv($out, ['Periode', $data['import']['period_label'] ?? '—']);
             fputcsv($out, []);
-            fputcsv($out, ['Summary metric', 'Value']);
+            fputcsv($out, ['Metrik ringkasan', 'Nilai']);
             foreach ($data['summary'] as $key => $value) {
                 fputcsv($out, [ucwords(str_replace('_', ' ', $key)), $value]);
             }
             fputcsv($out, []);
-            fputcsv($out, ['Target school', 'District', 'Visit state', 'Officers', 'Last visit', 'Brochures distributed', 'Applicants', 'Brochure conversion %', 'Coverage of estimate %', 'Share of applicants %']);
+            fputcsv($out, ['Sekolah target', 'Kecamatan', 'Status kunjungan', 'Petugas', 'Kunjungan terakhir', 'Brosur dibagikan', 'Pendaftar', 'Konversi brosur %', 'Cakupan estimasi %', 'Porsi pendaftar %']);
             foreach ($data['schools'] as $row) {
                 fputcsv($out, [
                     $row['name'],
@@ -77,14 +77,14 @@ class PpdbReportController extends Controller
                 ]);
             }
             fputcsv($out, []);
-            fputcsv($out, ['Officer', 'Visits', 'Verified', 'Out of radius', 'Schools visited', 'Brochures distributed', 'Applicants from visited schools', 'Brochure conversion %']);
+            fputcsv($out, ['Petugas', 'Kunjungan', 'Terverifikasi', 'Di luar radius', 'Sekolah dikunjungi', 'Brosur dibagikan', 'Pendaftar dari sekolah dikunjungi', 'Konversi brosur %']);
             foreach ($data['petugas'] as $row) {
                 fputcsv($out, [$row['name'], $row['visits'], $row['verified'], $row['out_of_range'], $row['schools'], $row['brochures'], $row['applicants'], $row['conversion'] ?? '—']);
             }
             fputcsv($out, []);
-            fputcsv($out, ['Unmatched origin rows (applicants)', $data['summary']['applicants_unmatched']]);
+            fputcsv($out, ['Baris asal belum cocok (pendaftar)', $data['summary']['applicants_unmatched']]);
             foreach ($data['unmatchedNames'] as $name) {
-                fputcsv($out, ['Needs mapping', $name]);
+                fputcsv($out, ['Perlu pemetaan', $name]);
             }
 
             fclose($out);

@@ -19,7 +19,7 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatDateTime, formatNumber, titleCase } from '../../lib/format';
+import { enumLabel, formatDateTime, formatNumber } from '../../lib/format';
 
 export default function Visits({ visits, medicines, filters, dispositions, counts }) {
     const can = useCan();
@@ -34,34 +34,34 @@ export default function Visits({ visits, medicines, filters, dispositions, count
     const columns = [
         {
             key: 'patient',
-            label: 'Patient',
+            label: 'Pasien',
             render: (visit) => (
                 <div>
                     <p className="font-medium text-slate-800">{visit.patient}</p>
                     <p className="text-[11px] text-slate-500">
-                        {titleCase(visit.patient_type)} {visit.classroom ? `· ${visit.classroom}` : ''}
+                        {enumLabel(visit.patient_type)} {visit.classroom ? `· ${visit.classroom}` : ''}
                     </p>
                 </div>
             ),
         },
         {
             key: 'visit_date',
-            label: 'Visit',
+            label: 'Kunjungan',
             render: (visit) => <span className="text-xs text-slate-600">{formatDateTime(visit.visit_date)}</span>,
         },
         {
             key: 'complaint',
-            label: 'Complaint & diagnosis',
+            label: 'Keluhan & diagnosis',
             render: (visit) => (
                 <div className="max-w-[16rem]">
                     <p className="truncate text-slate-700">{visit.complaint}</p>
-                    <p className="truncate text-[11px] text-slate-500">{visit.diagnosis || 'No diagnosis'}</p>
+                    <p className="truncate text-[11px] text-slate-500">{visit.diagnosis || 'Tanpa diagnosis'}</p>
                 </div>
             ),
         },
         {
             key: 'temperature',
-            label: 'Temp',
+            label: 'Suhu',
             render: (visit) =>
                 visit.temperature !== null ? (
                     <span className={`text-xs font-medium ${visit.temperature >= 37.5 ? 'text-rose-600' : 'text-slate-600'}`}>
@@ -71,15 +71,15 @@ export default function Visits({ visits, medicines, filters, dispositions, count
                     <span className="text-xs text-slate-400">—</span>
                 ),
         },
-        { key: 'disposition', label: 'Disposition', render: (visit) => <StatusBadge value={visit.disposition} /> },
+        { key: 'disposition', label: 'Disposisi', render: (visit) => <StatusBadge value={visit.disposition} /> },
         {
             key: 'medicines',
-            label: 'Medicines',
-            render: (visit) => <Badge tone={visit.medicines > 0 ? 'sky' : 'slate'}>{visit.medicines} issued</Badge>,
+            label: 'Obat',
+            render: (visit) => <Badge tone={visit.medicines > 0 ? 'sky' : 'slate'}>{visit.medicines} diberikan</Badge>,
         },
         {
             key: 'actions',
-            label: 'Actions',
+            label: 'Aksi',
             className: 'text-right',
             headerClassName: 'text-right',
             render: (visit) => (
@@ -90,22 +90,22 @@ export default function Visits({ visits, medicines, filters, dispositions, count
                                 type="button"
                                 onClick={() => setDispensing(visit)}
                                 className="rounded-lg p-1.5 text-slate-500 hover:bg-sky-50 hover:text-sky-700"
-                                title="Issue medicine"
+                                title="Berikan obat"
                             >
                                 <Pill className="h-4 w-4" />
                             </button>
                             <Link
                                 href={`/clinic/visits/${visit.id}/edit`}
                                 className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-700"
-                                title="Edit visit"
+                                title="Edit kunjungan"
                             >
                                 <Pencil className="h-4 w-4" />
                             </Link>
                             <button
                                 type="button"
-                                onClick={() => confirmDelete(`/clinic/visits/${visit.id}`, 'Delete this clinic visit? Dispensed stock will be restored.')}
+                                onClick={() => confirmDelete(`/clinic/visits/${visit.id}`, 'Hapus kunjungan klinik ini? Stok obat yang diberikan akan dikembalikan.')}
                                 className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                                title="Delete visit"
+                                title="Hapus kunjungan"
                             >
                                 <Trash2 className="h-4 w-4" />
                             </button>
@@ -117,29 +117,29 @@ export default function Visits({ visits, medicines, filters, dispositions, count
     ];
 
     return (
-        <AppLayout title="Clinic visits">
-            <PageHeader title="Clinic visits" description="Daily visit log with vitals, diagnosis, treatment and medicine dispensing.">
+        <AppLayout title="Kunjungan klinik">
+            <PageHeader title="Kunjungan klinik" description="Log kunjungan harian dengan tanda vital, diagnosis, tindakan, dan pemberian obat.">
                 {can('clinic.view') && (
-                    <Link href="/clinic/records" className="btn-secondary">Medical records</Link>
+                    <Link href="/clinic/records" className="btn-secondary">Rekam medis</Link>
                 )}
                 {can('clinic.manage') && (
                     <Link href="/clinic/visits/create" className="btn-primary">
-                        <Plus className="h-4 w-4" /> New visit
+                        <Plus className="h-4 w-4" /> Kunjungan baru
                     </Link>
                 )}
             </PageHeader>
             <ClinicTabs active="visits" />
 
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Tile label="Today" value={counts.today} icon={Stethoscope} />
-                <Tile label="Last 7 days" value={counts.week} icon={HeartPulse} tone="rose" />
-                <Tile label="This month" value={counts.month} icon={CalendarDays} tone="sky" />
-                <Tile label="Referred out" value={counts.referred} icon={Pill} tone="amber" />
+                <Tile label="Hari ini" value={counts.today} icon={Stethoscope} />
+                <Tile label="7 hari terakhir" value={counts.week} icon={HeartPulse} tone="rose" />
+                <Tile label="Bulan ini" value={counts.month} icon={CalendarDays} tone="sky" />
+                <Tile label="Dirujuk keluar" value={counts.referred} icon={Pill} tone="amber" />
             </div>
 
             <Card className="overflow-hidden">
                 <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row">
-                    <SearchInput value={search} onChange={setSearch} placeholder="Search patient, complaint…" className="sm:max-w-xs" />
+                    <SearchInput value={search} onChange={setSearch} placeholder="Cari pasien, keluhan…" className="sm:max-w-xs" />
                     <div className="relative sm:max-w-[11rem]">
                         <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                         <input
@@ -153,9 +153,9 @@ export default function Visits({ visits, medicines, filters, dispositions, count
                         />
                     </div>
                     <Select value={filters.disposition ?? ''} onChange={(event) => apply({ disposition: event.target.value })} className="sm:max-w-[13rem]">
-                        <option value="">All dispositions</option>
+                        <option value="">Semua disposisi</option>
                         {dispositions.map((disposition) => (
-                            <option key={disposition} value={disposition}>{titleCase(disposition)}</option>
+                            <option key={disposition} value={disposition}>{enumLabel(disposition)}</option>
                         ))}
                     </Select>
                 </div>
@@ -163,7 +163,7 @@ export default function Visits({ visits, medicines, filters, dispositions, count
                 <DataTable
                     columns={columns}
                     rows={visits.data}
-                    empty={<EmptyState icon={HeartPulse} title="No visits recorded" description="Record a clinic visit when a student or staff member comes in." />}
+                    empty={<EmptyState icon={HeartPulse} title="Belum ada kunjungan" description="Catat kunjungan klinik saat siswa atau pegawai datang." />}
                 />
 
                 <Pagination paginator={visits} />
@@ -212,37 +212,37 @@ function DispenseModal({ visit, medicines, onClose }) {
             open
             onClose={onClose}
             size="max-w-lg"
-            title={`Issue medicine to ${visit.patient}`}
+            title={`Berikan obat kepada ${visit.patient}`}
             description={visit.complaint}
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={onClose} className="btn-secondary">Batal</button>
                     <button type="submit" form="dispense-form" disabled={processing || !data.medicine_id} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pill className="h-4 w-4" />}
-                        Dispense
+                        Berikan
                     </button>
                 </div>
             }
         >
             <form id="dispense-form" onSubmit={submit} className="space-y-4">
-                <Field label="Medicine" required error={errors.medicine_id}>
+                <Field label="Obat" required error={errors.medicine_id}>
                     <Select value={data.medicine_id} onChange={(e) => setData('medicine_id', e.target.value)} required>
-                        <option value="">Select medicine</option>
+                        <option value="">Pilih obat</option>
                         {medicines.map((medicine) => (
                             <option key={medicine.id} value={medicine.id}>
-                                {medicine.name} · {medicine.stock} {medicine.unit} available
+                                {medicine.name} · {medicine.stock} {medicine.unit} tersedia
                             </option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Quantity" required error={errors.quantity}>
+                <Field label="Jumlah" required error={errors.quantity}>
                     <Input type="number" min="1" value={data.quantity} onChange={(e) => setData('quantity', e.target.value)} />
                 </Field>
-                <Field label="Dosage instructions" error={errors.dosage_instructions}>
+                <Field label="Aturan pakai" error={errors.dosage_instructions}>
                     <Input
                         value={data.dosage_instructions}
                         onChange={(e) => setData('dosage_instructions', e.target.value)}
-                        placeholder="e.g. 1 tablet after meals, 3 times a day"
+                        placeholder="mis. 1 tablet setelah makan, 3 kali sehari"
                     />
                 </Field>
             </form>

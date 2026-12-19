@@ -15,16 +15,16 @@ class CafeteriaSeeder extends Seeder
     public function run(): void
     {
         $menuTemplates = [
-            ['title' => 'Nasi Goreng Kampung', 'items' => [['Nasi Goreng Kampung', 'main', 520, null], ['Telur Mata Sapi', 'side', 120, 'Egg'], ['Jeruk Segar', 'drink', 90, null], ['Pisang', 'fruit', 105, null]]],
+            ['title' => 'Nasi Goreng Kampung', 'items' => [['Nasi Goreng Kampung', 'main', 520, null], ['Telur Mata Sapi', 'side', 120, 'Telur'], ['Jeruk Segar', 'drink', 90, null], ['Pisang', 'fruit', 105, null]]],
             ['title' => 'Ayam Bakar & Lalapan', 'items' => [['Ayam Bakar', 'main', 480, null], ['Lalapan Sayur', 'side', 60, null], ['Nasi Putih', 'side', 260, null], ['Es Teh Manis', 'drink', 80, null]]],
             ['title' => 'Soto Betawi', 'items' => [['Soto Betawi', 'main', 420, null], ['Emping', 'side', 90, null], ['Nasi Putih', 'side', 260, null], ['Air Mineral', 'drink', 0, null]]],
             ['title' => 'Mie Ayam Spesial', 'items' => [['Mie Ayam', 'main', 450, 'Gluten'], ['Pangsit Goreng', 'side', 180, 'Gluten'], ['Sayur Hijau', 'side', 45, null], ['Melon Potong', 'fruit', 60, null]]],
-            ['title' => 'Nasi Kuning Komplit', 'items' => [['Nasi Kuning', 'main', 480, null], ['Ayam Serundeng', 'side', 210, null], ['Tempe Orek', 'side', 110, 'Soy'], ['Air Mineral', 'drink', 0, null]]],
-            ['title' => 'Gado-Gado Siram', 'items' => [['Gado-Gado', 'main', 380, 'Peanuts'], ['Lontong', 'side', 180, null], ['Kerupuk', 'side', 70, null], ['Jus Alpukat', 'drink', 220, null]]],
+            ['title' => 'Nasi Kuning Komplit', 'items' => [['Nasi Kuning', 'main', 480, null], ['Ayam Serundeng', 'side', 210, null], ['Tempe Orek', 'side', 110, 'Kedelai'], ['Air Mineral', 'drink', 0, null]]],
+            ['title' => 'Gado-Gado Siram', 'items' => [['Gado-Gado', 'main', 380, 'Kacang'], ['Lontong', 'side', 180, null], ['Kerupuk', 'side', 70, null], ['Jus Alpukat', 'drink', 220, null]]],
             ['title' => 'Sup Bola-Bola & Buah', 'items' => [['Sup Bola-Bola', 'main', 320, null], ['Nasi Putih', 'side', 260, null], ['Semangka', 'fruit', 50, null], ['Susu UHT', 'drink', 150, 'Milk']]],
             ['title' => 'Rendang & Nasi Hangat', 'items' => [['Rendang Daging', 'main', 560, null], ['Nasi Hangat', 'side', 260, null], ['Daun Singkong', 'side', 70, null], ['Es Jeruk', 'drink', 90, null]]],
-            ['title' => 'Bubur Ayam Pagi', 'items' => [['Bubur Ayam', 'main', 340, null], ['Cakwe', 'side', 150, 'Gluten'], ['Telur Rebus', 'side', 78, 'Egg'], ['Teh Hangat', 'drink', 30, null]]],
-            ['title' => 'Pancake & Fruit Bowl', 'items' => [['Pancake Madu', 'main', 380, 'Gluten, Milk'], ['Potongan Buah', 'fruit', 80, null], ['Yoghurt', 'side', 120, 'Milk'], ['Jus Jeruk', 'drink', 110, null]]],
+            ['title' => 'Bubur Ayam Pagi', 'items' => [['Bubur Ayam', 'main', 340, null], ['Cakwe', 'side', 150, 'Gluten'], ['Telur Rebus', 'side', 78, 'Telur'], ['Teh Hangat', 'drink', 30, null]]],
+            ['title' => 'Pancake & Mangkuk Buah', 'items' => [['Pancake Madu', 'main', 380, 'Gluten, Susu'], ['Potongan Buah', 'fruit', 80, null], ['Yoghurt', 'side', 120, 'Susu'], ['Jus Jeruk', 'drink', 110, null]]],
         ];
 
         $inventoryTemplates = [
@@ -62,7 +62,7 @@ class CafeteriaSeeder extends Seeder
                     [
                         'branch_id' => $branch->id,
                         'meal_type' => 'lunch',
-                        'description' => 'Balanced lunch set prepared by the central kitchen.',
+                        'description' => 'Paket makan siang gizi seimbang dari dapur pusat.',
                         'is_published' => $dayOffset <= 1,
                         'created_by' => null,
                     ]
@@ -122,7 +122,7 @@ class CafeteriaSeeder extends Seeder
                             'type' => 'opening',
                             'quantity_in' => $item->quantity,
                             'balance_after' => $item->quantity,
-                            'note' => 'Opening balance',
+                            'note' => 'Saldo awal',
                         ]);
                     }
                 }

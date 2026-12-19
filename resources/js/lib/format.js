@@ -120,6 +120,14 @@ const ENUM_LABELS = {
     student: 'Siswa',
     employee: 'Pegawai',
     damaged: 'Rusak',
+    analgesic: 'Pereda nyeri',
+    antibiotic: 'Antibiotik',
+    antihistamine: 'Antihistamin',
+    vitamin: 'Vitamin',
+    first_aid: 'Pertolongan pertama',
+    pending_departure: 'Menunggu berangkat',
+    at_hospital: 'Di RS',
+    completed_returned: 'Selesai kembali',
 };
 
 const LANGUAGE_LABELS = { Indonesian: 'Indonesia', English: 'Inggris', Arabic: 'Arab', Mandarin: 'Mandarin', Other: 'Lainnya' };

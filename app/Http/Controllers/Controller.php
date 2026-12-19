@@ -35,12 +35,12 @@ abstract class Controller
 
         if (! $user->hasGroupScope()) {
             abort_if(! $user->school_id, 403, 'Your account is not attached to a school.');
-            abort_unless($this->canAccess($request, $schoolId), 403, 'You cannot manage records for another school.');
+            abort_unless($this->canAccess($request, $schoolId), 403, 'Anda tidak dapat mengelola catatan sekolah lain.');
         }
 
         if ($branchId && ! Branch::whereKey($branchId)->where('school_id', $schoolId)->exists()) {
             throw ValidationException::withMessages([
-                'branch_id' => 'The selected branch does not belong to the selected school.',
+                'branch_id' => 'Cabang yang dipilih bukan milik sekolah yang dipilih.',
             ]);
         }
     }

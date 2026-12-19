@@ -18,7 +18,7 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatDate, formatNumber, titleCase } from '../../lib/format';
+import { enumLabel, formatDate, formatNumber } from '../../lib/format';
 
 export default function Records({ records, students, employees, schools, branches, filters, counts }) {
     const can = useCan();
@@ -29,30 +29,30 @@ export default function Records({ records, students, employees, schools, branche
     const columns = [
         {
             key: 'patient',
-            label: 'Patient',
+            label: 'Pasien',
             render: (record) => (
                 <div>
                     <p className="font-medium text-slate-800">{record.patient}</p>
                     <p className="text-[11px] text-slate-500">
-                        {titleCase(record.patient_type)} {record.classroom ? `· ${record.classroom}` : ''}
+                        {enumLabel(record.patient_type)} {record.classroom ? `· ${record.classroom}` : ''}
                     </p>
                 </div>
             ),
         },
-        { key: 'blood_type', label: 'Blood', render: (record) => <Badge tone="rose">{record.blood_type ?? '—'}</Badge> },
+        { key: 'blood_type', label: 'Golongan darah', render: (record) => <Badge tone="rose">{record.blood_type ?? '—'}</Badge> },
         {
             key: 'allergies',
-            label: 'Allergies',
+            label: 'Alergi',
             render: (record) => (
                 <div className="max-w-[14rem]">
-                    <p className="truncate text-slate-700">{record.allergies || 'None recorded'}</p>
-                    <p className="truncate text-[11px] text-slate-500">{record.chronic_conditions || 'No chronic conditions'}</p>
+                    <p className="truncate text-slate-700">{record.allergies || 'Tidak ada catatan'}</p>
+                    <p className="truncate text-[11px] text-slate-500">{record.chronic_conditions || 'Tidak ada penyakit kronis'}</p>
                 </div>
             ),
         },
         {
             key: 'emergency_contact_name',
-            label: 'Emergency contact',
+            label: 'Kontak darurat',
             render: (record) => (
                 <div>
                     <p className="text-slate-700">{record.emergency_contact_name ?? '—'}</p>
@@ -60,10 +60,10 @@ export default function Records({ records, students, employees, schools, branche
                 </div>
             ),
         },
-        { key: 'last_checkup_at', label: 'Last checkup', render: (record) => <span className="text-xs text-slate-500">{formatDate(record.last_checkup_at)}</span> },
+        { key: 'last_checkup_at', label: 'Pemeriksaan terakhir', render: (record) => <span className="text-xs text-slate-500">{formatDate(record.last_checkup_at)}</span> },
         {
             key: 'actions',
-            label: 'Actions',
+            label: 'Aksi',
             className: 'text-right',
             headerClassName: 'text-right',
             render: (record) =>
@@ -78,7 +78,7 @@ export default function Records({ records, students, employees, schools, branche
                         </button>
                         <button
                             type="button"
-                            onClick={() => confirmDelete(`/clinic/records/${record.id}`, `Delete the medical record for ${record.patient}?`)}
+                            onClick={() => confirmDelete(`/clinic/records/${record.id}`, `Hapus rekam medis ${record.patient}?`)}
                             className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
                         >
                             <Trash2 className="h-4 w-4" />
@@ -89,20 +89,20 @@ export default function Records({ records, students, employees, schools, branche
     ];
 
     return (
-        <AppLayout title="Medical records">
-            <PageHeader title="Medical records" description="Allergy and chronic condition profiles for students and employees, used at clinic intake.">
+        <AppLayout title="Rekam medis">
+            <PageHeader title="Rekam medis" description="Profil alergi dan penyakit kronis siswa serta pegawai, dipakai saat pendaftaran klinik.">
                 {can('clinic.manage') && (
                     <button type="button" onClick={() => setEditing('new')} className="btn-primary">
-                        <Plus className="h-4 w-4" /> Add record
+                        <Plus className="h-4 w-4" /> Tambah rekam medis
                     </button>
                 )}
             </PageHeader>
 
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Tile label="Records" value={counts.total} icon={HeartPulse} />
-                <Tile label="Students" value={counts.students} icon={HeartPulse} tone="sky" />
-                <Tile label="Employees" value={counts.employees} icon={HeartPulse} tone="violet" />
-                <Tile label="With allergies" value={counts.with_allergies} icon={ShieldAlert} tone="amber" />
+                <Tile label="Rekam medis" value={counts.total} icon={HeartPulse} />
+                <Tile label="Siswa" value={counts.students} icon={HeartPulse} tone="sky" />
+                <Tile label="Pegawai" value={counts.employees} icon={HeartPulse} tone="violet" />
+                <Tile label="Punya alergi" value={counts.with_allergies} icon={ShieldAlert} tone="amber" />
             </div>
 
             <Card className="overflow-hidden">
@@ -113,7 +113,7 @@ export default function Records({ records, students, employees, schools, branche
                             setSearch(value);
                             router.get('/clinic/records', { ...filters, search: value, patient_type: type }, { preserveState: true, preserveScroll: true, replace: true });
                         }}
-                        placeholder="Search patient, allergy…"
+                        placeholder="Cari pasien, alergi…"
                         className="sm:max-w-xs"
                     />
                     <Select
@@ -124,16 +124,16 @@ export default function Records({ records, students, employees, schools, branche
                         }}
                         className="sm:max-w-[13rem]"
                     >
-                        <option value="">All patients</option>
-                        <option value="student">Students</option>
-                        <option value="employee">Employees</option>
+                        <option value="">Semua pasien</option>
+                        <option value="student">Siswa</option>
+                        <option value="employee">Pegawai</option>
                     </Select>
                 </div>
 
                 <DataTable
                     columns={columns}
                     rows={records.data}
-                    empty={<EmptyState icon={HeartPulse} title="No medical records" description="Add a record to capture allergies and emergency contacts." />}
+                    empty={<EmptyState icon={HeartPulse} title="Belum ada rekam medis" description="Tambahkan rekam medis untuk mencatat alergi dan kontak darurat." />}
                 />
 
                 <Pagination paginator={records} />
@@ -207,14 +207,14 @@ function RecordModal({ record, students, employees, schools, branches, onClose }
         <Modal
             open
             onClose={onClose}
-            title={isEdit ? `Medical record · ${record.patient}` : 'Add medical record'}
-            description="Allergies and chronic conditions are surfaced to clinic staff during visits."
+            title={isEdit ? `Rekam medis · ${record.patient}` : 'Tambah rekam medis'}
+            description="Alergi dan penyakit kronis ditampilkan ke petugas klinik saat kunjungan."
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={onClose} className="btn-secondary">Batal</button>
                     <button type="submit" form="record-form" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                        {isEdit ? 'Save changes' : 'Create record'}
+                        {isEdit ? 'Simpan perubahan' : 'Buat rekam medis'}
                     </button>
                 </div>
             }
@@ -222,37 +222,37 @@ function RecordModal({ record, students, employees, schools, branches, onClose }
             <form id="record-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                 {!isEdit && (
                     <>
-                        <Field label="Patient type" required error={errors.patient_type}>
+                        <Field label="Jenis pasien" required error={errors.patient_type}>
                             <Select
                                 value={data.patient_type}
                                 onChange={(e) => setData((values) => ({ ...values, patient_type: e.target.value, student_id: '', employee_id: '' }))}
                             >
-                                <option value="student">Student</option>
-                                <option value="employee">Employee</option>
+                                <option value="student">Siswa</option>
+                                <option value="employee">Pegawai</option>
                             </Select>
                         </Field>
-                        <Field label="School" required error={errors.school_id}>
+                        <Field label="Sekolah" required error={errors.school_id}>
                             <Select value={data.school_id} onChange={(e) => setData((values) => ({ ...values, school_id: e.target.value, branch_id: '' }))}>
                                 {schools.map((school) => (
                                     <option key={school.id} value={school.id}>{school.name}</option>
                                 ))}
                             </Select>
                         </Field>
-                        <Field label={data.patient_type === 'student' ? 'Student' : 'Employee'} required error={errors.student_id ?? errors.employee_id} className="sm:col-span-2">
+                        <Field label={data.patient_type === 'student' ? 'Siswa' : 'Pegawai'} required error={errors.student_id ?? errors.employee_id} className="sm:col-span-2">
                             <Select
                                 value={data.patient_type === 'student' ? data.student_id : data.employee_id}
                                 onChange={(e) => setData(data.patient_type === 'student' ? 'student_id' : 'employee_id', e.target.value)}
                                 required
                             >
-                                <option value="">Select a person</option>
+                                <option value="">Pilih orang</option>
                                 {patients.map((patient) => (
                                     <option key={patient.id} value={patient.id}>{patient.full_name}</option>
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Branch" error={errors.branch_id} className="sm:col-span-2">
+                        <Field label="Cabang" error={errors.branch_id} className="sm:col-span-2">
                             <Select value={data.branch_id} onChange={(e) => setData('branch_id', e.target.value)}>
-                                <option value="">No specific branch</option>
+                                <option value="">Tanpa cabang tertentu</option>
                                 {visibleBranches.map((branch) => (
                                     <option key={branch.id} value={branch.id}>{branch.name}</option>
                                 ))}
@@ -261,36 +261,36 @@ function RecordModal({ record, students, employees, schools, branches, onClose }
                     </>
                 )}
 
-                <Field label="Blood type" error={errors.blood_type}>
+                <Field label="Golongan darah" error={errors.blood_type}>
                     <Select value={data.blood_type} onChange={(e) => setData('blood_type', e.target.value)}>
-                        <option value="">Unknown</option>
+                        <option value="">Tidak diketahui</option>
                         {['A', 'B', 'AB', 'O'].map((type) => (
                             <option key={type} value={type}>{type}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Last checkup" error={errors.last_checkup_at}>
+                <Field label="Pemeriksaan terakhir" error={errors.last_checkup_at}>
                     <Input type="date" value={data.last_checkup_at ?? ''} onChange={(e) => setData('last_checkup_at', e.target.value)} />
                 </Field>
-                <Field label="Allergies" error={errors.allergies} className="sm:col-span-2">
-                    <Textarea rows={2} value={data.allergies} onChange={(e) => setData('allergies', e.target.value)} placeholder="e.g. Peanuts, penicillin" />
+                <Field label="Alergi" error={errors.allergies} className="sm:col-span-2">
+                    <Textarea rows={2} value={data.allergies} onChange={(e) => setData('allergies', e.target.value)} placeholder="mis. kacang, penisilin" />
                 </Field>
-                <Field label="Chronic conditions" error={errors.chronic_conditions} className="sm:col-span-2">
+                <Field label="Penyakit kronis" error={errors.chronic_conditions} className="sm:col-span-2">
                     <Textarea rows={2} value={data.chronic_conditions} onChange={(e) => setData('chronic_conditions', e.target.value)} />
                 </Field>
-                <Field label="Current medications" error={errors.current_medications} className="sm:col-span-2">
+                <Field label="Obat yang sedang dipakai" error={errors.current_medications} className="sm:col-span-2">
                     <Textarea rows={2} value={data.current_medications} onChange={(e) => setData('current_medications', e.target.value)} />
                 </Field>
-                <Field label="Emergency contact name" error={errors.emergency_contact_name}>
+                <Field label="Nama kontak darurat" error={errors.emergency_contact_name}>
                     <Input value={data.emergency_contact_name} onChange={(e) => setData('emergency_contact_name', e.target.value)} />
                 </Field>
-                <Field label="Emergency contact phone" error={errors.emergency_contact_phone}>
+                <Field label="Telepon kontak darurat" error={errors.emergency_contact_phone}>
                     <Input value={data.emergency_contact_phone} onChange={(e) => setData('emergency_contact_phone', e.target.value)} />
                 </Field>
-                <Field label="Insurance provider" error={errors.insurance_provider}>
+                <Field label="Penyedia asuransi" error={errors.insurance_provider}>
                     <Input value={data.insurance_provider} onChange={(e) => setData('insurance_provider', e.target.value)} />
                 </Field>
-                <Field label="Insurance number" error={errors.insurance_number}>
+                <Field label="Nomor asuransi" error={errors.insurance_number}>
                     <Input value={data.insurance_number} onChange={(e) => setData('insurance_number', e.target.value)} />
                 </Field>
             </form>

@@ -161,10 +161,10 @@ class StockCardTest extends TestCase
         $csv = $this->get('/cafeteria/inventory/'.$item->id.'/stock-card/export?format=csv&from='.$today.'&to='.$today)->assertOk();
         $body = $csv->streamedContent();
         $this->assertStringContainsString('Stok Awal', $body);
-        $this->assertStringContainsString('Stock In', $body);
-        $this->assertStringContainsString('Stock Out', $body);
-        $this->assertStringContainsString('End Stock (Opname)', $body);
-        $this->assertStringContainsString('Selisih (Variance)', $body);
+        $this->assertStringContainsString('Stok Masuk', $body);
+        $this->assertStringContainsString('Stok Keluar', $body);
+        $this->assertStringContainsString('Stok Akhir (Opname)', $body);
+        $this->assertStringContainsString('Selisih (Varians)', $body);
         $this->assertStringContainsString('PO-EXPORT', $body);
 
         // A period with no movements still exports the summary with an opening balance.
@@ -205,8 +205,8 @@ class StockCardTest extends TestCase
         $this->assertEquals($before['opname_count'] + 1, $props['cafeteriaStock']['opname_count']);
 
         $csv = $this->get('/reports/export?format=csv')->assertOk()->streamedContent();
-        $this->assertStringContainsString('Kitchen stock movements', $csv);
-        $this->assertStringContainsString('Opname variance', $csv);
+        $this->assertStringContainsString('Mutasi stok dapur', $csv);
+        $this->assertStringContainsString('Selisih opname', $csv);
 
         $this->get('/reports/export?format=pdf')->assertOk();
     }

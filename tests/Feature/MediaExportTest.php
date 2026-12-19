@@ -153,7 +153,7 @@ class MediaExportTest extends TestCase
 
         $csv = $this->get('/reports/export?format=csv')->assertOk();
         $this->assertStringContainsString('text/csv', $csv->headers->get('content-type'));
-        $this->assertStringContainsString('SiswaHub cross-module report', $csv->streamedContent());
+        $this->assertStringContainsString('Laporan lintas modul SiswaHub', $csv->streamedContent());
 
         $pdf = $this->get('/reports/export?format=pdf')->assertOk();
         $this->assertSame('application/pdf', $pdf->headers->get('content-type'));

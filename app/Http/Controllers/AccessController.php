@@ -176,7 +176,7 @@ class AccessController extends Controller
 
     public function updateRolePermissions(Request $request, Role $role): RedirectResponse
     {
-        abort_if($role->slug === 'super_admin', 403, 'Super admin permissions are locked.');
+        abort_if($role->slug === 'super_admin', 403, 'Izin super admin dikunci.');
         abort_unless($request->user()->isSuperAdmin(), 403, 'Only super admins can change role permissions.');
 
         $data = $request->validate([

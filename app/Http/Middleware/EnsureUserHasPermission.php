@@ -23,6 +23,6 @@ class EnsureUserHasPermission
             }
         }
 
-        abort(403, 'You do not have permission to access this module.');
+        abort(403, 'Anda tidak memiliki izin untuk mengakses modul ini.');
     }
 }
