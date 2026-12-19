@@ -438,12 +438,12 @@ class LibraryController extends Controller
         });
 
         $message = $fine > 0
-            ? 'Book marked as returned with a fine of '.number_format($fine, 0, ',', '.').'.'
-            : 'Book marked as returned.';
+            ? 'Buku ditandai dikembalikan dengan denda '.number_format($fine, 0, ',', '.').'.'
+            : 'Buku ditandai dikembalikan.';
 
         return back()->with(
             'success',
-            $returned ? $message : 'This loan is already closed — nothing changed.'
+            $returned ? $message : 'Pinjaman ini sudah ditutup — tidak ada yang berubah.'
         );
     }
 
@@ -475,8 +475,8 @@ class LibraryController extends Controller
         return back()->with(
             'success',
             $affected === 1
-                ? 'Loan marked as lost and the replacement cost recorded.'
-                : 'This loan was already resolved — nothing changed.'
+                ? 'Pinjaman ditandai hilang dan biaya penggantian dicatat.'
+                : 'Pinjaman ini sudah selesai — tidak ada yang berubah.'
         );
     }
 
@@ -549,7 +549,7 @@ class LibraryController extends Controller
         }
 
         return match ($outcome) {
-            'already' => back()->with('success', 'This renewal was already recorded — nothing changed.'),
+            'already' => back()->with('success', 'Perpanjangan ini sudah tercatat sebelumnya — tidak ada yang berubah.'),
             'key-conflict' => back()->with('error', 'Kunci idempotensi ini sudah dipakai untuk pinjaman lain.'),
             'closed' => back()->with('error', 'Hanya pinjaman aktif yang bisa diperpanjang.'),
             'limit' => back()->with('error', 'Pinjaman ini sudah mencapai batas perpanjangan.'),
@@ -560,7 +560,7 @@ class LibraryController extends Controller
     protected function renewalKeyResponse(LoanRenewalKey $used, BookLoan $loan): RedirectResponse
     {
         return $used->book_loan_id === $loan->id
-            ? back()->with('success', 'This renewal was already recorded — nothing changed.')
+            ? back()->with('success', 'Perpanjangan ini sudah tercatat sebelumnya — tidak ada yang berubah.')
             : back()->with('error', 'Kunci idempotensi ini sudah dipakai untuk pinjaman lain.');
     }
 
@@ -579,7 +579,7 @@ class LibraryController extends Controller
 
         return back()->with(
             'success',
-            $affected === 1 ? 'Fine marked as paid.' : 'No outstanding fine — nothing changed.'
+            $affected === 1 ? 'Denda ditandai lunas.' : 'Tidak ada denda belum lunas — tidak ada yang berubah.'
         );
     }
 

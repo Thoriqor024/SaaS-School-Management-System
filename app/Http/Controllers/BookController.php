@@ -251,7 +251,7 @@ class BookController extends Controller
         $columns = array_map(fn ($value) => strtolower(trim((string) $value)), $header ?: []);
 
         if (! in_array('title', $columns, true)) {
-            return back()->with('error', 'The file needs a "title" column. Download the template for the expected format.');
+            return back()->with('error', 'File harus memiliki kolom "title". Unduh templat untuk format yang diharapkan.');
         }
 
         $index = array_flip($columns);
@@ -274,7 +274,7 @@ class BookController extends Controller
             $row++;
 
             if ($row > 2001) {
-                $problems[] = 'Stopped after 2000 rows.';
+                $problems[] = 'Dihentikan setelah 2000 baris.';
                 break;
             }
 
@@ -290,7 +290,7 @@ class BookController extends Controller
 
             if ($title === '') {
                 $failed++;
-                $problems[] = "Row {$row}: title is required.";
+                $problems[] = "Baris {$row}: judul wajib diisi.";
                 continue;
             }
 
@@ -346,11 +346,11 @@ class BookController extends Controller
                 }
             } catch (\Throwable) {
                 $failed++;
-                $problems[] = "Row {$row}: could not be saved.";
+                $problems[] = "Baris {$row}: gagal disimpan.";
             }
         }
 
-        $summary = "Imported {$created} books, skipped {$skipped} duplicates, {$failed} rows failed.";
+        $summary = "Berhasil mengimpor {$created} buku, melewati {$skipped} duplikat, {$failed} baris gagal.";
 
         if ($problems !== []) {
             $summary .= ' '.implode(' ', array_slice($problems, 0, 3));
@@ -422,7 +422,7 @@ class BookController extends Controller
             $created++;
         }
 
-        $summary = "Added {$created} titles from ISBN, skipped {$skipped} already in the catalog, {$failed} not found.";
+        $summary = "Menambahkan {$created} judul dari ISBN, melewati {$skipped} yang sudah ada di katalog, {$failed} tidak ditemukan.";
 
         return back()->with($created > 0 ? 'success' : 'error', $summary);
     }
@@ -443,7 +443,7 @@ class BookController extends Controller
         $handle = fopen($path, 'r');
 
         if (! $handle) {
-            throw new \RuntimeException('The uploaded file could not be read.');
+            throw new \RuntimeException('File yang diunggah tidak dapat dibaca.');
         }
 
         $rows = [];
@@ -509,7 +509,7 @@ class BookController extends Controller
                     ->exists();
 
                 if ($duplicate) {
-                    $fail('Another book in this school already uses this ISBN.');
+                    $fail('Buku lain di sekolah ini sudah memakai ISBN tersebut.');
                 }
             }],
             'barcode' => ['nullable', 'string', 'max:64', Rule::unique('books', 'barcode')->ignore($book?->id)],

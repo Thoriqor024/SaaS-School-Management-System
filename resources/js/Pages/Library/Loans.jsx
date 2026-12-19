@@ -18,7 +18,7 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatCurrency, formatDate, formatNumber, titleCase } from '../../lib/format';
+import { enumLabel, formatCurrency, formatDate, formatNumber } from '../../lib/format';
 import { newIdempotencyKey } from '../../lib/idempotency';
 
 export default function Loans({ loans, books, members, filters, statuses, counts, default_due_date }) {
@@ -55,7 +55,7 @@ export default function Loans({ loans, books, members, filters, statuses, counts
     const columns = [
         {
             key: 'book',
-            label: 'Book',
+            label: 'Buku',
             render: (loan) => (
                 <div className="min-w-0">
                     <p className="truncate font-medium text-slate-800">{loan.book}</p>
@@ -67,18 +67,18 @@ export default function Loans({ loans, books, members, filters, statuses, counts
         },
         {
             key: 'member',
-            label: 'Member',
+            label: 'Anggota',
             render: (loan) => (
                 <div>
                     <p className="text-slate-700">{loan.member}</p>
-                    <p className="text-[11px] text-slate-500">{loan.member_code} · {loan.member_type}</p>
+                    <p className="text-[11px] text-slate-500">{loan.member_code} · {enumLabel(loan.member_type)}</p>
                 </div>
             ),
         },
-        { key: 'borrowed_at', label: 'Borrowed', render: (loan) => <span className="text-xs text-slate-600">{formatDate(loan.borrowed_at)}</span> },
+        { key: 'borrowed_at', label: 'Dipinjam', render: (loan) => <span className="text-xs text-slate-600">{formatDate(loan.borrowed_at)}</span> },
         {
             key: 'due_at',
-            label: 'Due',
+            label: 'Jatuh tempo',
             render: (loan) => (
                 <span className={`text-xs ${loan.status === 'overdue' ? 'font-semibold text-rose-600' : 'text-slate-600'}`}>
                     {formatDate(loan.due_at)}
@@ -87,17 +87,17 @@ export default function Loans({ loans, books, members, filters, statuses, counts
         },
         {
             key: 'returned_at',
-            label: 'Returned',
+            label: 'Dikembalikan',
             render: (loan) => <span className="text-xs text-slate-500">{loan.returned_at ? formatDate(loan.returned_at) : '—'}</span>,
         },
         { key: 'status', label: 'Status', render: (loan) => <StatusBadge value={loan.status} /> },
         {
             key: 'fine',
-            label: 'Fine',
+            label: 'Denda',
             render: (loan) =>
                 loan.fine > 0 ? (
                     <Badge tone={loan.fine_paid ? 'emerald' : 'rose'}>
-                        {formatCurrency(loan.fine)}{loan.fine_paid ? ' paid' : ''}
+                        {formatCurrency(loan.fine)}{loan.fine_paid ? ' lunas' : ''}
                     </Badge>
                 ) : (
                     <span className="text-xs text-slate-400">—</span>
@@ -105,12 +105,12 @@ export default function Loans({ loans, books, members, filters, statuses, counts
         },
         {
             key: 'recorded_by',
-            label: 'Recorded by',
+            label: 'Dicatat oleh',
             render: (loan) => <span className="text-xs text-slate-500">{loan.recorded_by ?? '—'}</span>,
         },
         {
             key: 'actions',
-            label: 'Actions',
+            label: 'Aksi',
             className: 'text-right',
             headerClassName: 'text-right',
             render: (loan) => (
@@ -122,13 +122,13 @@ export default function Loans({ loans, books, members, filters, statuses, counts
                                 onClick={() => setReturning(loan)}
                                 className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100"
                             >
-                                <CheckCircle2 className="h-3.5 w-3.5" /> Return
+                                <CheckCircle2 className="h-3.5 w-3.5" /> Kembalikan
                             </button>
                             {loan.renewable && (
                                 <button
                                     type="button"
                                     onClick={() => renew(loan)}
-                                    title="Renew loan"
+                                    title="Perpanjang pinjaman"
                                     className="rounded-lg p-1.5 text-slate-500 hover:bg-sky-50 hover:text-sky-700"
                                 >
                                     <RotateCw className="h-4 w-4" />
@@ -137,7 +137,7 @@ export default function Loans({ loans, books, members, filters, statuses, counts
                             <button
                                 type="button"
                                 onClick={() => setLosing(loan)}
-                                title="Mark as lost"
+                                title="Tandai hilang"
                                 className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
                             >
                                 <Ban className="h-4 w-4" />
@@ -148,7 +148,7 @@ export default function Loans({ loans, books, members, filters, statuses, counts
                         <button
                             type="button"
                             onClick={() => router.post(`/library/loans/${loan.id}/fine`, {}, { preserveScroll: true })}
-                            title="Mark fine as paid"
+                            title="Tandai denda lunas"
                             className="rounded-lg p-1.5 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700"
                         >
                             <Wallet className="h-4 w-4" />
@@ -157,7 +157,7 @@ export default function Loans({ loans, books, members, filters, statuses, counts
                     {can('library.manage') && (
                         <button
                             type="button"
-                            onClick={() => confirmDelete(`/library/loans/${loan.id}`, 'Delete this loan record?')}
+                            onClick={() => confirmDelete(`/library/loans/${loan.id}`, 'Hapus catatan pinjaman ini?')}
                             className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
                         >
                             <Trash2 className="h-4 w-4" />
@@ -169,25 +169,25 @@ export default function Loans({ loans, books, members, filters, statuses, counts
     ];
 
     return (
-        <AppLayout title="Loans">
-            <PageHeader title="Borrowing & returns" description="Issue books, monitor due dates and return copies back to the shelf.">
+        <AppLayout title="Pinjaman">
+            <PageHeader title="Peminjaman & pengembalian" description="Pinjamkan buku, pantau jatuh tempo, dan kembalikan eksemplar ke rak.">
                 {can('library.manage') && (
                     <button type="button" onClick={() => setIssuing(true)} className="btn-primary">
-                        <Plus className="h-4 w-4" /> Issue book
+                        <Plus className="h-4 w-4" /> Pinjamkan buku
                     </button>
                 )}
             </PageHeader>
 
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Tile label="Active loans" value={counts.active} icon={BookMarked} />
-                <Tile label="Overdue" value={counts.overdue} icon={AlertTriangle} tone="rose" />
-                <Tile label="Returned this month" value={counts.returned_this_month} icon={CheckCircle2} tone="emerald" />
-                <Tile label="Total records" value={counts.total} icon={BookMarked} tone="violet" />
+                <Tile label="Pinjaman aktif" value={counts.active} icon={BookMarked} />
+                <Tile label="Terlambat" value={counts.overdue} icon={AlertTriangle} tone="rose" />
+                <Tile label="Dikembalikan bulan ini" value={counts.returned_this_month} icon={CheckCircle2} tone="emerald" />
+                <Tile label="Total catatan" value={counts.total} icon={BookMarked} tone="violet" />
             </div>
 
             <Card className="overflow-hidden">
                 <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row">
-                    <SearchInput value={search} onChange={setSearch} placeholder="Search book, member, code…" className="sm:max-w-xs" />
+                    <SearchInput value={search} onChange={setSearch} placeholder="Cari buku, anggota, kode…" className="sm:max-w-xs" />
                     <Select
                         value={status}
                         onChange={(event) => {
@@ -196,9 +196,9 @@ export default function Loans({ loans, books, members, filters, statuses, counts
                         }}
                         className="sm:max-w-[12rem]"
                     >
-                        <option value="">All statuses</option>
+                        <option value="">Semua status</option>
                         {statuses.map((item) => (
-                            <option key={item} value={item}>{titleCase(item)}</option>
+                            <option key={item} value={item}>{enumLabel(item)}</option>
                         ))}
                     </Select>
                     <button
@@ -211,14 +211,14 @@ export default function Loans({ loans, books, members, filters, statuses, counts
                             overdueOnly ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-slate-300 bg-white text-slate-600'
                         }`}
                     >
-                        <AlertTriangle className="h-3.5 w-3.5" /> Overdue only
+                        <AlertTriangle className="h-3.5 w-3.5" /> Hanya terlambat
                     </button>
                 </div>
 
                 <DataTable
                     columns={columns}
                     rows={loans.data}
-                    empty={<EmptyState icon={BookMarked} title="No loans found" description="Issue a book to a member to start circulation." />}
+                    empty={<EmptyState icon={BookMarked} title="Belum ada pinjaman" description="Pinjamkan buku ke anggota untuk memulai sirkulasi." />}
                 />
 
                 <Pagination paginator={loans} />
@@ -282,56 +282,56 @@ function IssueModal({ books, members, defaultDue, onClose }) {
         <Modal
             open
             onClose={onClose}
-            title="Issue a book"
+            title="Pinjamkan buku"
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={onClose} className="btn-secondary">Batal</button>
                     <button type="submit" form="issue-form" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <BookMarked className="h-4 w-4" />}
-                        Issue book
+                        Pinjamkan buku
                     </button>
                 </div>
             }
         >
             <form id="issue-form" onSubmit={submit} className="space-y-4">
-                <Field label="Book" required error={errors.book_id}>
+                <Field label="Buku" required error={errors.book_id}>
                     <Select value={data.book_id} onChange={(e) => setData('book_id', e.target.value)} required>
-                        <option value="">Select an available book</option>
+                        <option value="">Pilih buku yang tersedia</option>
                         {books.map((book) => (
                             <option key={book.id} value={book.id}>
-                                {book.title} · {book.available_copies} available
+                                {book.title} · {book.available_copies} tersedia
                             </option>
                         ))}
                     </Select>
                 </Field>
                 <Field
-                    label="Member"
+                    label="Anggota"
                     required
                     error={errors.library_member_id}
-                    hint={selectedMember ? `${selectedMember.active_loans} of ${selectedMember.max_loans} concurrent loans used.` : undefined}
+                    hint={selectedMember ? `${selectedMember.active_loans} dari ${selectedMember.max_loans} pinjaman bersamaan terpakai.` : undefined}
                 >
                     <Select value={data.library_member_id} onChange={(e) => setData('library_member_id', e.target.value)} required>
-                        <option value="">Select a member</option>
+                        <option value="">Pilih anggota</option>
                         {members.map((member) => (
                             <option key={member.id} value={member.id}>{member.label}</option>
                         ))}
                     </Select>
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
-                    <Field label="Borrowed" required error={errors.borrowed_at}>
+                    <Field label="Dipinjam" required error={errors.borrowed_at}>
                         <Input type="date" value={data.borrowed_at} onChange={(e) => setData('borrowed_at', e.target.value)} />
                     </Field>
-                    <Field label="Due" required error={errors.due_at}>
+                    <Field label="Jatuh tempo" required error={errors.due_at}>
                         <Input type="date" value={data.due_at} onChange={(e) => setData('due_at', e.target.value)} />
                     </Field>
                 </div>
-                <Field label="Notes" error={errors.notes}>
+                <Field label="Catatan" error={errors.notes}>
                     <Input value={data.notes} onChange={(e) => setData('notes', e.target.value)} />
                 </Field>
-                <Badge tone="violet">Tip: scan the book barcode at the circulation desk to pick the title quickly.</Badge>
+                <Badge tone="violet">Tips: pindai barcode buku di meja sirkulasi untuk memilih judul dengan cepat.</Badge>
                 <p className="text-[11px] leading-relaxed text-slate-500">
-                    Lending a second copy of the same title? Issue it again with a fresh submit — duplicates only collapse while
-                    the same attempt is retried.
+                    Meminjamkan eksemplar kedua dari judul yang sama? Kirim lagi dengan percobaan baru — duplikat hanya digabung saat
+                    percobaan yang sama diulang.
                 </p>
             </form>
         </Modal>
@@ -350,28 +350,28 @@ function ReturnModal({ loan, onClose }) {
         <Modal
             open
             onClose={onClose}
-            title={`Return “${loan.book}”`}
+            title={`Kembalikan “${loan.book}”`}
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={onClose} className="btn-secondary">Batal</button>
                     <button type="submit" form="return-form" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                        Mark returned
+                        Tandai dikembalikan
                     </button>
                 </div>
             }
         >
             <form id="return-form" onSubmit={submit} className="space-y-4">
                 <p className="text-xs text-slate-500">
-                    Due {formatDate(loan.due_at)}. Any overdue fine is calculated from the loan policy and recorded on the loan.
+                    Jatuh tempo {formatDate(loan.due_at)}. Denda keterlambatan dihitung dari kebijakan pinjaman dan dicatat pada pinjaman.
                 </p>
-                <Field label="Condition on return" error={errors.condition}>
+                <Field label="Kondisi saat kembali" error={errors.condition}>
                     <Select value={data.condition} onChange={(event) => setData('condition', event.target.value)}>
-                        <option value="good">Good — back to the shelf</option>
-                        <option value="damaged">Damaged — record the condition</option>
+                        <option value="good">Baik — kembali ke rak</option>
+                        <option value="damaged">Rusak — catat kondisinya</option>
                     </Select>
                 </Field>
-                {loan.days_late > 0 && <Badge tone="rose">{loan.days_late} days late</Badge>}
+                {loan.days_late > 0 && <Badge tone="rose">{loan.days_late} hari terlambat</Badge>}
             </form>
         </Modal>
     );
@@ -389,33 +389,33 @@ function LostModal({ loan, onClose }) {
         <Modal
             open
             onClose={onClose}
-            title={`Mark “${loan.book}” as lost`}
+            title={`Tandai “${loan.book}” hilang`}
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={onClose} className="btn-secondary">Batal</button>
                     <button type="submit" form="lost-form" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ban className="h-4 w-4" />}
-                        Mark lost
+                        Tandai hilang
                     </button>
                 </div>
             }
         >
             <form id="lost-form" onSubmit={submit} className="space-y-4">
                 <p className="text-xs text-slate-500">
-                    The copy never returns to stock. The replacement cost is recorded as an outstanding fine for {loan.member}.
+                    Eksemplar tidak kembali ke stok. Biaya penggantian dicatat sebagai denda belum lunas untuk {loan.member}.
                 </p>
-                <Field label="Replacement cost" required error={errors.replacement_cost}>
+                <Field label="Biaya penggantian" required error={errors.replacement_cost}>
                     <Input
                         type="number"
                         min="0"
                         step="0.01"
                         value={data.replacement_cost}
                         onChange={(event) => setData('replacement_cost', event.target.value)}
-                        placeholder="e.g. 75000"
+                        placeholder="mis. 75000"
                     />
                 </Field>
-                <Field label="Notes" error={errors.notes}>
-                    <Input value={data.notes} onChange={(event) => setData('notes', event.target.value)} placeholder="Optional" />
+                <Field label="Catatan" error={errors.notes}>
+                    <Input value={data.notes} onChange={(event) => setData('notes', event.target.value)} placeholder="Opsional" />
                 </Field>
             </form>
         </Modal>

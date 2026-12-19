@@ -4,20 +4,20 @@ import { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Badge, Card, Field, Input, Modal, PageHeader, Select, Textarea, confirmDelete } from '../../Components/ui';
-import { titleCase } from '../../lib/format';
+import { enumLabel } from '../../lib/format';
 
 export default function AssetCategories({ categories, canManage }) {
     const [editing, setEditing] = useState(null);
 
     return (
-        <AppLayout title="Asset categories">
-            <PageHeader title="Asset categories" description="Group inventory so condition and stock reports stay meaningful.">
+        <AppLayout title="Kategori aset">
+            <PageHeader title="Kategori aset" description="Kelompokkan inventaris agar laporan kondisi dan stok tetap bermakna.">
                 <Link href="/assets" className="btn-secondary">
-                    <ArrowLeft className="h-4 w-4" /> Assets
+                    <ArrowLeft className="h-4 w-4" /> Aset
                 </Link>
                 {canManage && (
                     <button type="button" onClick={() => setEditing('new')} className="btn-primary">
-                        <Plus className="h-4 w-4" /> Add category
+                        <Plus className="h-4 w-4" /> Tambah kategori
                     </button>
                 )}
             </PageHeader>
@@ -40,7 +40,7 @@ export default function AssetCategories({ categories, canManage }) {
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => confirmDelete(`/assets/categories/${category.id}`, `Delete category ${category.name}?`)}
+                                        onClick={() => confirmDelete(`/assets/categories/${category.id}`, `Hapus kategori ${category.name}?`)}
                                         className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
@@ -50,10 +50,10 @@ export default function AssetCategories({ categories, canManage }) {
                         </div>
                         <p className="mt-3 text-sm font-semibold text-slate-900">{category.name}</p>
                         <p className="text-[11px] text-slate-500">{category.code}</p>
-                        <p className="mt-1.5 line-clamp-2 text-xs text-slate-500">{category.description || 'No description'}</p>
+                        <p className="mt-1.5 line-clamp-2 text-xs text-slate-500">{category.description || 'Tanpa deskripsi'}</p>
                         <div className="mt-3 flex items-center gap-2">
-                            <Badge tone={category.kind === 'consumable' ? 'amber' : 'indigo'}>{titleCase(category.kind)}</Badge>
-                            <span className="text-[11px] text-slate-500">{category.assets_count} records</span>
+                            <Badge tone={category.kind === 'consumable' ? 'amber' : 'indigo'}>{enumLabel(category.kind)}</Badge>
+                            <span className="text-[11px] text-slate-500">{category.assets_count} data</span>
                         </div>
                     </Card>
                 ))}
@@ -84,33 +84,33 @@ function CategoryModal({ category, onClose }) {
             open
             onClose={onClose}
             size="max-w-lg"
-            title={isEdit ? 'Edit category' : 'Add asset category'}
+            title={isEdit ? 'Ubah kategori' : 'Tambah kategori aset'}
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={onClose} className="btn-secondary">Batal</button>
                     <button type="submit" form="asset-category-form" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                        {isEdit ? 'Save' : 'Create'}
+                        {isEdit ? 'Simpan' : 'Buat'}
                     </button>
                 </div>
             }
         >
             <form id="asset-category-form" onSubmit={submit} className="space-y-4">
-                <Field label="Name" required error={errors.name}>
+                <Field label="Nama" required error={errors.name}>
                     <Input value={data.name} onChange={(e) => setData('name', e.target.value)} required />
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
-                    <Field label="Code" required error={errors.code}>
+                    <Field label="Kode" required error={errors.code}>
                         <Input value={data.code} onChange={(e) => setData('code', e.target.value.toUpperCase())} required />
                     </Field>
-                    <Field label="Kind" required error={errors.kind}>
+                    <Field label="Jenis" required error={errors.kind}>
                         <Select value={data.kind} onChange={(e) => setData('kind', e.target.value)}>
-                            <option value="fixed">Fixed asset</option>
-                            <option value="consumable">Consumable</option>
+                            <option value="fixed">Aset tetap</option>
+                            <option value="consumable">Habis pakai</option>
                         </Select>
                     </Field>
                 </div>
-                <Field label="Description" error={errors.description}>
+                <Field label="Deskripsi" error={errors.description}>
                     <Textarea rows={2} value={data.description} onChange={(e) => setData('description', e.target.value)} />
                 </Field>
             </form>

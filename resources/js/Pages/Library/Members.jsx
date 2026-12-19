@@ -18,7 +18,7 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useAuthUser, useCan } from '../../lib/auth';
-import { formatDate, formatNumber, titleCase } from '../../lib/format';
+import { enumLabel, formatDate, formatNumber } from '../../lib/format';
 
 export default function Members({ members, students, employees, schools, branches, filters, counts }) {
     const can = useCan();
@@ -45,21 +45,21 @@ export default function Members({ members, students, employees, schools, branche
     const columns = [
         {
             key: 'name',
-            label: 'Member',
+            label: 'Anggota',
             render: (member) => (
                 <div>
                     <Link href={`/library/members/${member.id}`} className="font-medium text-slate-800 hover:text-violet-700 hover:underline">{member.name}</Link>
-                    <p className="text-[11px] text-slate-500">{member.member_code} · {member.member_type}</p>
+                    <p className="text-[11px] text-slate-500">{member.member_code} · {enumLabel(member.member_type)}</p>
                 </div>
             ),
         },
-        { key: 'identity', label: 'Identity', render: (member) => <span className="text-xs text-slate-600">{member.identity ?? member.classroom ?? '—'}</span> },
-        { key: 'branch', label: 'Branch', render: (member) => <span className="text-xs text-slate-600">{member.branch ?? '—'}</span> },
-        { key: 'joined_at', label: 'Joined', render: (member) => <span className="text-xs text-slate-500">{formatDate(member.joined_at)}</span> },
-        { key: 'expires_at', label: 'Expires', render: (member) => <span className="text-xs text-slate-500">{formatDate(member.expires_at)}</span> },
+        { key: 'identity', label: 'Identitas', render: (member) => <span className="text-xs text-slate-600">{member.identity ?? member.classroom ?? '—'}</span> },
+        { key: 'branch', label: 'Cabang', render: (member) => <span className="text-xs text-slate-600">{member.branch ?? '—'}</span> },
+        { key: 'joined_at', label: 'Bergabung', render: (member) => <span className="text-xs text-slate-500">{formatDate(member.joined_at)}</span> },
+        { key: 'expires_at', label: 'Kedaluwarsa', render: (member) => <span className="text-xs text-slate-500">{formatDate(member.expires_at)}</span> },
         {
             key: 'active_loans',
-            label: 'On loan',
+            label: 'Dipinjam',
             render: (member) => (
                 <Badge tone={member.active_loans > 0 ? 'amber' : 'slate'}>
                     {member.active_loans} / {member.max_loans}
@@ -71,7 +71,7 @@ export default function Members({ members, students, employees, schools, branche
             label: 'Status',
             render: (member) =>
                 can('library.manage') ? (
-                    <button type="button" onClick={() => toggleStatus(member)} title="Toggle membership status">
+                    <button type="button" onClick={() => toggleStatus(member)} title="Ubah status keanggotaan">
                         <StatusBadge value={member.status} />
                     </button>
                 ) : (
@@ -80,7 +80,7 @@ export default function Members({ members, students, employees, schools, branche
         },
         {
             key: 'actions',
-            label: 'Actions',
+            label: 'Aksi',
             className: 'text-right',
             headerClassName: 'text-right',
             render: (member) => (
@@ -88,14 +88,14 @@ export default function Members({ members, students, employees, schools, branche
                     <Link
                         href={`/library/members/${member.id}/card`}
                         className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-sky-700"
-                        title="Print member card"
+                        title="Cetak kartu anggota"
                     >
                         <QrCode className="h-4 w-4" />
                     </Link>
                     {can('library.manage') && (
                         <button
                             type="button"
-                            onClick={() => confirmDelete(`/library/members/${member.id}`, `Delete the membership for ${member.name}?`)}
+                            onClick={() => confirmDelete(`/library/members/${member.id}`, `Hapus keanggotaan ${member.name}?`)}
                             className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
                         >
                             <Trash2 className="h-4 w-4" />
@@ -107,25 +107,25 @@ export default function Members({ members, students, employees, schools, branche
     ];
 
     return (
-        <AppLayout title="Library members">
-            <PageHeader title="Library members" description="Register students and staff, set borrowing limits and suspend membership when needed.">
+        <AppLayout title="Anggota perpustakaan">
+            <PageHeader title="Anggota perpustakaan" description="Daftarkan siswa dan pegawai, atur batas pinjaman, dan tangguhkan keanggotaan bila perlu.">
                 {can('library.manage') && (
                     <button type="button" onClick={() => setAdding(true)} className="btn-primary">
-                        <UserPlus className="h-4 w-4" /> Register member
+                        <UserPlus className="h-4 w-4" /> Daftarkan anggota
                     </button>
                 )}
             </PageHeader>
 
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Tile label="Members" value={counts.total} icon={Contact} />
-                <Tile label="Students" value={counts.students} icon={Users} tone="sky" />
-                <Tile label="Staff" value={counts.employees} icon={Users} tone="violet" />
-                <Tile label="Active" value={counts.active} icon={Contact} tone="emerald" />
+                <Tile label="Anggota" value={counts.total} icon={Contact} />
+                <Tile label="Siswa" value={counts.students} icon={Users} tone="sky" />
+                <Tile label="Pegawai" value={counts.employees} icon={Users} tone="violet" />
+                <Tile label="Aktif" value={counts.active} icon={Contact} tone="emerald" />
             </div>
 
             <Card className="overflow-hidden">
                 <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row">
-                    <SearchInput value={search} onChange={setSearch} placeholder="Search name or member code…" className="sm:max-w-xs" />
+                    <SearchInput value={search} onChange={setSearch} placeholder="Cari nama atau kode anggota…" className="sm:max-w-xs" />
                     <Select
                         value={type}
                         onChange={(event) => {
@@ -134,16 +134,16 @@ export default function Members({ members, students, employees, schools, branche
                         }}
                         className="sm:max-w-[12rem]"
                     >
-                        <option value="">All members</option>
-                        <option value="student">Students</option>
-                        <option value="employee">Staff</option>
+                        <option value="">Semua anggota</option>
+                        <option value="student">Siswa</option>
+                        <option value="employee">Pegawai</option>
                     </Select>
                 </div>
 
                 <DataTable
                     columns={columns}
                     rows={members.data}
-                    empty={<EmptyState icon={Contact} title="No members registered" description="Register a student or staff member to start lending books." />}
+                    empty={<EmptyState icon={Contact} title="Belum ada anggota terdaftar" description="Daftarkan siswa atau pegawai untuk mulai meminjamkan buku." />}
                 />
 
                 <Pagination paginator={members} />
@@ -213,28 +213,28 @@ function MemberModal({ students, employees, schools, branches, onClose }) {
         <Modal
             open
             onClose={onClose}
-            title="Register a library member"
+            title="Daftarkan anggota perpustakaan"
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={onClose} className="btn-secondary">Batal</button>
                     <button type="submit" form="member-form" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-                        Register
+                        Daftar
                     </button>
                 </div>
             }
         >
             <form id="member-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-                <Field label="Member type" required error={errors.member_type}>
+                <Field label="Jenis anggota" required error={errors.member_type}>
                     <Select
                         value={data.member_type}
                         onChange={(e) => setData((values) => ({ ...values, member_type: e.target.value, student_id: '', employee_id: '' }))}
                     >
-                        <option value="student">Student</option>
-                        <option value="employee">Teacher / staff</option>
+                        <option value="student">Siswa</option>
+                        <option value="employee">Guru / pegawai</option>
                     </Select>
                 </Field>
-                <Field label="School" required error={errors.school_id}>
+                <Field label="Sekolah" required error={errors.school_id}>
                     <Select
                         value={data.school_id}
                         onChange={(e) => setData((values) => ({ ...values, school_id: e.target.value, branch_id: '', student_id: '', employee_id: '' }))}
@@ -244,13 +244,13 @@ function MemberModal({ students, employees, schools, branches, onClose }) {
                         ))}
                     </Select>
                 </Field>
-                <Field label={data.member_type === 'student' ? 'Student' : 'Employee'} required error={errors.student_id ?? errors.employee_id} className="sm:col-span-2">
+                <Field label={data.member_type === 'student' ? 'Siswa' : 'Pegawai'} required error={errors.student_id ?? errors.employee_id} className="sm:col-span-2">
                     <Select
                         value={data.member_type === 'student' ? data.student_id : data.employee_id}
                         onChange={(e) => setData(data.member_type === 'student' ? 'student_id' : 'employee_id', e.target.value)}
                         required
                     >
-                        <option value="">Select a person</option>
+                        <option value="">Pilih orang</option>
                         {people.map((person) => (
                             <option key={person.id} value={person.id}>
                                 {person.full_name} {person.classroom ? `· ${person.classroom}` : person.position ? `· ${person.position}` : ''}
@@ -258,9 +258,9 @@ function MemberModal({ students, employees, schools, branches, onClose }) {
                         ))}
                     </Select>
                 </Field>
-                <Field label="Branch" error={errors.branch_id}>
+                <Field label="Cabang" error={errors.branch_id}>
                     <Select value={data.branch_id} onChange={(e) => setData('branch_id', e.target.value)}>
-                        <option value="">No specific branch</option>
+                        <option value="">Tanpa cabang tertentu</option>
                         {visibleBranches.map((branch) => (
                             <option key={branch.id} value={branch.id}>{branch.name}</option>
                         ))}
@@ -268,20 +268,20 @@ function MemberModal({ students, employees, schools, branches, onClose }) {
                 </Field>
                 <Field label="Status" error={errors.status}>
                     <Select value={data.status} onChange={(e) => setData('status', e.target.value)}>
-                        <option value="active">Active</option>
-                        <option value="suspended">Suspended</option>
+                        <option value="active">Aktif</option>
+                        <option value="suspended">Ditangguhkan</option>
                     </Select>
                 </Field>
-                <Field label="Joined" error={errors.joined_at}>
+                <Field label="Bergabung" error={errors.joined_at}>
                     <Input type="date" value={data.joined_at} onChange={(e) => setData('joined_at', e.target.value)} />
                 </Field>
-                <Field label="Expires" error={errors.expires_at}>
+                <Field label="Kedaluwarsa" error={errors.expires_at}>
                     <Input type="date" value={data.expires_at} onChange={(e) => setData('expires_at', e.target.value)} />
                 </Field>
-                <Field label="Max concurrent loans" required error={errors.max_loans}>
+                <Field label="Maks. pinjaman bersamaan" required error={errors.max_loans}>
                     <Input type="number" min="1" max="20" value={data.max_loans} onChange={(e) => setData('max_loans', e.target.value)} />
                 </Field>
-                <Field label="Notes" error={errors.notes} className="sm:col-span-2">
+                <Field label="Catatan" error={errors.notes} className="sm:col-span-2">
                     <Input value={data.notes} onChange={(e) => setData('notes', e.target.value)} />
                 </Field>
             </form>

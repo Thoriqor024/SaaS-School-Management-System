@@ -20,10 +20,10 @@ export default function Policy({ schools, school_id, policy, can_manage: canMana
     };
 
     return (
-        <AppLayout title="Loan policy">
+        <AppLayout title="Kebijakan pinjaman">
             <PageHeader
-                title="Loan policy"
-                description="Default loan length, renewals and overdue fines for this school. Fines are recorded on the loan and never posted to the finance system."
+                title="Kebijakan pinjaman"
+                description="Durasi pinjaman, perpanjangan, dan denda keterlambatan untuk sekolah ini. Denda dicatat pada pinjaman dan tidak pernah masuk ke sistem keuangan."
             >
                 {schools.length > 1 && (
                     <Select
@@ -41,9 +41,9 @@ export default function Policy({ schools, school_id, policy, can_manage: canMana
             <form onSubmit={submit} className="space-y-4">
                 <fieldset disabled={!canManage} className="space-y-4">
                 <Card>
-                    <CardHeader title="Borrowing" description="Used when a loan is issued without an explicit due date." />
+                    <CardHeader title="Peminjaman" description="Dipakai saat pinjaman dibuat tanpa tanggal jatuh tempo eksplisit." />
                     <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
-                        <Field label="Loan length (days)" required error={errors.loan_days}>
+                        <Field label="Durasi pinjaman (hari)" required error={errors.loan_days}>
                             <Input
                                 type="number"
                                 min="1"
@@ -52,7 +52,7 @@ export default function Policy({ schools, school_id, policy, can_manage: canMana
                                 onChange={(event) => setData('loan_days', event.target.value)}
                             />
                         </Field>
-                        <Field label="Renewal length (days)" required error={errors.renewal_days}>
+                        <Field label="Durasi perpanjangan (hari)" required error={errors.renewal_days}>
                             <Input
                                 type="number"
                                 min="0"
@@ -61,7 +61,7 @@ export default function Policy({ schools, school_id, policy, can_manage: canMana
                                 onChange={(event) => setData('renewal_days', event.target.value)}
                             />
                         </Field>
-                        <Field label="Maximum renewals" required error={errors.max_renewals} hint="0 disables renewals.">
+                        <Field label="Maksimal perpanjangan" required error={errors.max_renewals} hint="0 menonaktifkan perpanjangan.">
                             <Input
                                 type="number"
                                 min="0"
@@ -74,9 +74,9 @@ export default function Policy({ schools, school_id, policy, can_manage: canMana
                 </Card>
 
                 <Card>
-                    <CardHeader title="Overdue fines" description="Leave the daily fine at 0 to disable fines entirely." />
+                    <CardHeader title="Denda keterlambatan" description="Biarkan denda harian di 0 untuk menonaktifkan denda sepenuhnya." />
                     <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
-                        <Field label="Grace period (days)" required error={errors.grace_days} hint="Days after the due date before a fine starts.">
+                        <Field label="Masa tenggang (hari)" required error={errors.grace_days} hint="Hari setelah tanggal jatuh tempo sebelum denda mulai berlaku.">
                             <Input
                                 type="number"
                                 min="0"
@@ -85,7 +85,7 @@ export default function Policy({ schools, school_id, policy, can_manage: canMana
                                 onChange={(event) => setData('grace_days', event.target.value)}
                             />
                         </Field>
-                        <Field label="Fine per day" required error={errors.fine_per_day}>
+                        <Field label="Denda per hari" required error={errors.fine_per_day}>
                             <Input
                                 type="number"
                                 min="0"
@@ -94,14 +94,14 @@ export default function Policy({ schools, school_id, policy, can_manage: canMana
                                 onChange={(event) => setData('fine_per_day', event.target.value)}
                             />
                         </Field>
-                        <Field label="Maximum fine" error={errors.fine_max} hint="Optional cap per loan.">
+                        <Field label="Denda maksimum" error={errors.fine_max} hint="Batas opsional per pinjaman.">
                             <Input
                                 type="number"
                                 min="0"
                                 step="0.01"
                                 value={data.fine_max}
                                 onChange={(event) => setData('fine_max', event.target.value)}
-                                placeholder="No cap"
+                                placeholder="Tanpa batas"
                             />
                         </Field>
                     </div>
@@ -112,11 +112,11 @@ export default function Policy({ schools, school_id, policy, can_manage: canMana
                     <div className="flex justify-end">
                         <button type="submit" disabled={processing} className="btn-primary">
                             {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                            Save policy
+                            Simpan kebijakan
                         </button>
                     </div>
                 ) : (
-                    <p className="text-xs text-slate-500">Read-only: your role cannot change the loan policy.</p>
+                    <p className="text-xs text-slate-500">Hanya baca: peran Anda tidak bisa mengubah kebijakan pinjaman.</p>
                 )}
             </form>
         </AppLayout>

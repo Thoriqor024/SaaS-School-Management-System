@@ -168,7 +168,7 @@ class AttendanceTest extends TestCase
 
         $this->assertCount(7, $props['attendanceTrend']);
         $this->assertSame(1, collect($props['attendanceTrend'])->sum('late'));
-        $this->assertSame('Late', collect($props['attendanceByStatus'])->firstWhere('status', 'late')['label']);
+        $this->assertSame('Terlambat', collect($props['attendanceByStatus'])->firstWhere('status', 'late')['label']);
 
         $this->get('/reports/export?format=csv')->assertOk();
         $this->get('/reports/export?format=pdf')->assertOk();

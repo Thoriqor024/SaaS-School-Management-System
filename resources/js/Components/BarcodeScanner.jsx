@@ -24,13 +24,13 @@ export default function BarcodeScanner({ onDetected, onStop }) {
     useEffect(() => {
         if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
             setStatus('unsupported');
-            setMessage('This browser has no camera API. Use a USB barcode scanner or type the code instead.');
+            setMessage('Browser ini tidak punya API kamera. Gunakan pemindai barcode USB atau ketik kodenya.');
             return undefined;
         }
 
         if (!window.isSecureContext) {
             setStatus('unsupported');
-            setMessage('Camera access needs HTTPS or localhost. Open this page over a secure connection, or type the code below.');
+            setMessage('Akses kamera membutuhkan HTTPS atau localhost. Buka halaman ini lewat koneksi aman, atau ketik kodenya di bawah.');
             return undefined;
         }
 
@@ -73,16 +73,16 @@ export default function BarcodeScanner({ onDetected, onStop }) {
 
                 if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
                     setStatus('blocked');
-                    setMessage('Camera permission was blocked. Allow camera access in the address bar, then try again.');
+                    setMessage('Izin kamera diblokir. Izinkan akses kamera di bilah alamat, lalu coba lagi.');
                 } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
                     setStatus('error');
-                    setMessage('No camera was found on this device.');
+                    setMessage('Tidak ada kamera di perangkat ini.');
                 } else if (name === 'NotReadableError' || name === 'TrackStartError') {
                     setStatus('error');
-                    setMessage('The camera is already in use by another application. Close it and try again.');
+                    setMessage('Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.');
                 } else {
                     setStatus('error');
-                    setMessage(error?.message || 'The camera could not be started.');
+                    setMessage(error?.message || 'Kamera tidak bisa dijalankan.');
                 }
             });
 
@@ -104,17 +104,17 @@ export default function BarcodeScanner({ onDetected, onStop }) {
 
                 {status === 'starting' && (
                     <div className="absolute inset-0 flex items-center justify-center gap-2 bg-slate-900/70 text-xs font-medium text-white">
-                        <Loader2 className="h-4 w-4 animate-spin" /> Starting camera…
+                        <Loader2 className="h-4 w-4 animate-spin" /> Menyalakan kamera…
                     </div>
                 )}
             </div>
 
             <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-slate-500">
-                    Hold the book barcode inside the frame. ISBN (EAN-13 978/979), Code 128 labels, UPC and QR codes are supported.
+                    Tahan barcode buku di dalam bingkai. Didukung ISBN (EAN-13 978/979), label Code 128, UPC, dan kode QR.
                 </p>
                 <button type="button" onClick={onStop} className="btn-secondary btn-sm shrink-0">
-                    <CameraOff className="h-3.5 w-3.5" /> Stop camera
+                    <CameraOff className="h-3.5 w-3.5" /> Hentikan kamera
                 </button>
             </div>
 

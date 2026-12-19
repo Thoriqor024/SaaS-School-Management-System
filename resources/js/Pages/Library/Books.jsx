@@ -15,7 +15,7 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatNumber } from '../../lib/format';
+import { formatNumber, languageLabel } from '../../lib/format';
 
 export default function Books({ books, categories, schools, filters, counts }) {
     const can = useCan();
@@ -37,7 +37,7 @@ export default function Books({ books, categories, schools, filters, counts }) {
     const columns = [
         {
             key: 'title',
-            label: 'Title',
+            label: 'Judul',
             render: (book) => (
                 <div className="flex items-start gap-2.5">
                     <span className="flex h-9 w-8 shrink-0 items-center justify-center rounded bg-gradient-to-b from-violet-100 to-violet-50 text-violet-500">
@@ -45,18 +45,18 @@ export default function Books({ books, categories, schools, filters, counts }) {
                     </span>
                     <div className="min-w-0">
                         <Link href={`/library/books/${book.id}`} className="block truncate font-medium text-slate-800 hover:text-violet-700 hover:underline">{book.title}</Link>
-                        <p className="truncate text-[11px] text-slate-500">{book.author ?? 'Unknown author'} · {book.published_year ?? '—'}</p>
+                        <p className="truncate text-[11px] text-slate-500">{book.author ?? 'Penulis tidak diketahui'} · {book.published_year ?? '—'}</p>
                     </div>
                 </div>
             ),
         },
         {
             key: 'category',
-            label: 'Category',
+            label: 'Kategori',
             render: (book) => (
                 <div>
-                    <p className="text-slate-700">{book.category?.name ?? 'Uncategorised'}</p>
-                    <p className="text-[11px] text-slate-500">{book.language}</p>
+                    <p className="text-slate-700">{book.category?.name ?? 'Tanpa kategori'}</p>
+                    <p className="text-[11px] text-slate-500">{languageLabel(book.language)}</p>
                 </div>
             ),
         },
@@ -72,16 +72,16 @@ export default function Books({ books, categories, schools, filters, counts }) {
         },
         {
             key: 'shelf_location',
-            label: 'Shelf',
+            label: 'Rak',
             render: (book) => <span className="text-xs text-slate-600">{book.shelf_location ?? '—'}</span>,
         },
         {
             key: 'available_copies',
-            label: 'Copies',
+            label: 'Eksemplar',
             render: (book) => (
                 <div>
                     <p className="font-semibold tabular-nums text-slate-800">
-                        {book.available_copies} <span className="text-[11px] font-normal text-slate-500">of {book.total_copies}</span>
+                        {book.available_copies} <span className="text-[11px] font-normal text-slate-500">dari {book.total_copies}</span>
                     </p>
                     <div className="mt-1 h-1 w-16 overflow-hidden rounded-full bg-slate-100">
                         <div
@@ -92,17 +92,17 @@ export default function Books({ books, categories, schools, filters, counts }) {
                 </div>
             ),
         },
-        { key: 'active_loans_count', label: 'On loan', render: (book) => <Badge tone={book.active_loans_count > 0 ? 'amber' : 'slate'}>{book.active_loans_count}</Badge> },
-        { key: 'branch', label: 'Branch', render: (book) => <span className="text-xs text-slate-600">{book.branch?.name ?? '—'}</span> },
+        { key: 'active_loans_count', label: 'Dipinjam', render: (book) => <Badge tone={book.active_loans_count > 0 ? 'amber' : 'slate'}>{book.active_loans_count}</Badge> },
+        { key: 'branch', label: 'Cabang', render: (book) => <span className="text-xs text-slate-600">{book.branch?.name ?? '—'}</span> },
         {
             key: 'actions',
-            label: 'Actions',
+            label: 'Aksi',
             className: 'text-right',
             headerClassName: 'text-right',
             render: (book) =>
                 can('library.manage') ? (
                     <div className="flex items-center justify-end gap-1">
-                        <Link href={`/library/books/${book.id}/label`} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-violet-700" title="Print barcode / QR label">
+                        <Link href={`/library/books/${book.id}/label`} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-violet-700" title="Cetak label barcode / QR">
                             <QrCode className="h-4 w-4" />
                         </Link>
                         <Link href={`/library/books/${book.id}/edit`} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-700">
@@ -110,7 +110,7 @@ export default function Books({ books, categories, schools, filters, counts }) {
                         </Link>
                         <button
                             type="button"
-                            onClick={() => confirmDelete(`/library/books/${book.id}`, `Remove "${book.title}" from the catalog?`)}
+                            onClick={() => confirmDelete(`/library/books/${book.id}`, `Hapus "${book.title}" dari katalog?`)}
                             className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
                         >
                             <Trash2 className="h-4 w-4" />
@@ -121,45 +121,45 @@ export default function Books({ books, categories, schools, filters, counts }) {
     ];
 
     return (
-        <AppLayout title="Library books">
-            <PageHeader title="Book catalog"                 description="Each title has a barcode; print a label or scan it at the circulation desk."
+        <AppLayout title="Buku perpustakaan">
+            <PageHeader title="Katalog buku"                 description="Setiap judul punya barcode; cetak label atau pindai di meja sirkulasi."
             >
                 <Link href="/library/scan" className="btn-secondary">
-                    <ScanLine className="h-4 w-4" /> Scan
+                    <ScanLine className="h-4 w-4" /> Pindai
                 </Link>
                 <Link href="/library/categories" className="btn-secondary">
-                    <Tags className="h-4 w-4" /> Categories
+                    <Tags className="h-4 w-4" /> Kategori
                 </Link>
                 {can('library.manage') && (
                     <Link href="/library/import" className="btn-secondary">
-                        <Upload className="h-4 w-4" /> Import
+                        <Upload className="h-4 w-4" /> Impor
                     </Link>
                 )}
                 {can('library.manage') && (
                     <Link href="/library/books/create" className="btn-primary">
-                        <Plus className="h-4 w-4" /> Add book
+                        <Plus className="h-4 w-4" /> Tambah buku
                     </Link>
                 )}
             </PageHeader>
 
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Tile label="Titles" value={counts.titles} icon={BookOpen} />
-                <Tile label="Total copies" value={counts.copies} icon={Library} tone="violet" />
-                <Tile label="Available now" value={counts.available} icon={BookOpen} tone="emerald" />
-                <Tile label="On loan" value={counts.on_loan} icon={ScanLine} tone="amber" />
+                <Tile label="Judul" value={counts.titles} icon={BookOpen} />
+                <Tile label="Total eksemplar" value={counts.copies} icon={Library} tone="violet" />
+                <Tile label="Tersedia" value={counts.available} icon={BookOpen} tone="emerald" />
+                <Tile label="Dipinjam" value={counts.on_loan} icon={ScanLine} tone="amber" />
             </div>
 
             <Card className="overflow-hidden">
                 <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row">
-                    <SearchInput value={search} onChange={setSearch} placeholder="Search title, author, ISBN, barcode…" className="sm:max-w-sm" />
+                    <SearchInput value={search} onChange={setSearch} placeholder="Cari judul, penulis, ISBN, barcode…" className="sm:max-w-sm" />
                     <Select value={filters.school_id ?? ''} onChange={(event) => apply({ school_id: event.target.value })} className="sm:max-w-xs">
-                        <option value="">All schools</option>
+                        <option value="">Semua sekolah</option>
                         {schools.map((school) => (
                             <option key={school.id} value={school.id}>{school.name}</option>
                         ))}
                     </Select>
                     <Select value={filters.book_category_id ?? ''} onChange={(event) => apply({ book_category_id: event.target.value })} className="sm:max-w-xs">
-                        <option value="">All categories</option>
+                        <option value="">Semua kategori</option>
                         {categories.map((category) => (
                             <option key={category.id} value={category.id}>{category.name}</option>
                         ))}
@@ -169,7 +169,7 @@ export default function Books({ books, categories, schools, filters, counts }) {
                 <DataTable
                     columns={columns}
                     rows={books.data}
-                    empty={<EmptyState icon={BookOpen} title="No books in the catalog" description="Add the first title to start lending." />}
+                    empty={<EmptyState icon={BookOpen} title="Belum ada buku di katalog" description="Tambah judul pertama untuk mulai meminjamkan." />}
                 />
 
                 <Pagination paginator={books} />

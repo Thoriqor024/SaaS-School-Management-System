@@ -18,7 +18,7 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatDate, formatNumber, titleCase } from '../../lib/format';
+import { enumLabel, formatDate, formatNumber } from '../../lib/format';
 
 export default function Vehicles({ vehicles, schools, branches, drivers, filters, counts }) {
     const can = useCan();
@@ -39,7 +39,7 @@ export default function Vehicles({ vehicles, schools, branches, drivers, filters
     const columns = [
         {
             key: 'plate_number',
-            label: 'Vehicle',
+            label: 'Kendaraan',
             render: (vehicle) => (
                 <div className="flex items-center gap-2.5">
                     <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
@@ -54,32 +54,32 @@ export default function Vehicles({ vehicles, schools, branches, drivers, filters
                 </div>
             ),
         },
-        { key: 'type', label: 'Type', render: (vehicle) => <span className="capitalize text-slate-600">{vehicle.type}</span> },
+        { key: 'type', label: 'Jenis', render: (vehicle) => <span className="text-slate-600">{enumLabel(vehicle.type)}</span> },
         {
             key: 'capacity',
-            label: 'Capacity',
-            render: (vehicle) => <span className="tabular-nums text-slate-700">{vehicle.capacity} seats</span>,
+            label: 'Kapasitas',
+            render: (vehicle) => <span className="tabular-nums text-slate-700">{vehicle.capacity} kursi</span>,
         },
-        { key: 'condition', label: 'Condition', render: (vehicle) => <StatusBadge value={vehicle.condition} /> },
+        { key: 'condition', label: 'Kondisi', render: (vehicle) => <StatusBadge value={vehicle.condition} /> },
         { key: 'status', label: 'Status', render: (vehicle) => <StatusBadge value={vehicle.status} /> },
         {
             key: 'driver',
-            label: 'Driver',
+            label: 'Pengemudi',
             render: (vehicle) => (
                 <div>
-                    <p className="text-slate-700">{vehicle.driver ?? 'Unassigned'}</p>
-                    <p className="text-[11px] text-slate-500">{vehicle.branch ?? 'No branch'}</p>
+                    <p className="text-slate-700">{vehicle.driver ?? 'Belum ditugaskan'}</p>
+                    <p className="text-[11px] text-slate-500">{vehicle.branch ?? 'Tanpa cabang'}</p>
                 </div>
             ),
         },
         {
             key: 'tax_expiry',
-            label: 'Tax expiry',
+            label: 'Jatuh tempo pajak',
             render: (vehicle) => <span className="text-xs text-slate-500">{formatDate(vehicle.tax_expiry)}</span>,
         },
         {
             key: 'actions',
-            label: 'Actions',
+            label: 'Aksi',
             className: 'text-right',
             headerClassName: 'text-right',
             render: (vehicle) =>
@@ -94,7 +94,7 @@ export default function Vehicles({ vehicles, schools, branches, drivers, filters
                         </button>
                         <button
                             type="button"
-                            onClick={() => confirmDelete(`/transport/vehicles/${vehicle.id}`, `Remove ${vehicle.plate_number} from the fleet?`)}
+                            onClick={() => confirmDelete(`/transport/vehicles/${vehicle.id}`, `Hapus ${vehicle.plate_number} dari armada?`)}
                             className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
                         >
                             <Trash2 className="h-4 w-4" />
@@ -105,37 +105,37 @@ export default function Vehicles({ vehicles, schools, branches, drivers, filters
     ];
 
     return (
-        <AppLayout title="Fleet">
-            <PageHeader title="Transport fleet" description="Vehicles, drivers and compliance dates across every branch.">
+        <AppLayout title="Armada">
+            <PageHeader title="Armada transportasi" description="Kendaraan, pengemudi, dan tanggal kepatuhan di semua cabang.">
                 {can('transport.manage') && (
                     <button type="button" onClick={() => setEditing('new')} className="btn-primary">
-                        <Plus className="h-4 w-4" /> Add vehicle
+                        <Plus className="h-4 w-4" /> Tambah kendaraan
                     </button>
                 )}
             </PageHeader>
 
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Tile label="Vehicles" value={counts.total} icon={Bus} />
-                <Tile label="Active" value={counts.active} icon={Gauge} tone="emerald" />
-                <Tile label="In maintenance" value={counts.maintenance} icon={Wrench} tone="amber" />
-                <Tile label="Total seats" value={counts.capacity} icon={Bus} tone="sky" />
+                <Tile label="Kendaraan" value={counts.total} icon={Bus} />
+                <Tile label="Aktif" value={counts.active} icon={Gauge} tone="emerald" />
+                <Tile label="Dalam perawatan" value={counts.maintenance} icon={Wrench} tone="amber" />
+                <Tile label="Total kursi" value={counts.capacity} icon={Bus} tone="sky" />
             </div>
 
             <Card className="overflow-hidden">
                 <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row">
-                    <SearchInput value={search} onChange={setSearch} placeholder="Search plate, brand…" className="sm:max-w-xs" />
+                    <SearchInput value={search} onChange={setSearch} placeholder="Cari pelat, merek…" className="sm:max-w-xs" />
                     <Select value={status} onChange={(event) => setStatus(event.target.value)} className="sm:max-w-[12rem]">
-                        <option value="">All statuses</option>
-                        <option value="active">Active</option>
-                        <option value="maintenance">Maintenance</option>
-                        <option value="inactive">Inactive</option>
+                        <option value="">Semua status</option>
+                        <option value="active">Aktif</option>
+                        <option value="maintenance">Perawatan</option>
+                        <option value="inactive">Nonaktif</option>
                     </Select>
                 </div>
 
                 <DataTable
                     columns={columns}
                     rows={filtered}
-                    empty={<EmptyState icon={Bus} title="No vehicles found" description="Add the first vehicle to this fleet." />}
+                    empty={<EmptyState icon={Bus} title="Kendaraan tidak ditemukan" description="Tambah kendaraan pertama ke armada ini." />}
                 />
             </Card>
 
@@ -205,41 +205,41 @@ function VehicleModal({ vehicle, schools, branches, drivers, onClose }) {
         <Modal
             open
             onClose={onClose}
-            title={isEdit ? `Edit ${vehicle.plate_number}` : 'Add vehicle'}
+            title={isEdit ? `Ubah ${vehicle.plate_number}` : 'Tambah kendaraan'}
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={onClose} className="btn-secondary">Batal</button>
                     <button type="submit" form="vehicle-form" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                        {isEdit ? 'Save changes' : 'Add vehicle'}
+                        {isEdit ? 'Simpan perubahan' : 'Tambah kendaraan'}
                     </button>
                 </div>
             }
         >
             <form id="vehicle-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-                <Field label="Plate number" required error={errors.plate_number}>
+                <Field label="Nomor pelat" required error={errors.plate_number}>
                     <Input value={data.plate_number} onChange={(e) => setData('plate_number', e.target.value.toUpperCase())} required />
                 </Field>
-                <Field label="Type" required error={errors.type}>
+                <Field label="Jenis" required error={errors.type}>
                     <Select value={data.type} onChange={(e) => setData('type', e.target.value)}>
                         {['bus', 'minibus', 'van', 'car'].map((type) => (
-                            <option key={type} value={type} className="capitalize">{type}</option>
+                            <option key={type} value={type}>{enumLabel(type)}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Brand" error={errors.brand}>
+                <Field label="Merek" error={errors.brand}>
                     <Input value={data.brand} onChange={(e) => setData('brand', e.target.value)} />
                 </Field>
                 <Field label="Model" error={errors.model}>
                     <Input value={data.model} onChange={(e) => setData('model', e.target.value)} />
                 </Field>
-                <Field label="Capacity" required error={errors.capacity}>
+                <Field label="Kapasitas" required error={errors.capacity}>
                     <Input type="number" min="1" value={data.capacity} onChange={(e) => setData('capacity', e.target.value)} />
                 </Field>
-                <Field label="Year" error={errors.year}>
+                <Field label="Tahun" error={errors.year}>
                     <Input type="number" value={data.year} onChange={(e) => setData('year', e.target.value)} />
                 </Field>
-                <Field label="School" required error={errors.school_id}>
+                <Field label="Sekolah" required error={errors.school_id}>
                     <Select
                         value={data.school_id}
                         onChange={(e) => setData((values) => ({ ...values, school_id: e.target.value, branch_id: '' }))}
@@ -249,46 +249,46 @@ function VehicleModal({ vehicle, schools, branches, drivers, onClose }) {
                         ))}
                     </Select>
                 </Field>
-                <Field label="Branch" error={errors.branch_id}>
+                <Field label="Cabang" error={errors.branch_id}>
                     <Select value={data.branch_id} onChange={(e) => setData('branch_id', e.target.value)}>
-                        <option value="">No specific branch</option>
+                        <option value="">Tanpa cabang tertentu</option>
                         {visibleBranches.map((branch) => (
                             <option key={branch.id} value={branch.id}>{branch.name}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Condition" error={errors.condition}>
+                <Field label="Kondisi" error={errors.condition}>
                     <Select value={data.condition} onChange={(e) => setData('condition', e.target.value)}>
                         {['good', 'minor_damage', 'major_damage', 'broken'].map((condition) => (
-                            <option key={condition} value={condition}>{titleCase(condition)}</option>
+                            <option key={condition} value={condition}>{enumLabel(condition)}</option>
                         ))}
                     </Select>
                 </Field>
                 <Field label="Status" error={errors.status}>
                     <Select value={data.status} onChange={(e) => setData('status', e.target.value)}>
                         {['active', 'maintenance', 'inactive'].map((status) => (
-                            <option key={status} value={status}>{titleCase(status)}</option>
+                            <option key={status} value={status}>{enumLabel(status)}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Driver" error={errors.driver_employee_id}>
+                <Field label="Pengemudi" error={errors.driver_employee_id}>
                     <Select value={data.driver_employee_id} onChange={(e) => setData('driver_employee_id', e.target.value)}>
-                        <option value="">Unassigned</option>
+                        <option value="">Belum ditugaskan</option>
                         {drivers.map((driver) => (
                             <option key={driver.id} value={driver.id}>{driver.full_name}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Attendant" error={errors.attendant_name}>
+                <Field label="Pendamping" error={errors.attendant_name}>
                     <Input value={data.attendant_name} onChange={(e) => setData('attendant_name', e.target.value)} />
                 </Field>
-                <Field label="Tax expiry" error={errors.tax_expiry}>
+                <Field label="Jatuh tempo pajak" error={errors.tax_expiry}>
                     <Input type="date" value={data.tax_expiry} onChange={(e) => setData('tax_expiry', e.target.value)} />
                 </Field>
-                <Field label="Insurance expiry" error={errors.insurance_expiry}>
+                <Field label="Jatuh tempo asuransi" error={errors.insurance_expiry}>
                     <Input type="date" value={data.insurance_expiry} onChange={(e) => setData('insurance_expiry', e.target.value)} />
                 </Field>
-                <Field label="Notes" error={errors.notes} className="sm:col-span-2">
+                <Field label="Catatan" error={errors.notes} className="sm:col-span-2">
                     <Textarea rows={2} value={data.notes} onChange={(e) => setData('notes', e.target.value)} />
                 </Field>
             </form>

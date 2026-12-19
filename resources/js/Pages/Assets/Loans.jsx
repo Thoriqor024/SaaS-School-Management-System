@@ -18,7 +18,7 @@ import {
     StatusBadge,
     Textarea,
 } from '../../Components/ui';
-import { cx, formatDateTime } from '../../lib/format';
+import { cx, enumLabel, formatDateTime } from '../../lib/format';
 
 const STATUS_TONES = {
     borrowed: 'sky',
@@ -71,7 +71,7 @@ export default function AssetsLoans({ loans, assets, employees, students, school
         { key: 'quantity', label: 'Jumlah', render: (loan) => <span className="tabular-nums">{loan.quantity} {loan.unit}</span> },
         { key: 'borrowed_at', label: 'Dipinjam', render: (loan) => <span className="text-xs text-slate-600">{formatDateTime(loan.borrowed_at)}</span> },
         { key: 'due_at', label: 'Jatuh tempo', render: (loan) => <span className="text-xs text-slate-600">{loan.due_at ? formatDateTime(loan.due_at) : '—'}</span> },
-        { key: 'status', label: 'Status', render: (loan) => <Badge tone={STATUS_TONES[loan.status] ?? 'slate'}>{loan.status}</Badge> },
+        { key: 'status', label: 'Status', render: (loan) => <Badge tone={STATUS_TONES[loan.status] ?? 'slate'}>{enumLabel(loan.status)}</Badge> },
         {
             key: 'actions',
             label: 'Aksi',
@@ -184,7 +184,7 @@ export default function AssetsLoans({ loans, assets, employees, students, school
                         onChange={(e) => router.get('/assets/loans', { ...filters, search, status: e.target.value }, { preserveState: true, preserveScroll: true, replace: true })}
                     >
                         <option value="">Semua status</option>
-                        {statuses.map((s) => <option key={s} value={s}>{s}</option>)}
+                        {statuses.map((s) => <option key={s} value={s}>{enumLabel(s)}</option>)}
                     </Select>
                 </div>
 
@@ -201,10 +201,10 @@ export default function AssetsLoans({ loans, assets, employees, students, school
                     <form onSubmit={submitReturn} className="space-y-3">
                         <Field label="Kondisi saat kembali">
                             <Select name="condition" defaultValue={returning.condition_out ?? 'good'}>
-                                <option value="good">Good</option>
-                                <option value="minor_damage">Minor damage</option>
-                                <option value="major_damage">Major damage</option>
-                                <option value="broken">Broken</option>
+                                <option value="good">Baik</option>
+                                <option value="minor_damage">Rusak ringan</option>
+                                <option value="major_damage">Rusak berat</option>
+                                <option value="broken">Rusak</option>
                             </Select>
                         </Field>
                         <Field label="Catatan">

@@ -17,7 +17,7 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatDate, formatNumber, titleCase } from '../../lib/format';
+import { enumLabel, formatDate, formatNumber } from '../../lib/format';
 
 export default function MealLogs({ logs, menus, schools, branches, filters, mealTypes, counts, last7 }) {
     const can = useCan();
@@ -29,41 +29,41 @@ export default function MealLogs({ logs, menus, schools, branches, filters, meal
     const columns = [
         {
             key: 'meal_date',
-            label: 'Date',
+            label: 'Tanggal',
             render: (log) => (
                 <div>
                     <p className="font-medium text-slate-800">{formatDate(log.meal_date)}</p>
-                    <p className="text-[11px] text-slate-500">{titleCase(log.meal_type)}</p>
+                    <p className="text-[11px] text-slate-500">{enumLabel(log.meal_type)}</p>
                 </div>
             ),
         },
         { key: 'menu', label: 'Menu', render: (log) => <span className="text-slate-700">{log.menu ?? '—'}</span> },
-        { key: 'branch', label: 'Branch', render: (log) => <span className="text-xs text-slate-600">{log.branch ?? 'All branches'}</span> },
+        { key: 'branch', label: 'Cabang', render: (log) => <span className="text-xs text-slate-600">{log.branch ?? 'Semua cabang'}</span> },
         {
             key: 'students_served',
-            label: 'Students',
+            label: 'Siswa',
             render: (log) => <span className="tabular-nums font-medium text-slate-800">{formatNumber(log.students_served)}</span>,
         },
         {
             key: 'staff_served',
-            label: 'Staff',
+            label: 'Pegawai',
             render: (log) => <span className="tabular-nums text-slate-700">{formatNumber(log.staff_served)}</span>,
         },
         {
             key: 'total_served',
-            label: 'Total served',
+            label: 'Total porsi',
             render: (log) => <span className="font-semibold tabular-nums text-brand-700">{formatNumber(log.total_served)}</span>,
         },
         {
             key: 'actions',
-            label: 'Actions',
+            label: 'Aksi',
             className: 'text-right',
             headerClassName: 'text-right',
             render: (log) =>
                 can('cafeteria.manage') ? (
                     <button
                         type="button"
-                        onClick={() => confirmDelete(`/cafeteria/meal-logs/${log.id}`, 'Delete this meal log?')}
+                        onClick={() => confirmDelete(`/cafeteria/meal-logs/${log.id}`, 'Hapus catatan makan ini?')}
                         className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
                     >
                         <Trash2 className="h-4 w-4" />
@@ -73,24 +73,24 @@ export default function MealLogs({ logs, menus, schools, branches, filters, meal
     ];
 
     return (
-        <AppLayout title="Meal logs">
-            <PageHeader title="Daily meal logs" description="How many students and staff were served each day, per branch.">
+        <AppLayout title="Catatan makan">
+            <PageHeader title="Catatan makan harian" description="Berapa siswa dan pegawai yang dilayani setiap hari, per cabang.">
                 {can('cafeteria.manage') && (
                     <button type="button" onClick={() => setAdding(true)} className="btn-primary">
-                        <Plus className="h-4 w-4" /> Record meals
+                        <Plus className="h-4 w-4" /> Catat porsi
                     </button>
                 )}
             </PageHeader>
 
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Tile label="Students today" value={counts.students_today} icon={Users} />
-                <Tile label="Staff today" value={counts.staff_today} icon={Users} tone="sky" />
-                <Tile label="Last 7 days" value={counts.week_total} icon={UtensilsCrossed} tone="emerald" />
-                <Tile label="Log entries" value={counts.logs} icon={ClipboardCheck} tone="violet" />
+                <Tile label="Siswa hari ini" value={counts.students_today} icon={Users} />
+                <Tile label="Pegawai hari ini" value={counts.staff_today} icon={Users} tone="sky" />
+                <Tile label="7 hari terakhir" value={counts.week_total} icon={UtensilsCrossed} tone="emerald" />
+                <Tile label="Jumlah catatan" value={counts.logs} icon={ClipboardCheck} tone="violet" />
             </div>
 
             <Card className="mb-4">
-                <CardHeader title="Meals served · last 7 days" description="Students and staff combined per day." />
+                <CardHeader title="Porsi disajikan · 7 hari terakhir" description="Siswa dan pegawai digabung per hari." />
                 <div className="space-y-3 px-4 py-4 sm:px-5">
                     {last7.map((day) => (
                         <Bar
@@ -99,7 +99,7 @@ export default function MealLogs({ logs, menus, schools, branches, filters, meal
                             value={day.students + day.staff}
                             max={maxServed}
                             tone="bg-emerald-500"
-                            suffix=" meals"
+                            suffix=" porsi"
                         />
                     ))}
                 </div>
@@ -115,9 +115,9 @@ export default function MealLogs({ logs, menus, schools, branches, filters, meal
                         }}
                         className="sm:max-w-[13rem]"
                     >
-                        <option value="">All meal types</option>
+                        <option value="">Semua jenis makan</option>
                         {mealTypes.map((type) => (
-                            <option key={type} value={type}>{titleCase(type)}</option>
+                            <option key={type} value={type}>{enumLabel(type)}</option>
                         ))}
                     </Select>
                 </div>
@@ -125,7 +125,7 @@ export default function MealLogs({ logs, menus, schools, branches, filters, meal
                 <DataTable
                     columns={columns}
                     rows={logs.data}
-                    empty={<EmptyState icon={ClipboardCheck} title="No meal logs" description="Record today's catering numbers to build the trend." />}
+                    empty={<EmptyState icon={ClipboardCheck} title="Belum ada catatan makan" description="Catat jumlah porsi hari ini untuk membangun tren." />}
                 />
 
                 <Pagination paginator={logs} />
@@ -183,61 +183,61 @@ function MealLogModal({ meals, schools, branches, mealTypes, onClose }) {
         <Modal
             open
             onClose={onClose}
-            title="Record meals served"
+            title="Catat porsi disajikan"
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={onClose} className="btn-secondary">Batal</button>
                     <button type="submit" form="meal-log-form" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-                        Save log
+                        Simpan catatan
                     </button>
                 </div>
             }
         >
             <form id="meal-log-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-                <Field label="Date" required error={errors.meal_date}>
+                <Field label="Tanggal" required error={errors.meal_date}>
                     <Input type="date" value={data.meal_date} onChange={(e) => setData('meal_date', e.target.value)} />
                 </Field>
-                <Field label="Meal type" required error={errors.meal_type}>
+                <Field label="Jenis makan" required error={errors.meal_type}>
                     <Select value={data.meal_type} onChange={(e) => setData('meal_type', e.target.value)}>
                         {mealTypes.map((type) => (
-                            <option key={type} value={type}>{titleCase(type)}</option>
+                            <option key={type} value={type}>{enumLabel(type)}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="School" required error={errors.school_id}>
+                <Field label="Sekolah" required error={errors.school_id}>
                     <Select value={data.school_id} onChange={(e) => setData((values) => ({ ...values, school_id: e.target.value, branch_id: '' }))}>
                         {schools.map((school) => (
                             <option key={school.id} value={school.id}>{school.name}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Branch" error={errors.branch_id}>
+                <Field label="Cabang" error={errors.branch_id}>
                     <Select value={data.branch_id} onChange={(e) => setData('branch_id', e.target.value)}>
-                        <option value="">All branches</option>
+                        <option value="">Semua cabang</option>
                         {visibleBranches.map((branch) => (
                             <option key={branch.id} value={branch.id}>{branch.name}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Menu served" error={errors.cafeteria_menu_id} className="sm:col-span-2">
+                <Field label="Menu disajikan" error={errors.cafeteria_menu_id} className="sm:col-span-2">
                     <Select value={data.cafeteria_menu_id} onChange={(e) => setData('cafeteria_menu_id', e.target.value)}>
-                        <option value="">Not linked to a menu</option>
+                        <option value="">Tidak terkait menu</option>
                         {meals.map((menu) => (
                             <option key={menu.id} value={menu.id}>{menu.title} · {menu.menu_date}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Students served" required error={errors.students_served}>
+                <Field label="Siswa dilayani" required error={errors.students_served}>
                     <Input type="number" min="0" value={data.students_served} onChange={(e) => setData('students_served', e.target.value)} />
                 </Field>
-                <Field label="Staff served" required error={errors.staff_served}>
+                <Field label="Pegawai dilayani" required error={errors.staff_served}>
                     <Input type="number" min="0" value={data.staff_served} onChange={(e) => setData('staff_served', e.target.value)} />
                 </Field>
-                <Field label="Guests served" error={errors.guests_served}>
+                <Field label="Tamu dilayani" error={errors.guests_served}>
                     <Input type="number" min="0" value={data.guests_served} onChange={(e) => setData('guests_served', e.target.value)} />
                 </Field>
-                <Field label="Notes" error={errors.notes}>
+                <Field label="Catatan" error={errors.notes}>
                     <Input value={data.notes} onChange={(e) => setData('notes', e.target.value)} />
                 </Field>
             </form>

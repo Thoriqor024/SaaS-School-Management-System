@@ -488,7 +488,7 @@ class CafeteriaController extends Controller
 
             return [
                 'date' => $day->toDateString(),
-                'label' => $day->format('D'),
+                'label' => ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][$day->dayOfWeek],
                 'students' => (int) (clone $base)->whereDate('meal_date', $day)->sum('students_served'),
                 'staff' => (int) (clone $base)->whereDate('meal_date', $day)->sum('staff_served'),
             ];

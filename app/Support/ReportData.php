@@ -57,13 +57,13 @@ class ReportData
 
         $byGrade = $scoped(Student::query())
             ->selectRaw('grade_level, count(*) as total')->groupBy('grade_level')->orderBy('grade_level')->get()
-            ->map(fn ($row) => ['label' => 'Grade '.($row->grade_level ?: '—'), 'value' => (int) $row->total]);
+            ->map(fn ($row) => ['label' => 'Kelas '.($row->grade_level ?: '—'), 'value' => (int) $row->total]);
 
         $studentsBySchool = Student::query()->visibleTo($user)
             ->selectRaw('school_id, count(*) as total, sum(case when gender = ? then 1 else 0 end) as male, sum(case when gender = ? then 1 else 0 end) as female', ['male', 'female'])
             ->groupBy('school_id')->get()
             ->map(fn ($row) => [
-                'school' => $schools->firstWhere('id', $row->school_id)?->name ?? 'Unknown',
+                'school' => $schools->firstWhere('id', $row->school_id)?->name ?? 'Tidak diketahui',
                 'total' => (int) $row->total,
                 'male' => (int) $row->male,
                 'female' => (int) $row->female,
@@ -82,13 +82,28 @@ class ReportData
             ->values()
             ->map(fn (string $type) => [
                 'type' => $type,
-                'label' => Str::headline($type),
+                'label' => match ($type) {
+                    'teacher' => 'Guru',
+                    'staff' => 'Staf',
+                    'general' => 'Umum',
+                    default => Str::headline($type),
+                },
                 'value' => $employeeTypeCounts[$type] ?? 0,
             ]);
 
         $assetsByCondition = $scoped(Asset::query())
             ->selectRaw('condition, count(*) as total, sum(quantity) as units')->groupBy('condition')->get()
-            ->map(fn ($row) => ['label' => str_replace('_', ' ', ucfirst($row->condition)), 'value' => (int) $row->total, 'units' => (int) $row->units]);
+            ->map(fn ($row) => [
+                'label' => match ($row->condition) {
+                    'good' => 'Baik',
+                    'minor_damage' => 'Rusak ringan',
+                    'major_damage' => 'Rusak berat',
+                    'broken' => 'Rusak',
+                    default => str_replace('_', ' ', ucfirst($row->condition)),
+                },
+                'value' => (int) $row->total,
+                'units' => (int) $row->units,
+            ]);
 
         $assetsByCategory = AssetCategory::query()
             ->withCount(['assets' => fn ($q) => $scoped($q)])
@@ -102,7 +117,16 @@ class ReportData
 
         $clinicByDisposition = $scoped(ClinicVisit::query())
             ->selectRaw('disposition, count(*) as total')->groupBy('disposition')->get()
-            ->map(fn ($row) => ['label' => str_replace('_', ' ', ucfirst($row->disposition)), 'value' => (int) $row->total]);
+            ->map(fn ($row) => [
+                'label' => match ($row->disposition) {
+                    'returned_to_class' => 'Kembali ke kelas',
+                    'sent_home' => 'Dipulangkan',
+                    'referred_to_hospital' => 'Dirujuk ke RS',
+                    'observation' => 'Observasi',
+                    default => str_replace('_', ' ', ucfirst($row->disposition)),
+                },
+                'value' => (int) $row->total,
+            ]);
 
         $topComplaints = $scoped(ClinicVisit::query())
             ->selectRaw('complaint, count(*) as total')->groupBy('complaint')->orderByDesc('total')->limit(6)->get()
@@ -112,7 +136,7 @@ class ReportData
             $day = Carbon::today()->subDays($daysAgo);
 
             return [
-                'label' => $day->format('D'),
+                'label' => ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][$day->dayOfWeek],
                 'date' => $day->toDateString(),
                 'students' => (int) (clone $meals)->whereDate('meal_date', $day)->sum('students_served'),
                 'staff' => (int) (clone $meals)->whereDate('meal_date', $day)->sum('staff_served'),
@@ -125,7 +149,7 @@ class ReportData
             $base = (clone $attendance)->whereDate('work_date', $day);
 
             return [
-                'label' => $day->format('D'),
+                'label' => ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][$day->dayOfWeek],
                 'date' => $day->toDateString(),
                 'present' => (clone $base)->whereIn('status', ['present', 'remote'])->count(),
                 'late' => (clone $base)->where('status', 'late')->count(),
@@ -138,7 +162,15 @@ class ReportData
             ->selectRaw('status, count(*) as total')->groupBy('status')->orderByDesc('total')->get()
             ->map(fn ($row) => [
                 'status' => $row->status,
-                'label' => Str::headline($row->status),
+                'label' => match ($row->status) {
+                    'present' => 'Hadir',
+                    'remote' => 'Daring',
+                    'late' => 'Terlambat',
+                    'sick' => 'Sakit',
+                    'leave' => 'Izin',
+                    'holiday' => 'Libur',
+                    default => Str::headline($row->status),
+                },
                 'value' => (int) $row->total,
             ]);
 
@@ -170,12 +202,22 @@ class ReportData
                 'total' => (clone $staffScope)->count(),
                 'by_status' => collect(StaffReport::STATUSES)->map(fn (string $status) => [
                     'status' => $status,
-                    'label' => Str::headline($status),
+                    'label' => match ($status) {
+                        'baru' => 'Baru',
+                        'approval' => 'Disetujui',
+                        'ditindaklanjuti' => 'Ditindaklanjuti',
+                        default => Str::headline($status),
+                    },
                     'value' => (int) ($statusCounts[$status] ?? 0),
                 ])->values()->all(),
                 'by_urgency' => collect(StaffReport::URGENCIES)->map(fn (string $urgency) => [
                     'urgency' => $urgency,
-                    'label' => Str::headline($urgency),
+                    'label' => match ($urgency) {
+                        'darurat' => 'Darurat',
+                        'segera' => 'Segera',
+                        'biasa' => 'Biasa',
+                        default => Str::headline($urgency),
+                    },
                     'value' => (int) ($urgencyCounts[$urgency] ?? 0),
                 ])->values()->all(),
             ];

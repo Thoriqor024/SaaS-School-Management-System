@@ -2,7 +2,7 @@ import { router, useForm } from '@inertiajs/react';
 import { BookOpen, FileDown, FileText, Loader2, Save, Search, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
-import { formatDateTime } from '../../lib/format';
+import { enumLabel, formatDateTime } from '../../lib/format';
 import {
     Badge,
     Button,
@@ -39,7 +39,7 @@ export default function LibraryVisits({ visits, filters, canManage, purposes, co
             render: (v) => (
                 <div>
                     <p className="font-medium text-slate-800">{v.name}</p>
-                    <p className="text-[11px] text-slate-500">{v.member_code} · {v.member_type}</p>
+                    <p className="text-[11px] text-slate-500">{v.member_code} · {enumLabel(v.member_type)}</p>
                 </div>
             ),
         },

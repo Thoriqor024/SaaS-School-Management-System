@@ -36,10 +36,10 @@ export default function Import({ schools, branches }) {
     };
 
     return (
-        <AppLayout title="Import books">
+        <AppLayout title="Impor buku">
             <PageHeader
-                title="Import books"
-                description="Bring an existing catalog in from an Excel or CSV file, or add titles from a list of ISBNs. Re-running an import only adds what is still missing."
+                title="Impor buku"
+                description="Impor katalog yang sudah ada dari file Excel atau CSV, atau tambahkan judul dari daftar ISBN. Menjalankan ulang impor hanya menambahkan data yang belum ada."
             >
                 <a href="/library/import/template" className="btn-secondary">
                     <Download className="h-4 w-4" /> Template
@@ -49,12 +49,12 @@ export default function Import({ schools, branches }) {
             <div className="grid gap-4 lg:grid-cols-2">
                 <Card>
                     <CardHeader
-                        title="From an Excel or CSV file"
-                        description="Excel (.xlsx) first sheet or CSV. Required column: title. Optional: author, publisher, published_year, isbn, barcode, category, shelf_location, language, total_copies, available_copies."
+                        title="Dari file Excel atau CSV"
+                        description="Sheet pertama Excel (.xlsx) atau CSV. Kolom wajib: title. Opsional: author, publisher, published_year, isbn, barcode, category, shelf_location, language, total_copies, available_copies."
                     />
                     <form onSubmit={submitCsv} className="space-y-4 p-4 sm:p-5">
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="School" required error={csv.errors.school_id}>
+                            <Field label="Sekolah" required error={csv.errors.school_id}>
                                 <Select
                                     value={csv.data.school_id}
                                     onChange={(event) => csv.setData((values) => ({ ...values, school_id: event.target.value, branch_id: '' }))}
@@ -64,9 +64,9 @@ export default function Import({ schools, branches }) {
                                     ))}
                                 </Select>
                             </Field>
-                            <Field label="Branch" error={csv.errors.branch_id}>
+                            <Field label="Cabang" error={csv.errors.branch_id}>
                                 <Select value={csv.data.branch_id} onChange={(event) => csv.setData('branch_id', event.target.value)}>
-                                    <option value="">No specific branch</option>
+                                    <option value="">Tanpa cabang tertentu</option>
                                     {branchesFor(csv.data.school_id).map((branch) => (
                                         <option key={branch.id} value={branch.id}>{branch.name}</option>
                                     ))}
@@ -74,7 +74,7 @@ export default function Import({ schools, branches }) {
                             </Field>
                         </div>
 
-                        <Field label="Excel or CSV file" required error={csv.errors.file} hint="Excel (.xlsx) or CSV (UTF-8, comma separated), maximum 2 MB.">
+                        <Field label="File Excel atau CSV" required error={csv.errors.file} hint="Excel (.xlsx) atau CSV (UTF-8, pemisah koma), maksimal 2 MB.">
                             <input
                                 type="file"
                                 accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
@@ -85,11 +85,11 @@ export default function Import({ schools, branches }) {
 
                         <div className="flex items-center justify-between gap-3">
                             <p className="text-[11px] leading-relaxed text-slate-500">
-                                Duplicate barcode or ISBN rows are skipped, so uploading the same file twice is safe.
+                                Baris dengan barcode atau ISBN yang sama dilewati, jadi mengunggah file yang sama dua kali aman.
                             </p>
                             <button type="submit" disabled={csv.processing || !csv.data.file} className="btn-primary shrink-0">
                                 {csv.processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-                                Import file
+                                Impor file
                             </button>
                         </div>
                     </form>
@@ -97,12 +97,12 @@ export default function Import({ schools, branches }) {
 
                 <Card>
                     <CardHeader
-                        title="From a list of ISBNs"
-                        description="Paste or scan one ISBN per line (up to 50). Details come from the online ISBN lookup."
+                        title="Dari daftar ISBN"
+                        description="Tempel atau pindai satu ISBN per baris (maksimal 50). Detail diambil dari pencarian ISBN online."
                     />
                     <form onSubmit={submitIsbns} className="space-y-4 p-4 sm:p-5">
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="School" required error={isbnForm.errors.school_id}>
+                            <Field label="Sekolah" required error={isbnForm.errors.school_id}>
                                 <Select
                                     value={isbnForm.data.school_id}
                                     onChange={(event) => isbnForm.setData((values) => ({ ...values, school_id: event.target.value, branch_id: '' }))}
@@ -112,9 +112,9 @@ export default function Import({ schools, branches }) {
                                     ))}
                                 </Select>
                             </Field>
-                            <Field label="Branch" error={isbnForm.errors.branch_id}>
+                            <Field label="Cabang" error={isbnForm.errors.branch_id}>
                                 <Select value={isbnForm.data.branch_id} onChange={(event) => isbnForm.setData('branch_id', event.target.value)}>
-                                    <option value="">No specific branch</option>
+                                    <option value="">Tanpa cabang tertentu</option>
                                     {branchesFor(isbnForm.data.school_id).map((branch) => (
                                         <option key={branch.id} value={branch.id}>{branch.name}</option>
                                     ))}
@@ -122,7 +122,7 @@ export default function Import({ schools, branches }) {
                             </Field>
                         </div>
 
-                        <Field label="ISBN list" required error={isbnForm.errors.isbns}>
+                        <Field label="Daftar ISBN" required error={isbnForm.errors.isbns}>
                             <Textarea
                                 rows={6}
                                 value={isbnForm.data.isbns}
@@ -132,7 +132,7 @@ export default function Import({ schools, branches }) {
                             />
                         </Field>
 
-                        <Field label="Copies per title" required error={isbnForm.errors.total_copies}>
+                        <Field label="Eksemplar per judul" required error={isbnForm.errors.total_copies}>
                             <Input
                                 type="number"
                                 min="1"
@@ -144,11 +144,11 @@ export default function Import({ schools, branches }) {
 
                         <div className="flex items-center justify-between gap-3">
                             <p className="text-[11px] leading-relaxed text-slate-500">
-                                ISBNs already in the catalog are skipped. Titles that cannot be found are reported, not created.
+                                ISBN yang sudah ada di katalog dilewati. Judul yang tidak ditemukan dilaporkan, tidak dibuat.
                             </p>
                             <button type="submit" disabled={isbnForm.processing} className="btn-primary shrink-0">
                                 {isbnForm.processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                                Add from ISBN
+                                Tambah dari ISBN
                             </button>
                         </div>
                     </form>

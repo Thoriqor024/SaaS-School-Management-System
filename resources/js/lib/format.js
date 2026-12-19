@@ -95,7 +95,38 @@ const ENUM_LABELS = {
     campus: 'Kampus',
     wing: 'Sayap',
     annex: 'Cabang pembantu',
+    fixed: 'Aset tetap',
+    consumable: 'Habis pakai',
+    bus: 'Bus',
+    minibus: 'Minibus',
+    van: 'Van',
+    car: 'Mobil',
+    minor: 'Ringan',
+    severe: 'Berat',
+    dry_goods: 'Bahan kering',
+    fresh: 'Segar',
+    beverage: 'Minuman',
+    utensil: 'Peralatan',
+    other: 'Lainnya',
+    breakfast: 'Sarapan',
+    lunch: 'Makan siang',
+    snack: 'Camilan',
+    dinner: 'Makan malam',
+    side: 'Pendamping',
+    fruit: 'Buah',
+    drink: 'Minuman',
+    dessert: 'Hidangan penutup',
+    approved: 'Disetujui',
+    student: 'Siswa',
+    employee: 'Pegawai',
+    damaged: 'Rusak',
 };
+
+const LANGUAGE_LABELS = { Indonesian: 'Indonesia', English: 'Inggris', Arabic: 'Arab', Mandarin: 'Mandarin', Other: 'Lainnya' };
+
+export function languageLabel(value) {
+    return LANGUAGE_LABELS[value] ?? value ?? '—';
+}
 
 export function enumLabel(value) {
     if (!value) return '—';

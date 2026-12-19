@@ -18,7 +18,7 @@ import {
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Badge, Card, CardHeader, EmptyState, PageHeader, StatusBadge } from '../../Components/ui';
-import { formatDate, formatNumber } from '../../lib/format';
+import { enumLabel, formatDate, formatNumber } from '../../lib/format';
 import { newIdempotencyKey } from '../../lib/idempotency';
 
 const BarcodeScanner = lazy(() => import('../../Components/BarcodeScanner'));
@@ -172,13 +172,13 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
     };
 
     return (
-        <AppLayout title="Scan & lookup">
+        <AppLayout title="Pindai & cari">
             <PageHeader
-                title="Scan &amp; lookup"
-                description="Scan a book barcode with the camera or a USB scanner, then scan the member card to issue or return it."
+                title="Pindai &amp; cari"
+                description="Pindai barcode buku dengan kamera atau pemindai USB, lalu pindai kartu anggota untuk meminjamkan atau mengembalikan."
             >
                 <Link href="/library/books" className="btn-secondary">
-                    <ArrowLeft className="h-4 w-4" /> Catalog
+                    <ArrowLeft className="h-4 w-4" /> Katalog
                 </Link>
             </PageHeader>
 
@@ -190,14 +190,14 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
                             ref={input}
                             value={value}
                             onChange={(event) => setValue(event.target.value)}
-                            placeholder="Scan or type a book, ISBN, member card or asset code"
+                            placeholder="Pindai atau ketik kode buku, ISBN, kartu anggota, atau aset"
                             className="input pl-9 font-mono text-sm"
                             autoComplete="off"
                         />
                     </div>
                     <div className="flex gap-2">
                         <button type="submit" className="btn-primary">
-                            <Search className="h-4 w-4" /> Look up
+                            <Search className="h-4 w-4" /> Cari
                         </button>
                         <button
                             type="button"
@@ -206,7 +206,7 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
                             aria-pressed={scanning}
                         >
                             {scanning ? <CameraOff className="h-4 w-4" /> : <Camera className="h-4 w-4" />}
-                            {scanning ? 'Stop camera' : 'Scan with camera'}
+                            {scanning ? 'Hentikan kamera' : 'Pindai dengan kamera'}
                         </button>
                     </div>
                 </form>
@@ -215,10 +215,10 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
             {scanning && (
                 <Card className="mt-4 overflow-hidden">
                     <CardHeader
-                        title="Camera scanner"
-                        description="Point the rear camera at the book barcode, the library label or a member card."
+                        title="Pemindai kamera"
+                        description="Arahkan kamera belakang ke barcode buku, label perpustakaan, atau kartu anggota."
                     />
-                    <Suspense fallback={<p className="p-5 text-xs text-slate-500">Loading camera scanner…</p>}>
+                    <Suspense fallback={<p className="p-5 text-xs text-slate-500">Memuat pemindai kamera…</p>}>
                         <BarcodeScanner onDetected={handleDetected} onStop={() => setScanning(false)} />
                     </Suspense>
                 </Card>
@@ -226,14 +226,14 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
 
             {code !== '' && (
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-medium text-slate-500">Scanned code</span>
+                    <span className="text-xs font-medium text-slate-500">Kode dipindai</span>
                     <span className="font-mono text-xs text-slate-800">{code}</span>
                     {isbn ? (
-                        <Badge tone="violet">ISBN barcode · {isbn}</Badge>
+                        <Badge tone="violet">Barcode ISBN · {isbn}</Badge>
                     ) : members.length > 0 ? (
-                        <Badge tone="sky">Member card</Badge>
+                        <Badge tone="sky">Kartu anggota</Badge>
                     ) : (
-                        <Badge tone="slate">Library / asset code</Badge>
+                        <Badge tone="slate">Kode perpustakaan / aset</Badge>
                     )}
                 </div>
             )}
@@ -241,29 +241,29 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
             {canManageBooks && (matchedBook || matchedMember) && (
                 <Card className="mt-4 overflow-hidden">
                     <CardHeader
-                        title="Circulation desk"
-                        description="Repeated submits are safe: the same book and member never create a second loan."
+                        title="Meja sirkulasi"
+                        description="Kirim ulang aman: buku dan anggota yang sama tidak pernah membuat pinjaman kedua."
                         action={
                             <button type="button" onClick={clearSelection} className="btn-ghost btn-sm">
-                                Clear
+                                Bersihkan
                             </button>
                         }
                     />
                     <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-2">
                         <div className="rounded-xl border border-slate-200 p-3.5">
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Book</p>
+                            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Buku</p>
 
                             {matchedBook ? (
                                 <>
                                     <p className="mt-1 text-sm font-semibold text-slate-900">{matchedBook.title}</p>
                                     <p className="text-[11px] text-slate-500">
-                                        {matchedBook.author ?? 'Unknown author'} · <span className="font-mono">{matchedBook.barcode}</span>
+                                        {matchedBook.author ?? 'Penulis tidak diketahui'} · <span className="font-mono">{matchedBook.barcode}</span>
                                     </p>
                                     <div className="mt-2 flex flex-wrap items-center gap-2">
                                         <Badge tone={matchedBook.available_copies > 0 ? 'emerald' : 'rose'}>
-                                            {formatNumber(matchedBook.available_copies)} / {formatNumber(matchedBook.total_copies)} available
+                                            {formatNumber(matchedBook.available_copies)} / {formatNumber(matchedBook.total_copies)} tersedia
                                         </Badge>
-                                        {matchedBook.shelf_location && <Badge tone="slate">Shelf {matchedBook.shelf_location}</Badge>}
+                                        {matchedBook.shelf_location && <Badge tone="slate">Rak {matchedBook.shelf_location}</Badge>}
                                     </div>
 
                                     {books.length > 1 && (
@@ -287,10 +287,10 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
 
                                     <div className="mt-3 border-t border-slate-100 pt-2">
                                         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                            Currently on loan
+                                            Sedang dipinjam
                                         </p>
                                         {activeLoans.length === 0 ? (
-                                            <p className="mt-1 text-[11px] text-slate-500">No active loan for this title.</p>
+                                            <p className="mt-1 text-[11px] text-slate-500">Tidak ada pinjaman aktif untuk judul ini.</p>
                                         ) : (
                                             <ul className="mt-1 divide-y divide-slate-100">
                                                 {activeLoans.map((loan) => (
@@ -298,8 +298,8 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
                                                         <div className="min-w-0">
                                                             <p className="truncate text-xs font-medium text-slate-800">{loan.member}</p>
                                                             <p className="truncate text-[10px] text-slate-500">
-                                                                {loan.member_code} · due {formatDate(loan.due_at)}
-                                                                {loan.overdue ? ' · overdue' : ''}
+                                                                {loan.member_code} · jatuh tempo {formatDate(loan.due_at)}
+                                                                {loan.overdue ? ' · terlambat' : ''}
                                                             </p>
                                                         </div>
                                                         <button
@@ -313,7 +313,7 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
                                                             ) : (
                                                                 <RotateCcw className="h-3.5 w-3.5" />
                                                             )}
-                                                            Return
+                                                            Kembalikan
                                                         </button>
                                                     </li>
                                                 ))}
@@ -323,13 +323,13 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
                                 </>
                             ) : (
                                 <p className="mt-2 text-xs text-slate-500">
-                                    Scan the barcode on the book or its library label to pick a title.
+                                    Pindai barcode pada buku atau label perpustakaannya untuk memilih judul.
                                 </p>
                             )}
                         </div>
 
                         <div className="rounded-xl border border-slate-200 p-3.5">
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Member</p>
+                            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Anggota</p>
 
                             {matchedMember ? (
                                 <>
@@ -342,11 +342,11 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
                                     </div>
                                     <div className="mt-2 flex flex-wrap items-center gap-2">
                                         <Badge tone={matchedMember.active_loans >= matchedMember.max_loans ? 'amber' : 'slate'}>
-                                            {formatNumber(matchedMember.active_loans)} / {formatNumber(matchedMember.max_loans)} loans used
+                                            {formatNumber(matchedMember.active_loans)} / {formatNumber(matchedMember.max_loans)} pinjaman terpakai
                                         </Badge>
                                         {matchedMember.classroom && <Badge tone="slate">{matchedMember.classroom}</Badge>}
                                         {matchedMember.expires_at && (
-                                            <Badge tone={memberExpired ? 'rose' : 'slate'}>Valid until {formatDate(matchedMember.expires_at)}</Badge>
+                                            <Badge tone={memberExpired ? 'rose' : 'slate'}>Berlaku sampai {formatDate(matchedMember.expires_at)}</Badge>
                                         )}
                                     </div>
 
@@ -372,26 +372,26 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
                                     {memberExpired && (
                                         <p className="mt-2 flex items-start gap-1.5 text-[11px] text-rose-600">
                                             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                                            Membership expired — renew it before lending.
+                                            Keanggotaan kedaluwarsa — perpanjang sebelum meminjamkan.
                                         </p>
                                     )}
                                     {matchedMember.status !== 'active' && (
                                         <p className="mt-2 flex items-start gap-1.5 text-[11px] text-rose-600">
                                             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                                            Membership is {matchedMember.status} — lending is blocked.
+                                            Keanggotaan {enumLabel(matchedMember.status)} — peminjaman diblokir.
                                         </p>
                                     )}
                                 </>
                             ) : (
                                 <p className="mt-2 flex items-start gap-1.5 text-xs text-slate-500">
                                     <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-                                    Scan the member card QR, the member code (LIB-…) or a student NISN to choose who is borrowing.
+                                    Pindai QR kartu anggota, kode anggota (LIB-…), atau NISN siswa untuk memilih peminjam.
                                 </p>
                             )}
 
                             <div className="mt-3 border-t border-slate-100 pt-3">
                                 <label htmlFor="due-date" className="label">
-                                    Due date
+                                    Jatuh tempo
                                 </label>
                                 <div className="relative">
                                     <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -412,11 +412,11 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
                                     className="btn-primary mt-3 w-full"
                                 >
                                     {posting ? <Loader2 className="h-4 w-4 animate-spin" /> : <BookCheck className="h-4 w-4" />}
-                                    Issue loan
+                                    Pinjamkan
                                 </button>
 
                                 {matchedBook && matchedBook.available_copies < 1 && (
-                                    <p className="mt-2 text-[11px] text-rose-600">No copies available — return one first.</p>
+                                    <p className="mt-2 text-[11px] text-rose-600">Tidak ada eksemplar tersedia — kembalikan satu dulu.</p>
                                 )}
                                 {errors.book_id && <p className="mt-1 text-[11px] text-rose-600">{errors.book_id}</p>}
                                 {errors.library_member_id && <p className="mt-1 text-[11px] text-rose-600">{errors.library_member_id}</p>}
@@ -428,7 +428,7 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
 
             {code !== '' && !hasResults && members.length === 0 && lookupState.status === 'loading' && (
                 <Card className="mt-4 flex items-center gap-2 p-5 text-xs font-medium text-slate-500">
-                    <Loader2 className="h-4 w-4 animate-spin" /> Looking up ISBN {isbn} online…
+                    <Loader2 className="h-4 w-4 animate-spin" /> Mencari ISBN {isbn} online…
                 </Card>
             )}
 
@@ -436,19 +436,19 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
                 <Card className="mt-4">
                     <EmptyState
                         icon={ScanLine}
-                        title={`No catalog record matches “${code}”`}
+                        title={`Tidak ada catatan katalog yang cocok dengan “${code}”`}
                         description={
                             lookupState.status === 'error'
-                                ? 'The online ISBN lookup is unavailable right now. You can still add the book manually.'
+                                ? 'Pencarian ISBN online sedang tidak tersedia. Anda tetap bisa menambahkan buku secara manual.'
                                 : isbn
-                                  ? 'This ISBN is not in your catalog and no online metadata was found. You can still add it manually.'
-                                  : 'Check the code, or search the catalog for the title.'
+                                  ? 'ISBN ini tidak ada di katalog dan tidak ada metadata online yang ditemukan. Anda tetap bisa menambahkannya secara manual.'
+                                  : 'Periksa kodenya, atau cari judulnya di katalog.'
                         }
                     />
                     {isbn && canManageBooks && (
                         <div className="border-t border-slate-100 p-4">
                             <Link href={`/library/books/create?isbn=${isbn}`} className="btn-primary btn-sm">
-                                <BookPlus className="h-4 w-4" /> Add ISBN {isbn} to the catalog
+                                <BookPlus className="h-4 w-4" /> Tambahkan ISBN {isbn} ke katalog
                             </Link>
                         </div>
                     )}
@@ -457,12 +457,12 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
 
             {books.length === 0 && meta && (
                 <Card className="mt-4 overflow-hidden">
-                    <CardHeader title="Book details found" description={`${meta.source} · ISBN ${meta.isbn}`} />
+                    <CardHeader title="Detail buku ditemukan" description={`${meta.source} · ISBN ${meta.isbn}`} />
                     <div className="flex flex-col gap-4 p-4 sm:flex-row sm:p-5">
                         {meta.cover_url ? (
                             <img
                                 src={meta.cover_url}
-                                alt={`Cover of ${meta.title}`}
+                                alt={`Sampul ${meta.title}`}
                                 className="h-44 w-32 shrink-0 self-start rounded-lg border border-slate-200 bg-slate-50 object-cover"
                                 loading="lazy"
                             />
@@ -474,15 +474,15 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
 
                         <div className="min-w-0 flex-1">
                             <p className="text-base font-semibold text-slate-900">{meta.title}</p>
-                            <p className="mt-0.5 text-xs text-slate-500">{meta.author ?? 'Unknown author'}</p>
+                            <p className="mt-0.5 text-xs text-slate-500">{meta.author ?? 'Penulis tidak diketahui'}</p>
 
                             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
-                                <Detail label="Publisher" value={meta.publisher} />
-                                <Detail label="Year" value={meta.published_year} />
-                                <Detail label="Pages" value={meta.pages} />
+                                <Detail label="Penerbit" value={meta.publisher} />
+                                <Detail label="Tahun" value={meta.published_year} />
+                                <Detail label="Halaman" value={meta.pages} />
                                 <Detail label="ISBN" value={meta.isbn} mono />
                                 {meta.subjects?.length > 0 && (
-                                    <Detail label="Subjects" value={meta.subjects.join(', ')} className="col-span-2" />
+                                    <Detail label="Subjek" value={meta.subjects.join(', ')} className="col-span-2" />
                                 )}
                             </dl>
 
@@ -493,7 +493,7 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {canManageBooks && (
                                     <Link href={`/library/books/create?isbn=${meta.isbn}`} className="btn-primary btn-sm">
-                                        <BookPlus className="h-4 w-4" /> Add to catalog with these details
+                                        <BookPlus className="h-4 w-4" /> Tambahkan ke katalog dengan detail ini
                                     </Link>
                                 )}
                                 <a
@@ -502,7 +502,7 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
                                     rel="noreferrer"
                                     className="btn-secondary btn-sm"
                                 >
-                                    View source record
+                                    Lihat catatan sumber
                                 </a>
                             </div>
                         </div>
@@ -512,7 +512,7 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
 
             {books.length > 0 && (
                 <Card className="mt-4 overflow-hidden">
-                    <CardHeader title="Library books" description={`${books.length} match${books.length === 1 ? '' : 'es'} for ${code}`} />
+                    <CardHeader title="Buku perpustakaan" description={`${books.length} kecocokan untuk ${code}`} />
                     <ul className="divide-y divide-slate-100">
                         {books.map((book) => (
                             <li key={book.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
@@ -523,18 +523,18 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
                                     <div className="min-w-0">
                                         <p className="truncate text-sm font-medium text-slate-800">{book.title}</p>
                                         <p className="truncate text-[11px] text-slate-500">
-                                            {book.author ?? 'Unknown author'} · {book.category ?? 'Uncategorised'} · {book.branch ?? 'No branch'}
+                                            {book.author ?? 'Penulis tidak diketahui'} · {book.category ?? 'Tanpa kategori'} · {book.branch ?? 'Tanpa cabang'}
                                         </p>
                                         <p className="font-mono text-[10px] text-slate-400">
                                             {book.barcode}
                                             {book.isbn ? ` · ISBN ${book.isbn}` : ''}
-                                            {book.shelf_location ? ` · Shelf ${book.shelf_location}` : ''}
+                                            {book.shelf_location ? ` · Rak ${book.shelf_location}` : ''}
                                         </p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2 pl-11 sm:pl-0">
                                     <Badge tone={book.available_copies > 0 ? 'emerald' : 'rose'}>
-                                        {formatNumber(book.available_copies)} / {formatNumber(book.total_copies)} available
+                                        {formatNumber(book.available_copies)} / {formatNumber(book.total_copies)} tersedia
                                     </Badge>
                                     <Link href={`/library/books/${book.id}/label`} className="btn-secondary btn-sm">
                                         Label
@@ -551,7 +551,7 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
 
             {assets.length > 0 && (
                 <Card className="mt-4 overflow-hidden">
-                    <CardHeader title="Assets" description={`${assets.length} match${assets.length === 1 ? '' : 'es'} for ${code}`} />
+                    <CardHeader title="Aset" description={`${assets.length} kecocokan untuk ${code}`} />
                     <ul className="divide-y divide-slate-100">
                         {assets.map((asset) => (
                             <li key={asset.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
@@ -562,7 +562,7 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
                                     <div className="min-w-0">
                                         <p className="truncate text-sm font-medium text-slate-800">{asset.name}</p>
                                         <p className="truncate text-[11px] text-slate-500">
-                                            {asset.category ?? 'Uncategorised'} · {asset.branch ?? 'No branch'} · {formatNumber(asset.quantity)} {asset.unit}
+                                            {asset.category ?? 'Tanpa kategori'} · {asset.branch ?? 'Tanpa cabang'} · {formatNumber(asset.quantity)} {asset.unit}
                                         </p>
                                         <p className="font-mono text-[10px] text-slate-400">{asset.asset_code}</p>
                                     </div>
@@ -583,9 +583,9 @@ export default function Scan({ code, isbn, matched_type: matchedType, books, mem
 
             {code === '' && (
                 <Card className="mt-4 p-5 text-xs leading-relaxed text-slate-500">
-                    Tip: a USB scanner appends Enter, so the field submits automatically and the camera scanner reads the code straight
-                    from the book or the member card. Issuing and returning are safe to repeat — a double scan never duplicates a loan.
-                    Camera scanning requires HTTPS or localhost.
+                    Tips: aplikasi pemindai USB menambahkan Enter, jadi kolom langsung mengirim dan pemindai kamera membaca kode
+                    langsung dari buku atau kartu anggota. Meminjamkan dan mengembalikan aman diulang — pindaian ganda tidak pernah menduplikasi pinjaman.
+                    Pemindaian kamera membutuhkan HTTPS atau localhost.
                 </Card>
             )}
         </AppLayout>

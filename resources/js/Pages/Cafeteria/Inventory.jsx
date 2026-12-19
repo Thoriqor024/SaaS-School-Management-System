@@ -16,7 +16,7 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatDate, formatNumber, titleCase, todayISO } from '../../lib/format';
+import { enumLabel, formatDate, formatNumber, todayISO } from '../../lib/format';
 
 export default function Inventory({ items, schools, branches, filters, categories, counts }) {
     const can = useCan();
@@ -37,17 +37,17 @@ export default function Inventory({ items, schools, branches, filters, categorie
     const columns = [
         {
             key: 'name',
-            label: 'Item',
+            label: 'Bahan',
             render: (item) => (
                 <div>
                     <p className="font-medium text-slate-800">{item.name}</p>
-                    <p className="text-[11px] text-slate-500">{titleCase(item.category)} · {item.supplier ?? 'No supplier'}</p>
+                    <p className="text-[11px] text-slate-500">{enumLabel(item.category)} · {item.supplier ?? 'Tanpa pemasok'}</p>
                 </div>
             ),
         },
         {
             key: 'quantity',
-            label: 'On hand',
+            label: 'Tersedia',
             render: (item) => (
                 <div>
                     <p className={`font-semibold tabular-nums ${item.is_low_stock ? 'text-amber-600' : 'text-slate-800'}`}>
@@ -57,20 +57,20 @@ export default function Inventory({ items, schools, branches, filters, categorie
                 </div>
             ),
         },
-        { key: 'expiry_date', label: 'Expiry', render: (item) => {
+        { key: 'expiry_date', label: 'Kedaluwarsa', render: (item) => {
             const soon = item.expiry_date && new Date(item.expiry_date) <= new Date(Date.now() + 14 * 86400000);
             return <span className={`text-xs ${soon ? 'text-rose-600 font-semibold' : 'text-slate-600'}`}>{formatDate(item.expiry_date)}</span>;
         } },
-        { key: 'last_restocked_at', label: 'Restocked', render: (item) => <span className="text-xs text-slate-500">{formatDate(item.last_restocked_at)}</span> },
-        { key: 'branch', label: 'Branch', render: (item) => <span className="text-xs text-slate-600">{item.branch ?? '—'}</span> },
+        { key: 'last_restocked_at', label: 'Restok terakhir', render: (item) => <span className="text-xs text-slate-500">{formatDate(item.last_restocked_at)}</span> },
+        { key: 'branch', label: 'Cabang', render: (item) => <span className="text-xs text-slate-600">{item.branch ?? '—'}</span> },
         {
             key: 'status',
             label: 'Status',
-            render: (item) => (item.is_low_stock ? <Badge tone="amber">Low stock</Badge> : <Badge tone="emerald">Sufficient</Badge>),
+            render: (item) => (item.is_low_stock ? <Badge tone="amber">Stok menipis</Badge> : <Badge tone="emerald">Cukup</Badge>),
         },
         {
             key: 'actions',
-            label: 'Actions',
+            label: 'Aksi',
             className: 'text-right',
             headerClassName: 'text-right',
             render: (item) => (
@@ -88,7 +88,7 @@ export default function Inventory({ items, schools, branches, filters, categorie
                                 type="button"
                                 onClick={() => setRestocking(item)}
                                 className="rounded-lg p-1.5 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700"
-                                title="Restock"
+                                title="Restok"
                             >
                                 <PackagePlus className="h-4 w-4" />
                             </button>
@@ -101,7 +101,7 @@ export default function Inventory({ items, schools, branches, filters, categorie
                             </button>
                             <button
                                 type="button"
-                                onClick={() => confirmDelete(`/cafeteria/inventory/${item.id}`, `Delete ${item.name} from inventory?`)}
+                                onClick={() => confirmDelete(`/cafeteria/inventory/${item.id}`, `Hapus ${item.name} dari inventaris?`)}
                                 className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
                             >
                                 <Trash2 className="h-4 w-4" />
@@ -114,24 +114,24 @@ export default function Inventory({ items, schools, branches, filters, categorie
     ];
 
     return (
-        <AppLayout title="Kitchen inventory">
-            <PageHeader title="Cafeteria inventory" description="Dry goods, fresh produce, beverages and utensils with expiry tracking.">
+        <AppLayout title="Inventaris dapur">
+            <PageHeader title="Inventaris kafetaria" description="Bahan kering, hasil segar, minuman, dan peralatan dengan pelacakan kedaluwarsa.">
                 {can('cafeteria.manage') && (
                     <button type="button" onClick={() => setEditing('new')} className="btn-primary">
-                        <Plus className="h-4 w-4" /> Add item
+                        <Plus className="h-4 w-4" /> Tambah bahan
                     </button>
                 )}
             </PageHeader>
 
             <div className="mb-4 grid grid-cols-3 gap-3">
-                <Tile label="Items tracked" value={counts.total} icon={Package} />
-                <Tile label="Below minimum" value={counts.low_stock} icon={AlertTriangle} tone="amber" />
-                <Tile label="Expiring soon" value={counts.expiring} icon={Package} tone="rose" />
+                <Tile label="Bahan tercatat" value={counts.total} icon={Package} />
+                <Tile label="Di bawah minimum" value={counts.low_stock} icon={AlertTriangle} tone="amber" />
+                <Tile label="Segera kedaluwarsa" value={counts.expiring} icon={Package} tone="rose" />
             </div>
 
             <Card className="overflow-hidden">
                 <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row">
-                    <SearchInput value={search} onChange={setSearch} placeholder="Search supplies…" className="sm:max-w-xs" />
+                    <SearchInput value={search} onChange={setSearch} placeholder="Cari bahan…" className="sm:max-w-xs" />
                     <Select
                         value={category}
                         onChange={(event) => {
@@ -140,9 +140,9 @@ export default function Inventory({ items, schools, branches, filters, categorie
                         }}
                         className="sm:max-w-[13rem]"
                     >
-                        <option value="">All categories</option>
+                        <option value="">Semua kategori</option>
                         {categories.map((item) => (
-                            <option key={item} value={item}>{titleCase(item)}</option>
+                            <option key={item} value={item}>{enumLabel(item)}</option>
                         ))}
                     </Select>
                 </div>
@@ -150,7 +150,7 @@ export default function Inventory({ items, schools, branches, filters, categorie
                 <DataTable
                     columns={columns}
                     rows={filtered}
-                    empty={<EmptyState icon={Package} title="No inventory items" description="Add kitchen supplies to track stock levels." />}
+                    empty={<EmptyState icon={Package} title="Belum ada bahan inventaris" description="Tambah bahan dapur untuk melacak stok." />}
                 />
             </Card>
 
@@ -217,53 +217,53 @@ function ItemModal({ item, schools, branches, categories, onClose }) {
         <Modal
             open
             onClose={onClose}
-            title={isEdit ? `Edit ${item.name}` : 'Add inventory item'}
+            title={isEdit ? `Ubah ${item.name}` : 'Tambah bahan inventaris'}
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={onClose} className="btn-secondary">Batal</button>
                     <button type="submit" form="item-form" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                        {isEdit ? 'Save changes' : 'Add item'}
+                        {isEdit ? 'Simpan perubahan' : 'Tambah bahan'}
                     </button>
                 </div>
             }
         >
             <form id="item-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-                <Field label="Item name" required error={errors.name} className="sm:col-span-2">
+                <Field label="Nama bahan" required error={errors.name} className="sm:col-span-2">
                     <Input value={data.name} onChange={(e) => setData('name', e.target.value)} required />
                 </Field>
-                <Field label="Category" required error={errors.category}>
+                <Field label="Kategori" required error={errors.category}>
                     <Select value={data.category} onChange={(e) => setData('category', e.target.value)}>
                         {categories.map((category) => (
-                            <option key={category} value={category}>{titleCase(category)}</option>
+                            <option key={category} value={category}>{enumLabel(category)}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Unit" required error={errors.unit}>
-                    <Input value={data.unit} onChange={(e) => setData('unit', e.target.value)} placeholder="kg / liter / box" />
+                <Field label="Satuan" required error={errors.unit}>
+                    <Input value={data.unit} onChange={(e) => setData('unit', e.target.value)} placeholder="kg / liter / kotak" />
                 </Field>
-                <Field label="Quantity" required error={errors.quantity}>
+                <Field label="Jumlah" required error={errors.quantity}>
                     <Input type="number" step="0.01" min="0" value={data.quantity} onChange={(e) => setData('quantity', e.target.value)} />
                 </Field>
-                <Field label="Minimum quantity" required error={errors.min_quantity}>
+                <Field label="Jumlah minimum" required error={errors.min_quantity}>
                     <Input type="number" step="0.01" min="0" value={data.min_quantity} onChange={(e) => setData('min_quantity', e.target.value)} />
                 </Field>
-                <Field label="Supplier" error={errors.supplier}>
+                <Field label="Pemasok" error={errors.supplier}>
                     <Input value={data.supplier} onChange={(e) => setData('supplier', e.target.value)} />
                 </Field>
-                <Field label="Expiry date" error={errors.expiry_date}>
+                <Field label="Tanggal kedaluwarsa" error={errors.expiry_date}>
                     <Input type="date" value={data.expiry_date} onChange={(e) => setData('expiry_date', e.target.value)} />
                 </Field>
-                <Field label="School" required error={errors.school_id}>
+                <Field label="Sekolah" required error={errors.school_id}>
                     <Select value={data.school_id} onChange={(e) => setData((values) => ({ ...values, school_id: e.target.value, branch_id: '' }))}>
                         {schools.map((school) => (
                             <option key={school.id} value={school.id}>{school.name}</option>
                         ))}
                     </Select>
                 </Field>
-                <Field label="Branch" error={errors.branch_id}>
+                <Field label="Cabang" error={errors.branch_id}>
                     <Select value={data.branch_id} onChange={(e) => setData('branch_id', e.target.value)}>
-                        <option value="">No specific branch</option>
+                        <option value="">Tanpa cabang tertentu</option>
                         {visibleBranches.map((branch) => (
                             <option key={branch.id} value={branch.id}>{branch.name}</option>
                         ))}
@@ -292,29 +292,29 @@ function RestockModal({ item, onClose }) {
             open
             onClose={onClose}
             size="max-w-md"
-            title={`Restock ${item.name}`}
-            description={`Current stock: ${item.quantity} ${item.unit}`}
+            title={`Restok ${item.name}`}
+            description={`Stok saat ini: ${item.quantity} ${item.unit}`}
             footer={
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="btn-secondary">Cancel</button>
+                    <button type="button" onClick={onClose} className="btn-secondary">Batal</button>
                     <button type="submit" form="restock-form" disabled={processing} className="btn-primary">
                         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <PackagePlus className="h-4 w-4" />}
-                        Add stock
+                        Tambah stok
                     </button>
                 </div>
             }
         >
             <form id="restock-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-                <Field label={`Quantity received (${item.unit})`} required error={errors.quantity}>
+                <Field label={`Jumlah diterima (${item.unit})`} required error={errors.quantity}>
                     <Input type="number" step="0.01" min="0.01" value={data.quantity} onChange={(e) => setData('quantity', e.target.value)} />
                 </Field>
-                <Field label="Date" error={errors.movement_date}>
+                <Field label="Tanggal" error={errors.movement_date}>
                     <Input type="date" value={data.movement_date} onChange={(e) => setData('movement_date', e.target.value)} />
                 </Field>
-                <Field label="Reference" error={errors.reference}>
+                <Field label="Referensi" error={errors.reference}>
                     <Input value={data.reference} onChange={(e) => setData('reference', e.target.value)} placeholder="Nota / surat jalan" />
                 </Field>
-                <Field label="Note" error={errors.note}>
+                <Field label="Catatan" error={errors.note}>
                     <Input value={data.note} onChange={(e) => setData('note', e.target.value)} />
                 </Field>
             </form>
