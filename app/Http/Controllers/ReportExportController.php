@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Csv;
 use App\Support\ReportData;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -31,65 +32,65 @@ class ReportExportController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel opens it correctly.
 
-            fputcsv($out, ['Laporan lintas modul SiswaHub']);
-            fputcsv($out, ['Dibuat', $data['generatedAt']]);
-            fputcsv($out, ['Cakupan', $data['context']['school'] ?? 'Semua sekolah']);
-            fputcsv($out, []);
+            Csv::write($out, ['Laporan lintas modul SiswaHub']);
+            Csv::write($out, ['Dibuat', $data['generatedAt']]);
+            Csv::write($out, ['Cakupan', $data['context']['school'] ?? 'Semua sekolah']);
+            Csv::write($out, []);
 
-            fputcsv($out, ['Metrik ringkasan', 'Nilai']);
+            Csv::write($out, ['Metrik ringkasan', 'Nilai']);
             foreach ($data['summary'] as $key => $value) {
-                fputcsv($out, [ucwords(str_replace('_', ' ', $key)), $value]);
+                Csv::write($out, [ucwords(str_replace('_', ' ', $key)), $value]);
             }
-            fputcsv($out, []);
+            Csv::write($out, []);
 
-            fputcsv($out, ['Sekolah', 'Kode', 'Siswa aktif', 'Pegawai aktif', 'Unit aset', 'Eksemplar buku']);
+            Csv::write($out, ['Sekolah', 'Kode', 'Siswa aktif', 'Pegawai aktif', 'Unit aset', 'Eksemplar buku']);
             foreach ($data['schoolRows'] as $row) {
-                fputcsv($out, [$row['name'], $row['code'], $row['students'], $row['employees'], $row['assets'], $row['books']]);
+                Csv::write($out, [$row['name'], $row['code'], $row['students'], $row['employees'], $row['assets'], $row['books']]);
             }
-            fputcsv($out, []);
+            Csv::write($out, []);
 
-            fputcsv($out, ['Siswa per tingkat', 'Total']);
+            Csv::write($out, ['Siswa per tingkat', 'Total']);
             foreach ($data['byGrade'] as $row) {
-                fputcsv($out, [$row['label'], $row['value']]);
+                Csv::write($out, [$row['label'], $row['value']]);
             }
-            fputcsv($out, []);
+            Csv::write($out, []);
 
-            fputcsv($out, ['Pegawai per jenis', 'Total']);
+            Csv::write($out, ['Pegawai per jenis', 'Total']);
             foreach ($data['employeesByType'] as $row) {
-                fputcsv($out, [$row['label'], $row['value']]);
+                Csv::write($out, [$row['label'], $row['value']]);
             }
-            fputcsv($out, []);
+            Csv::write($out, []);
 
 
-            fputcsv($out, ['Presensi 7 hari terakhir', 'Hadir', 'Terlambat', 'Sakit / izin']);
+            Csv::write($out, ['Presensi 7 hari terakhir', 'Hadir', 'Terlambat', 'Sakit / izin']);
             foreach ($data['attendanceTrend'] as $row) {
-                fputcsv($out, [$row['date'], $row['present'], $row['late'], $row['leave']]);
+                Csv::write($out, [$row['date'], $row['present'], $row['late'], $row['leave']]);
             }
-            fputcsv($out, []);
+            Csv::write($out, []);
 
-            fputcsv($out, ['Presensi per status (30 hari)', 'Total']);
+            Csv::write($out, ['Presensi per status (30 hari)', 'Total']);
             foreach ($data['attendanceByStatus'] as $row) {
-                fputcsv($out, [$row['label'], $row['value']]);
+                Csv::write($out, [$row['label'], $row['value']]);
             }
-            fputcsv($out, []);
+            Csv::write($out, []);
 
-            fputcsv($out, ['Disposisi klinik', 'Kunjungan']);
+            Csv::write($out, ['Disposisi klinik', 'Kunjungan']);
             foreach ($data['clinicByDisposition'] as $row) {
-                fputcsv($out, [$row['label'], $row['value']]);
+                Csv::write($out, [$row['label'], $row['value']]);
             }
-            fputcsv($out, []);
+            Csv::write($out, []);
 
-            fputcsv($out, ['Keluhan klinik terbanyak', 'Kunjungan']);
+            Csv::write($out, ['Keluhan klinik terbanyak', 'Kunjungan']);
             foreach ($data['topComplaints'] as $row) {
-                fputcsv($out, [$row['label'], $row['value']]);
+                Csv::write($out, [$row['label'], $row['value']]);
             }
-            fputcsv($out, []);
+            Csv::write($out, []);
 
-            fputcsv($out, ['Mutasi stok dapur', 'Nilai']);
-            fputcsv($out, ['Stok masuk', $data['cafeteriaStock']['stock_in']]);
-            fputcsv($out, ['Stok keluar', $data['cafeteriaStock']['stock_out']]);
-            fputcsv($out, ['Selisih opname', $data['cafeteriaStock']['opname_variance']]);
-            fputcsv($out, ['Jumlah opname', $data['cafeteriaStock']['opname_count']]);
+            Csv::write($out, ['Mutasi stok dapur', 'Nilai']);
+            Csv::write($out, ['Stok masuk', $data['cafeteriaStock']['stock_in']]);
+            Csv::write($out, ['Stok keluar', $data['cafeteriaStock']['stock_out']]);
+            Csv::write($out, ['Selisih opname', $data['cafeteriaStock']['opname_variance']]);
+            Csv::write($out, ['Jumlah opname', $data['cafeteriaStock']['opname_count']]);
 
             fclose($out);
         }, "siswahub-report-{$stamp}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);

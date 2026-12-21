@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\LibraryMember;
 use App\Models\LibraryVisit;
+use App\Support\Csv;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -201,15 +202,15 @@ class LibraryVisitController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
 
-            fputcsv($out, ['Kunjungan perpustakaan']);
-            fputcsv($out, ['Period', $from->toDateString().' to '.$to->toDateString()]);
-            fputcsv($out, ['Total visits', $counts['total']]);
-            fputcsv($out, ['Unique members', $counts['unique_members']]);
-            fputcsv($out, []);
+            Csv::write($out, ['Kunjungan perpustakaan']);
+            Csv::write($out, ['Period', $from->toDateString().' to '.$to->toDateString()]);
+            Csv::write($out, ['Total visits', $counts['total']]);
+            Csv::write($out, ['Unique members', $counts['unique_members']]);
+            Csv::write($out, []);
 
-            fputcsv($out, ['Waktu', 'Kode anggota', 'Nama', 'Tipe', 'Kelas', 'Tujuan', 'Catatan', 'Dicatat oleh']);
+            Csv::write($out, ['Waktu', 'Kode anggota', 'Nama', 'Tipe', 'Kelas', 'Tujuan', 'Catatan', 'Dicatat oleh']);
             foreach ($rows as $row) {
-                fputcsv($out, [
+                Csv::write($out, [
                     $row['visited_at'],
                     $row['member_code'],
                     $row['name'],

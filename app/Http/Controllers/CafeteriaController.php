@@ -6,6 +6,7 @@ use App\Models\CafeteriaInventoryItem;
 use App\Models\CafeteriaMenu;
 use App\Models\CafeteriaStockMovement;
 use App\Models\MealLog;
+use App\Support\Csv;
 use App\Support\OptionLists;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -348,24 +349,24 @@ class CafeteriaController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel opens it correctly.
 
-            fputcsv($out, ['Kartu stok dapur', $data['item']['name']]);
-            fputcsv($out, ['Satuan', $data['item']['unit']]);
-            fputcsv($out, ['Periode', $data['filters']['from'].' s.d. '.$data['filters']['to']]);
-            fputcsv($out, []);
+            Csv::write($out, ['Kartu stok dapur', $data['item']['name']]);
+            Csv::write($out, ['Satuan', $data['item']['unit']]);
+            Csv::write($out, ['Periode', $data['filters']['from'].' s.d. '.$data['filters']['to']]);
+            Csv::write($out, []);
 
-            fputcsv($out, ['Stok Awal', 'Stok Masuk', 'Stok Keluar', 'Stok Akhir (Opname)', 'Selisih (Varians)']);
-            fputcsv($out, [
+            Csv::write($out, ['Stok Awal', 'Stok Masuk', 'Stok Keluar', 'Stok Akhir (Opname)', 'Selisih (Varians)']);
+            Csv::write($out, [
                 $data['summary']['opening'],
                 $data['summary']['stock_in'],
                 $data['summary']['stock_out'],
                 $data['summary']['end_stock'] ?? '—',
                 $data['summary']['variance'] ?? '—',
             ]);
-            fputcsv($out, []);
+            Csv::write($out, []);
 
-            fputcsv($out, ['Tanggal', 'Jenis', 'Masuk', 'Keluar', 'Saldo', 'Varians', 'Alasan', 'Referensi', 'Catatan', 'Dicatat oleh']);
+            Csv::write($out, ['Tanggal', 'Jenis', 'Masuk', 'Keluar', 'Saldo', 'Varians', 'Alasan', 'Referensi', 'Catatan', 'Dicatat oleh']);
             foreach ($data['movements'] as $movement) {
-                fputcsv($out, [
+                Csv::write($out, [
                     $movement['movement_date'],
                     $movement['type'],
                     $movement['quantity_in'],

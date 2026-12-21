@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Support\Csv;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -55,9 +56,9 @@ class ActivityLogController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel opens it correctly.
 
-            fputcsv($out, ['Waktu', 'Pengguna', 'Email', 'Aksi', 'Metode', 'URL', 'Objek', 'ID objek', 'IP', 'Properti']);
+            Csv::write($out, ['Waktu', 'Pengguna', 'Email', 'Aksi', 'Metode', 'URL', 'Objek', 'ID objek', 'IP', 'Properti']);
             foreach ($logs as $log) {
-                fputcsv($out, [
+                Csv::write($out, [
                     $log->created_at?->toDateTimeString(),
                     $log->user?->name ?? 'Sistem',
                     $log->user?->email,

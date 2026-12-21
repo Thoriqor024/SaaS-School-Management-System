@@ -431,8 +431,8 @@ class BookController extends Controller
     {
         return response()->streamDownload(function () {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['title', 'author', 'publisher', 'published_year', 'isbn', 'barcode', 'category', 'shelf_location', 'language', 'total_copies', 'available_copies'], ',', '"', '');
-            fputcsv($out, ['Contoh Buku', 'Nama Penulis', 'Penerbit', 2024, '9786020000000', '', 'Fiction', 'A-01', 'Indonesian', 3, 3], ',', '"', '');
+            \App\Support\Csv::write($out, ['title', 'author', 'publisher', 'published_year', 'isbn', 'barcode', 'category', 'shelf_location', 'language', 'total_copies', 'available_copies'], ',', '"', '');
+            \App\Support\Csv::write($out, ['Contoh Buku', 'Nama Penulis', 'Penerbit', 2024, '9786020000000', '', 'Fiction', 'A-01', 'Indonesian', 3, 3], ',', '"', '');
             fclose($out);
         }, 'library-books-template.csv', ['Content-Type' => 'text/csv']);
     }
