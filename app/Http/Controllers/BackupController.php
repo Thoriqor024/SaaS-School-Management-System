@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Support\BackupService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -15,7 +16,7 @@ class BackupController extends Controller
     {
         return Inertia::render('Settings/Backup', [
             'backups' => $backups->backups(),
-            'retention' => 7,
+            'retention' => BackupService::RETENTION,
             'canRestore' => $request->user()->isSuperAdmin(),
         ]);
     }
@@ -58,9 +59,16 @@ class BackupController extends Controller
             'backup.max' => 'Ukuran file backup maksimal 200 MB.',
         ]);
 
+        $lock = Cache::lock('backup:restore', 300);
+        if (! $lock->get()) {
+            return back()->with('error', 'Pemulihan lain sedang berjalan. Coba lagi beberapa saat.');
+        }
+
         $file = $request->file('backup');
         $temporary = tempnam(sys_get_temp_dir(), 'siswahub-restore-');
         if ($temporary === false) {
+            $lock->release();
+
             return back()->with('error', 'File sementara untuk pemulihan tidak dapat dibuat.');
         }
 
@@ -71,14 +79,22 @@ class BackupController extends Controller
                 return back()->with('error', 'File backup gagal disalin.');
             }
 
+            // Validate the archive before making the safety backup and touching data.
+            $backups->inspect($target);
+
+            $safety = $backups->create();
             $result = $backups->restore($target);
         } catch (\Throwable $e) {
             return back()->with('error', 'Pemulihan gagal: '.$e->getMessage());
         } finally {
             @unlink($temporary);
             @unlink($temporary.'.zip');
+            $lock->release();
         }
 
-        return back()->with('success', 'Data dipulihkan: '.$result['tables'].' tabel dan '.$result['photos'].' foto.');
+        return back()->with(
+            'success',
+            'Data dipulihkan: '.$result['tables'].' tabel dan '.$result['photos'].' foto. Backup pengaman '.$safety['name'].' dibuat sebelum pemulihan.'
+        );
     }
 }

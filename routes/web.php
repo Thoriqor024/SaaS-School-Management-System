@@ -295,7 +295,7 @@ Route::delete('/clinic/facilities/{facility}', [ClinicController::class, 'destro
     Route::post('/settings/backup', [BackupController::class, 'store'])->name('settings.backup.store')->middleware('permission:users.manage');
     Route::get('/settings/backup/{name}/download', [BackupController::class, 'download'])->name('settings.backup.download')->middleware('permission:users.manage');
     Route::delete('/settings/backup/{name}', [BackupController::class, 'destroy'])->name('settings.backup.destroy')->middleware('permission:users.manage');
-    Route::post('/settings/backup/restore', [BackupController::class, 'restore'])->name('settings.backup.restore')->middleware('permission:users.manage');
+    Route::post('/settings/backup/restore', [BackupController::class, 'restore'])->name('settings.backup.restore')->middleware(['permission:users.manage', 'throttle:3,10']);
     // Presensi. Every included account records its own attendance only.
     Route::get('/attendance/me', [AttendanceController::class, 'me'])->name('attendance.me');
     Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn'])->name('attendance.check-in');

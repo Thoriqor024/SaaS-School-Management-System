@@ -11,13 +11,14 @@ Built with **Laravel 11 · Inertia.js · React 18 · Tailwind CSS 3 · SQLite/My
 | Area | Capabilities |
 | --- | --- |
 | **Global identity (HRD)** | Students with guardian profiles, teachers/staff/general employees, UUID keys, RBAC, school + branch scoping |
-| **Assets & inventory** | Categories, fixed assets and consumables, quantity, condition, status, location, assigned employee, branch |
+| **Assets & inventory** | Categories, fixed assets and consumables, quantity, condition, status, location, assigned employee, branch, maintenance history, straight-line depreciation |
 | **Transport** | Fleet records (plate, capacity, tax/insurance, driver assignment) |
 | **Library** | Book catalog with barcode field, categories, student/staff memberships with loan limits, issue/return circulation, overdue tracking, printable Code 128 + QR labels and a scanner lookup page |
-| **Clinic** | Visit log with vitals and disposition, allergy/chronic-condition medical records, medicine stock with dispensing that decrements stock |
+| **Clinic** | Visit log with vitals and disposition, allergy/chronic-condition medical records, medicine stock with dispensing that decrements stock, immunizations with due-date reminders |
 | **Mess / cafeteria** | Daily menus with menu items, kitchen inventory with restock + expiry, meal logs per branch and 7-day trend |
 | **Dashboard & reports** | Headcount cards, inventory condition, clinic visits, library activity, per-school breakdown, cross-module report page with print, CSV and PDF export |
 | **Profiles** | Photo upload for students and employees (public disk, remove/replace), with initials fallback |
+| **Audit, alerts & backups** | Activity log with filters, detail, CSV export and 90-day pruning; daily in-app alerts for low stock, expiring items, overdue loans and due immunizations; daily zip backup with manual download and guarded restore |
 
 **Intentionally excluded:** fee collection, invoicing, accounting/payroll and dormitory allocation. Those remain in the legacy systems and integrate with this platform through the integration API (students and employees support writes; operational modules are read-only).
 
@@ -104,6 +105,15 @@ The login screen has one-click buttons for the first four accounts.
 
 To reset: `php artisan migrate:fresh --seed`
 
+## Backup & restore
+
+- `php artisan backup:create` writes a zip archive (database rows, uploaded photos, manifest) to `storage/app/private/backups` and keeps the newest 7 archives. The scheduler runs it daily at 00:30.
+- **Settings → Backup data** (`/settings/backup`, permission `users.manage`) lists backups and can create, download and delete them. Restoring is limited to super admins.
+- A restore first validates the archive (manifest, table names, row shape, entry and size limits) and then writes a safety backup of the current data automatically. If the restore fails, the database transaction rolls back and the safety backup stays available.
+- Restores are limited to 3 attempts per 10 minutes and use a cache lock so two restores cannot run at the same time.
+- Only application data tables are backed up and restored. Framework runtime tables (`migrations`, `sessions`, `cache`, `jobs`, `password_reset_tokens`) are skipped, so logins and the migration state stay intact.
+- Works on SQLite, MySQL and PostgreSQL. Rows are restored parent-first/child-first so foreign keys stay valid, and boolean values are encoded as `t`/`f` for PostgreSQL. PostgreSQL restores do not use `SET CONSTRAINTS` or `session_replication_role`, so no superuser rights are needed.
+
 ## Role-based access control
 
 Roles and permissions are stored in the database (`roles`, `permissions`, pivot tables) and editable at **Access → Roles & permissions**. Every route is protected by the `permission` middleware (`students.view`, `assets.manage`, `clinic.view`, …). Super Admin bypasses checks. New accounts are created at **Access → Login accounts**; staff records themselves stay in the employee module.
@@ -182,7 +192,10 @@ routes/api.php                Integration API routes
 ```bash
 php artisan migrate:fresh --seed   # rebuild demo data
 php artisan route:list             # inspect modules and permissions
-php artisan test                   # 18 feature tests / 300 assertions (in-memory SQLite)
+php artisan test                   # full feature suite (in-memory SQLite)
+php artisan alerts:generate        # generate low-stock, expiry, overdue and immunization alerts
+php artisan activity:prune         # delete activity logs older than 90 days (--days=N)
+php artisan backup:create          # create a backup zip and keep the newest 7 (--keep=N)
 npm run dev                        # Vite hot reload (run alongside php artisan serve)
 npm run build                      # compile assets for production
 ```
@@ -194,6 +207,7 @@ npm run build                      # compile assets for production
 - Library books and assets each have a printable label (**Print label** icon in the list, or **Library → Scan**) with a Code 128 barcode and a QR code. `Library → Scan` accepts scanner input and finds the matching book or asset; book barcodes are generated automatically (`BK-XXXXXXXX`) when left empty.
 - Reports can be downloaded as CSV (Excel-friendly UTF-8) or PDF from the report page; both share the same aggregation as the on-screen page.
 - Photos live on the `public` disk under `/storage/photos/...`; run `php artisan storage:link` after cloning.
+- Daily backups include the database rows and uploaded photos. On Render attach a persistent disk (or use S3) so `storage/app/private/backups` and uploaded photos survive redeploys.
 - Asset codes and employee numbers are unique identifiers intended for physical labels and legacy reconciliation.
 
 ## Deploy to Render
@@ -220,11 +234,17 @@ The suite in `tests/Feature` is the permanent version of the module audit:
 
 | File | Covers |
 | --- | --- |
-| `PageAccessTest` | Every page of every module renders (43 URLs) |
+| `PageAccessTest` | Every page of every module renders |
 | `ModuleCrudTest` | Create → update → delete for schools, branches, students, employees, accounts, roles, assets, vehicles, books, categories, members, loans, medicine, visits, dispense, records, menus, inventory, restock, meal logs |
 | `CrossModuleTest` | New student reaches reports, loans change stock and the student profile, clinic dispense changes medicine stock |
 | `TenancyTest` | School admin cannot read/write another school, role edits and school creation are super-admin only, teacher is read-only, non-super-admin without a school sees nothing |
 | `ApiTest` | Every read endpoint, key enforcement (401/503), student + employee create/update/delete, validation (422) |
 | `MediaExportTest` | Photo upload/remove, label generation, scan lookup, CSV + PDF export |
+| `BackupTest` | Backup creation, safety backup before restore, restore success/failure rollback, retention, lock, rate limit, PostgreSQL helpers |
+| `ActivityLogScopingTest` | School scoping, filters, CSV export, activity log pruning |
+| `ImmunizationAlertTest` | Due-dose alerts, deduplication, follow-up doses, school scope |
+| `AssetMaintenanceTest` | Maintenance CRUD, depreciation summary, validation and school scope |
+
+Feature tests run in CI (`.github/workflows/ci.yml`) on every push to `main` and pull request: `php artisan test` plus `npm run build`.
 
 `phpunit.xml` points the suite at an in-memory SQLite database, so it never touches the demo data.

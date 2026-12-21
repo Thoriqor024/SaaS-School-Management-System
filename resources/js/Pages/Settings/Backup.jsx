@@ -30,7 +30,7 @@ export default function Backup({ backups = [], retention = 7, canRestore = false
     const restore = (event) => {
         event.preventDefault();
         if (!data.backup) return;
-        if (!window.confirm('Pulihkan data dari file backup ini? Semua data saat ini akan diganti.')) return;
+        if (!window.confirm('Pulihkan data dari file backup ini? Backup pengaman dibuat otomatis, lalu semua data aplikasi saat ini diganti.')) return;
 
         post('/settings/backup/restore', {
             forceFormData: true,
@@ -89,7 +89,7 @@ export default function Backup({ backups = [], retention = 7, canRestore = false
 
             <Alert tone="brand">
                 Backup otomatis dibuat setiap hari. {retention} backup terbaru disimpan, backup lebih lama dihapus otomatis.
-                Pemulihan hanya dapat dilakukan oleh super admin.
+                Pemulihan hanya dapat dilakukan oleh super admin, dibatasi 3 kali per 10 menit, dan selalu membuat backup pengaman lebih dulu.
             </Alert>
 
             <Card className="mt-4 overflow-hidden">
@@ -105,7 +105,9 @@ export default function Backup({ backups = [], retention = 7, canRestore = false
                     <form onSubmit={restore} className="space-y-4">
                         <div>
                             <h2 className="text-sm font-semibold text-slate-900">Pulihkan dari file backup</h2>
-                            <p className="mt-1 text-xs text-slate-500">Unggah arsip .zip hasil backup. Data saat ini akan diganti dengan isi backup.</p>
+                            <p className="mt-1 text-xs text-slate-500">
+                                Unggah arsip .zip hasil backup. Data aplikasi saat ini akan diganti dengan isi backup. Sesi login, antrean, dan data migrasi tidak ikut dipulihkan.
+                            </p>
                         </div>
                         <Field label="File backup (.zip)" required error={errors.backup}>
                             <Input type="file" accept=".zip,application/zip" onChange={(event) => setData('backup', event.target.files?.[0] ?? null)} />
