@@ -78,22 +78,24 @@ export default function EmployeeShow({ employee, visits, attendance = [] }) {
                 </Card>
 
                 <div className="space-y-4">
-                    <Card>
-                        <CardHeader title="Peringatan medis" />
-                        <div className="space-y-2 px-4 py-4 text-sm sm:px-5">
-                            {record ? (
-                                <>
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Alergi</p>
-                                    <p className="text-slate-700">{record.allergies || 'Tidak ada catatan'}</p>
-                                    <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Penyakit kronis</p>
-                                    <p className="text-slate-700">{record.chronic_conditions || 'Tidak ada catatan'}</p>
-                                    <p className="mt-2 text-[11px] text-slate-400">Pemeriksaan terakhir {formatDate(record.last_checkup_at)}</p>
-                                </>
-                            ) : (
-                                <p className="text-xs text-slate-500">Belum ada rekam medis.</p>
-                            )}
-                        </div>
-                    </Card>
+                    {can('clinic.manage') && (
+                        <Card>
+                            <CardHeader title="Peringatan medis" />
+                            <div className="space-y-2 px-4 py-4 text-sm sm:px-5">
+                                {record ? (
+                                    <>
+                                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Alergi</p>
+                                        <p className="text-slate-700">{record.allergies || 'Tidak ada catatan'}</p>
+                                        <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Penyakit kronis</p>
+                                        <p className="text-slate-700">{record.chronic_conditions || 'Tidak ada catatan'}</p>
+                                        <p className="mt-2 text-[11px] text-slate-400">Pemeriksaan terakhir {formatDate(record.last_checkup_at)}</p>
+                                    </>
+                                ) : (
+                                    <p className="text-xs text-slate-500">Belum ada rekam medis.</p>
+                                )}
+                            </div>
+                        </Card>
+                    )}
 
 
                     {employee.login_account && (
@@ -144,26 +146,29 @@ export default function EmployeeShow({ employee, visits, attendance = [] }) {
                 </Card>
             )}
 
-            <Card className="mt-4">
-                <CardHeader title="Kunjungan klinik terbaru" description="Lima kunjungan terbaru untuk pegawai ini." />
-                {visits.length === 0 ? (
-                    <EmptyState icon={HeartPulse} title="Belum ada kunjungan klinik" />
-                ) : (
-                    <ul className="divide-y divide-slate-100">
-                        {visits.map((visit) => (
-                            <li key={visit.id} className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5">
-                                <div>
-
-                                    <p className="text-sm font-medium text-slate-800">{visit.complaint}</p>
-                                    <p className="text-xs text-slate-500">{visit.diagnosis || 'Belum ada diagnosis'}</p>
-                                    <p className="mt-0.5 text-[11px] text-slate-400">{formatDateTime(visit.visit_date)}</p>
-                                </div>
-                                <StatusBadge value={visit.disposition} />
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </Card>
+            {can('clinic.view') && (
+                <Card className="mt-4">
+                    <CardHeader title="Kunjungan klinik terbaru" description="Lima kunjungan terbaru untuk pegawai ini." />
+                    {visits.length === 0 ? (
+                        <EmptyState icon={HeartPulse} title="Belum ada kunjungan klinik" />
+                    ) : (
+                        <ul className="divide-y divide-slate-100">
+                            {visits.map((visit) => (
+                                <li key={visit.id} className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5">
+                                    <div>
+                                        <p className="text-sm font-medium text-slate-800">{visit.complaint || 'Kunjungan klinik'}</p>
+                                        {visit.diagnosis && (
+                                            <p className="text-xs text-slate-500">{visit.diagnosis}</p>
+                                        )}
+                                        <p className="mt-0.5 text-[11px] text-slate-400">{formatDateTime(visit.visit_date)}</p>
+                                    </div>
+                                    <StatusBadge value={visit.disposition} />
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </Card>
+            )}
         </AppLayout>
     );
 }

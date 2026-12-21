@@ -34,13 +34,38 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StaffReportController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TransportVehicleController;
+use App\Models\ClinicReferral;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
-// Serve uploaded files from the public disk. A missing `storage:link` symlink
-// on the host would otherwise make every uploaded image fail to load.
-Route::get('/media/{path}', function (string $path) {
+// Serve uploaded files from the public disk. Branding (logo/favicon) stays
+// public so the login screen can show it; every other file needs a signed-in
+// user, and sensitive folders get their own checks.
+Route::get('/media/{path}', function (Request $request, string $path) {
     abort_if(str_contains($path, '..'), 404);
+
+    // Staff report attachments are served by their own authorized route.
+    abort_if(str_starts_with($path, 'reports/'), 404);
+
+    if (! str_starts_with($path, 'photos/system/')) {
+        $user = $request->user();
+
+        if (! $user) {
+            return redirect()->guest(route('login'));
+        }
+
+        if (str_starts_with($path, 'clinic-results/')) {
+            abort_unless($user->hasPermission('clinic.view'), 403);
+
+            $referral = ClinicReferral::query()->where('result_attachment_path', $path)->first();
+            abort_unless(
+                $referral && ($user->hasGroupScope() || $referral->school_id === $user->school_id),
+                403,
+            );
+        }
+    }
+
     abort_unless(Storage::disk('public')->exists($path), 404);
 
     return Storage::disk('public')->response($path);
@@ -50,7 +75,7 @@ Route::get('/verify/referral/{referral}', [ClinicReferralController::class, 'ver
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
 });
 
 Route::middleware(['auth', 'activity'])->group(function () {

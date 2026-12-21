@@ -88,8 +88,9 @@ export default function Backup({ backups = [], retention = 7, canRestore = false
             </PageHeader>
 
             <Alert tone="brand">
-                Backup otomatis dibuat setiap hari. {retention} backup terbaru disimpan, backup lebih lama dihapus otomatis.
-                Pemulihan hanya dapat dilakukan oleh super admin, dibatasi 3 kali per 10 menit, dan selalu membuat backup pengaman lebih dulu.
+                Halaman backup hanya dapat diakses oleh super admin. Backup otomatis dibuat setiap hari.
+                {retention} backup terbaru disimpan, backup lebih lama dihapus otomatis.
+                Pemulihan dibatasi 3 kali per 10 menit dan selalu membuat backup pengaman lebih dulu.
             </Alert>
 
             <Card className="mt-4 overflow-hidden">

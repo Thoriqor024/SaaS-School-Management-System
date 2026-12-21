@@ -14,6 +14,8 @@ class BackupController extends Controller
 {
     public function index(Request $request, BackupService $backups): Response
     {
+        abort_unless($request->user()->isSuperAdmin(), 403, 'Hanya super admin yang dapat mengelola backup.');
+
         return Inertia::render('Settings/Backup', [
             'backups' => $backups->backups(),
             'retention' => BackupService::RETENTION,
@@ -21,8 +23,10 @@ class BackupController extends Controller
         ]);
     }
 
-    public function store(BackupService $backups): RedirectResponse
+    public function store(Request $request, BackupService $backups): RedirectResponse
     {
+        abort_unless($request->user()->isSuperAdmin(), 403, 'Hanya super admin yang dapat mengelola backup.');
+
         try {
             $backup = $backups->create();
         } catch (\Throwable $e) {
@@ -32,16 +36,20 @@ class BackupController extends Controller
         return back()->with('success', 'Backup '.$backup['name'].' dibuat.');
     }
 
-    public function download(string $name, BackupService $backups): BinaryFileResponse
+    public function download(Request $request, string $name, BackupService $backups): BinaryFileResponse
     {
+        abort_unless($request->user()->isSuperAdmin(), 403, 'Hanya super admin yang dapat mengelola backup.');
+
         $path = $backups->find($name);
         abort_if($path === null, 404);
 
         return response()->download($path, basename($path), ['Content-Type' => 'application/zip']);
     }
 
-    public function destroy(string $name, BackupService $backups): RedirectResponse
+    public function destroy(Request $request, string $name, BackupService $backups): RedirectResponse
     {
+        abort_unless($request->user()->isSuperAdmin(), 403, 'Hanya super admin yang dapat mengelola backup.');
+
         abort_unless($backups->delete($name), 404);
 
         return back()->with('success', 'Backup dihapus.');

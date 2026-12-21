@@ -145,16 +145,21 @@ class DashboardController extends Controller
             'employees' => (int) ($schoolEmployeeCounts[$school->id] ?? 0),
         ])->values();
 
-        $recentVisits = ClinicVisit::query()->visibleTo($user)
-            ->with(['student:id,full_name', 'employee:id,full_name'])
-            ->latest('visit_date')->limit(5)->get()
-            ->map(fn (ClinicVisit $visit) => [
-                'id' => $visit->id,
-                'patient' => $visit->displayName(),
-                'complaint' => $visit->complaint,
-                'visit_date' => $visit->visit_date?->toIso8601String(),
-                'disposition' => $visit->disposition,
-            ]);
+        $canViewClinic = $user->hasPermission('clinic.view');
+        $canManageClinic = $user->hasPermission('clinic.manage');
+
+        $recentVisits = $canViewClinic
+            ? ClinicVisit::query()->visibleTo($user)
+                ->with(['student:id,full_name', 'employee:id,full_name'])
+                ->latest('visit_date')->limit(5)->get()
+                ->map(fn (ClinicVisit $visit) => [
+                    'id' => $visit->id,
+                    'patient' => $visit->displayName(),
+                    'complaint' => $canManageClinic ? $visit->complaint : null,
+                    'visit_date' => $visit->visit_date?->toIso8601String(),
+                    'disposition' => $visit->disposition,
+                ])
+            : collect();
 
         $recentLoans = BookLoan::query()->visibleTo($user)
             ->with(['book:id,title', 'member:id,member_code,member_type,student_id,employee_id', 'member.student:id,full_name', 'member.employee:id,full_name'])

@@ -268,36 +268,38 @@ export default function Dashboard({
                 </section>
 
                 <section className="grid gap-4 lg:grid-cols-3">
-                    <Card>
-                        <CardHeader
-                            title="Kunjungan klinik terbaru"
-                            action={
-                                can('clinic.view') ? (
+                    {can('clinic.view') && (
+                        <Card>
+                            <CardHeader
+                                title="Kunjungan klinik terbaru"
+                                action={
                                     <Link href="/clinic/visits" className="text-xs font-semibold text-brand-700 hover:text-brand-800">
                                         Semua kunjungan
                                     </Link>
-                                ) : null
-                            }
-                        />
-                        {recentVisits.length === 0 ? (
-                            <EmptyState icon={HeartPulse} title="Belum ada kunjungan tercatat" />
-                        ) : (
-                            <ul className="divide-y divide-slate-100">
-                                {recentVisits.map((visit) => (
-                                    <li key={visit.id} className="px-4 py-3 sm:px-5">
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div className="min-w-0">
-                                                <p className="truncate text-sm font-medium text-slate-800">{visit.patient}</p>
-                                                <p className="truncate text-xs text-slate-500">{visit.complaint}</p>
+                                }
+                            />
+                            {recentVisits.length === 0 ? (
+                                <EmptyState icon={HeartPulse} title="Belum ada kunjungan tercatat" />
+                            ) : (
+                                <ul className="divide-y divide-slate-100">
+                                    {recentVisits.map((visit) => (
+                                        <li key={visit.id} className="px-4 py-3 sm:px-5">
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="min-w-0">
+                                                    <p className="truncate text-sm font-medium text-slate-800">{visit.patient}</p>
+                                                    {visit.complaint && (
+                                                        <p className="truncate text-xs text-slate-500">{visit.complaint}</p>
+                                                    )}
+                                                </div>
+                                                <StatusBadge value={visit.disposition} />
                                             </div>
-                                            <StatusBadge value={visit.disposition} />
-                                        </div>
-                                        <p className="mt-1 text-[11px] text-slate-400">{formatDateTime(visit.visit_date)}</p>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </Card>
+                                            <p className="mt-1 text-[11px] text-slate-400">{formatDateTime(visit.visit_date)}</p>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </Card>
+                    )}
 
                     <Card>
                         <CardHeader

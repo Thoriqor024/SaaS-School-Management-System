@@ -38,6 +38,9 @@ class ReportData
         // Every metric below is confined to the user's scope and the selected filter.
         $scoped = fn ($query) => $query->visibleTo($user)->when($schoolId, fn ($q, $v) => $q->where('school_id', $v));
 
+        $canViewClinic = $user->hasPermission('clinic.view');
+        $canManageClinic = $user->hasPermission('clinic.manage');
+
         $students = $scoped(Student::query());
         $employees = $scoped(Employee::query());
         $attendance = $scoped(Attendance::query());
@@ -115,22 +118,26 @@ class ReportData
             ->orderByDesc('books_count')->limit(8)->get()
             ->map(fn ($category) => ['label' => $category->name, 'value' => $category->books_count]);
 
-        $clinicByDisposition = $scoped(ClinicVisit::query())
-            ->selectRaw('disposition, count(*) as total')->groupBy('disposition')->get()
-            ->map(fn ($row) => [
-                'label' => match ($row->disposition) {
-                    'returned_to_class' => 'Kembali ke kelas',
-                    'sent_home' => 'Dipulangkan',
-                    'referred_to_hospital' => 'Dirujuk ke RS',
-                    'observation' => 'Observasi',
-                    default => str_replace('_', ' ', ucfirst($row->disposition)),
-                },
-                'value' => (int) $row->total,
-            ]);
+        $clinicByDisposition = $canViewClinic
+            ? $scoped(ClinicVisit::query())
+                ->selectRaw('disposition, count(*) as total')->groupBy('disposition')->get()
+                ->map(fn ($row) => [
+                    'label' => match ($row->disposition) {
+                        'returned_to_class' => 'Kembali ke kelas',
+                        'sent_home' => 'Dipulangkan',
+                        'referred_to_hospital' => 'Dirujuk ke RS',
+                        'observation' => 'Observasi',
+                        default => str_replace('_', ' ', ucfirst($row->disposition)),
+                    },
+                    'value' => (int) $row->total,
+                ])
+            : collect();
 
-        $topComplaints = $scoped(ClinicVisit::query())
-            ->selectRaw('complaint, count(*) as total')->groupBy('complaint')->orderByDesc('total')->limit(6)->get()
-            ->map(fn ($row) => ['label' => $row->complaint, 'value' => (int) $row->total]);
+        $topComplaints = $canManageClinic
+            ? $scoped(ClinicVisit::query())
+                ->selectRaw('complaint, count(*) as total')->groupBy('complaint')->orderByDesc('total')->limit(6)->get()
+                ->map(fn ($row) => ['label' => $row->complaint, 'value' => (int) $row->total])
+            : collect();
 
         $mealTrend = collect(range(6, 0))->map(function (int $daysAgo) use ($meals) {
             $day = Carbon::today()->subDays($daysAgo);
@@ -247,6 +254,8 @@ class ReportData
             'libraryByCategory' => $libraryByCategory,
             'clinicByDisposition' => $clinicByDisposition,
             'topComplaints' => $topComplaints,
+            'canViewClinic' => $canViewClinic,
+            'canManageClinic' => $canManageClinic,
             'mealTrend' => $mealTrend,
             'attendanceTrend' => $attendanceTrend,
             'attendanceByStatus' => $attendanceByStatus,

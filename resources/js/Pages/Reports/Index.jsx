@@ -17,6 +17,8 @@ export default function Reports({
     libraryByCategory,
     clinicByDisposition,
     topComplaints,
+    canViewClinic = false,
+    canManageClinic = false,
     mealTrend,
     attendanceTrend,
     attendanceByStatus,
@@ -246,27 +248,31 @@ export default function Reports({
                 </Card>
 
 
-                <Card>
-                    <CardHeader title="Disposisi klinik & keluhan terbanyak" />
-                    <div className="grid gap-4 px-4 py-4 sm:grid-cols-2 sm:px-5">
-                        <div className="space-y-2.5">
-                            {clinicByDisposition.map((item) => (
-                                <div key={item.label} className="flex items-center justify-between text-xs">
-                                    <span className="text-slate-600">{item.label}</span>
-                                    <span className="font-semibold tabular-nums text-slate-800">{item.value}</span>
+                {canViewClinic && (
+                    <Card>
+                        <CardHeader title={canManageClinic ? 'Disposisi klinik & keluhan terbanyak' : 'Disposisi klinik'} />
+                        <div className={`grid gap-4 px-4 py-4 sm:px-5 ${canManageClinic ? 'sm:grid-cols-2' : ''}`}>
+                            <div className="space-y-2.5">
+                                {clinicByDisposition.map((item) => (
+                                    <div key={item.label} className="flex items-center justify-between text-xs">
+                                        <span className="text-slate-600">{item.label}</span>
+                                        <span className="font-semibold tabular-nums text-slate-800">{item.value}</span>
+                                    </div>
+                                ))}
+                            </div>
+                            {canManageClinic && (
+                                <div className="space-y-2.5">
+                                    {topComplaints.map((item) => (
+                                        <div key={item.label} className="flex items-center justify-between gap-2 text-xs">
+                                            <span className="truncate text-slate-600">{item.label}</span>
+                                            <span className="font-semibold tabular-nums text-slate-800">{item.value}</span>
+                                        </div>
+                                    ))}
                                 </div>
-                            ))}
+                            )}
                         </div>
-                        <div className="space-y-2.5">
-                            {topComplaints.map((item) => (
-                                <div key={item.label} className="flex items-center justify-between gap-2 text-xs">
-                                    <span className="truncate text-slate-600">{item.label}</span>
-                                    <span className="font-semibold tabular-nums text-slate-800">{item.value}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </Card>
+                    </Card>
+                )}
 
                 <Card>
                     <CardHeader title="Presensi · 7 hari terakhir" description="Presensi mandiri yang tercatat per hari." />

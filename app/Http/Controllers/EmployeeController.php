@@ -96,15 +96,20 @@ class EmployeeController extends Controller
     {
         abort_unless($this->canAccess($request, $employee->school_id), 403);
 
+        $canViewClinic = $request->user()->hasPermission('clinic.view');
+        $canManageClinic = $request->user()->hasPermission('clinic.manage');
+
         $employee->load(['school:id,name,code', 'branch:id,name', 'medicalRecord', 'user:id,name,email,employee_id']);
 
-        $visits = $employee->clinicVisits()->latest('visit_date')->limit(5)->get()->map(fn ($visit) => [
-            'id' => $visit->id,
-            'visit_date' => $visit->visit_date?->toIso8601String(),
-            'complaint' => $visit->complaint,
-            'diagnosis' => $visit->diagnosis,
-            'disposition' => $visit->disposition,
-        ]);
+        $visits = $canViewClinic
+            ? $employee->clinicVisits()->latest('visit_date')->limit(5)->get()->map(fn ($visit) => [
+                'id' => $visit->id,
+                'visit_date' => $visit->visit_date?->toIso8601String(),
+                'complaint' => $canManageClinic ? $visit->complaint : null,
+                'diagnosis' => $canManageClinic ? $visit->diagnosis : null,
+                'disposition' => $visit->disposition,
+            ])
+            : collect();
 
         // Attendance hangs off the login account, so link it through both keys.
         $attendance = $request->user()->hasPermission('attendance.view')
@@ -137,7 +142,7 @@ class EmployeeController extends Controller
                 ]),
                 'school' => $employee->school,
                 'branch' => $employee->branch,
-                'medical_record' => $employee->medicalRecord,
+                'medical_record' => $canManageClinic ? $employee->medicalRecord : null,
                 'login_account' => $employee->user?->only('id', 'name', 'email'),
                 'photo_url' => Media::photoUrl($employee->photo_path),
             ],

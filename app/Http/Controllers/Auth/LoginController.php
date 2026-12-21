@@ -28,7 +28,7 @@ class LoginController extends Controller
 
         if (! Auth::attempt($credentials, $remember)) {
             throw ValidationException::withMessages([
-                'email' => 'These credentials do not match our records.',
+                'email' => 'Email atau kata sandi tidak cocok.',
             ]);
         }
 
@@ -36,7 +36,7 @@ class LoginController extends Controller
             Auth::logout();
 
             throw ValidationException::withMessages([
-                'email' => 'This account has been deactivated. Contact your administrator.',
+                'email' => 'Akun ini dinonaktifkan. Hubungi administrator.'
             ]);
         }
 

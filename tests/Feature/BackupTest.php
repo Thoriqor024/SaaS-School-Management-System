@@ -269,18 +269,19 @@ class BackupTest extends TestCase
         $this->assertSame(0, $inspected['tables']);
     }
 
-    public function test_school_admin_cannot_restore_backup_and_teacher_cannot_open_backup_page(): void
+    public function test_non_super_admins_cannot_open_or_use_backup_routes(): void
     {
         $principal = User::where('email', 'principal@siswahub.test')->firstOrFail();
         $teacher = User::where('email', 'teacher@siswahub.test')->firstOrFail();
 
         $this->actingAs($principal);
 
-        $this->get('/settings/backup')->assertOk();
-        $props = $this->get('/settings/backup')->viewData('page')['props'];
-        $this->assertFalse($props['canRestore']);
-
+        $this->get('/settings/backup')->assertForbidden();
+        $this->post('/settings/backup')->assertForbidden();
+        $this->get('/settings/backup/siswahub-backup-20260101-000000.zip/download')->assertForbidden();
+        $this->delete('/settings/backup/siswahub-backup-20260101-000000.zip')->assertForbidden();
         $this->post('/settings/backup/restore', [])->assertForbidden();
+        $this->assertCount(0, (new BackupService())->backups());
 
         $this->actingAs($teacher)->get('/settings/backup')->assertForbidden();
     }

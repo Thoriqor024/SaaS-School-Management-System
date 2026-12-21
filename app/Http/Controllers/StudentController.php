@@ -100,6 +100,9 @@ class StudentController extends Controller
     {
         abort_unless($this->canAccess($request, $student->school_id), 403);
 
+        $canViewClinic = $request->user()->hasPermission('clinic.view');
+        $canManageClinic = $request->user()->hasPermission('clinic.manage');
+
         $student->load([
             'school:id,name,code', 'branch:id,name',
             'medicalRecord',
@@ -107,13 +110,15 @@ class StudentController extends Controller
             'clinicVisits' => fn ($q) => $q->latest('visit_date')->limit(5),
         ]);
 
-        $visits = $student->clinicVisits->map(fn ($visit) => [
-            'id' => $visit->id,
-            'visit_date' => $visit->visit_date?->toIso8601String(),
-            'complaint' => $visit->complaint,
-            'diagnosis' => $visit->diagnosis,
-            'disposition' => $visit->disposition,
-        ]);
+        $visits = $canViewClinic
+            ? $student->clinicVisits->map(fn ($visit) => [
+                'id' => $visit->id,
+                'visit_date' => $visit->visit_date?->toIso8601String(),
+                'complaint' => $canManageClinic ? $visit->complaint : null,
+                'diagnosis' => $canManageClinic ? $visit->diagnosis : null,
+                'disposition' => $visit->disposition,
+            ])
+            : collect();
 
         $loans = $student->libraryMembers->flatMap->loans->map(fn ($loan) => [
             'id' => $loan->id,
@@ -135,7 +140,7 @@ class StudentController extends Controller
                 'age' => $student->age(),
                 'school' => $student->school,
                 'branch' => $student->branch,
-                'medical_record' => $student->medicalRecord,
+                'medical_record' => $canManageClinic ? $student->medicalRecord : null,
                 'photo_url' => Media::photoUrl($student->photo_path),
             ],
             'visits' => $visits,
