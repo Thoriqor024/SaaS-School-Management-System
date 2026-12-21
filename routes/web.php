@@ -71,7 +71,7 @@ Route::get('/media/{path}', function (Request $request, string $path) {
     return Storage::disk('public')->response($path);
 })->where('path', '.*')->name('media.show');
 
-Route::get('/verify/referral/{referral}', [ClinicReferralController::class, 'verify'])->name('clinic.referrals.verify');
+Route::get('/verify/referral/{referral}', [ClinicReferralController::class, 'verify'])->middleware('throttle:60,1')->name('clinic.referrals.verify');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');

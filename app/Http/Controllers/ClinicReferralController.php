@@ -191,8 +191,8 @@ class ClinicReferralController extends Controller
 
     public function verify(Request $request, ClinicReferral $referral)
     {
-        $referral->load(['visit.student', 'visit.employee', 'facility', 'practitioner']);
-
+        // The public page only proves the referral number exists and shows its
+        // status. Patient, facility and practitioner data stay private.
         return view('clinic.verify-referral', ['referral' => $referral]);
     }
 }

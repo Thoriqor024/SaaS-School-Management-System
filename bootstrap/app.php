@@ -16,9 +16,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Honour X-Forwarded-* headers from the preview proxy / load balancer so
-        // generated asset and redirect URLs use the public scheme and host.
-        $middleware->trustProxies(at: '*');
+        // Honour X-Forwarded-* headers only from proxies listed in TRUSTED_PROXIES
+        // (comma-separated IPs/CIDRs). Never trust arbitrary clients by default.
+        $trustedProxies = array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('TRUSTED_PROXIES', '127.0.0.1,::1'))
+        )));
+        $middleware->trustProxies(at: $trustedProxies);
 
         $middleware->web(append: [
             HandleInertiaRequests::class,
