@@ -7,6 +7,7 @@ use App\Models\ReferralFacility;
 use App\Models\Icd10Code;
 use App\Models\ClinicReferral;
 use App\Models\ClinicVisit;
+use App\Models\Immunization;
 use App\Models\Employee;
 use App\Models\MedicalRecord;
 use App\Models\Medicine;
@@ -629,4 +630,100 @@ class ClinicController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
     }
+
+    public function immunizations(Request $request): Response
+    {
+        $user = $request->user();
+
+        $records = Immunization::query()
+            ->visibleTo($user)
+            ->with(['student:id,full_name,classroom', 'employee:id,full_name,position', 'branch:id,name', 'administeredBy:id,full_name'])
+            ->latest('administered_at')
+            ->paginate(15)
+            ->withQueryString()
+            ->through(fn (Immunization $record) => [
+                'id' => $record->id,
+                'patient' => $record->displayName(),
+                'patient_type' => $record->patient_type,
+                'student_id' => $record->student_id,
+                'employee_id' => $record->employee_id,
+                'vaccine_name' => $record->vaccine_name,
+                'dose_number' => $record->dose_number,
+                'administered_at' => $record->administered_at?->toDateString(),
+                'administered_by' => $record->administeredBy?->full_name,
+                'lot_number' => $record->lot_number,
+                'expiry_date' => $record->expiry_date?->toDateString(),
+                'next_due_date' => $record->next_due_date?->toDateString(),
+                'notes' => $record->notes,
+                'school_id' => $record->school_id,
+                'branch_id' => $record->branch_id,
+            ]);
+
+        return Inertia::render('Clinic/Immunizations', [
+            'records' => $records,
+            'students' => OptionLists::students($user),
+            'employees' => OptionLists::employees($user),
+            'schools' => OptionLists::schools($user),
+            'branches' => OptionLists::branches($user),
+        ]);
+    }
+
+    public function storeImmunization(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'school_id' => ['required', 'uuid', 'exists:schools,id'],
+            'branch_id' => ['nullable', 'uuid', 'exists:branches,id'],
+            'patient_type' => ['required', Rule::in(['student', 'employee'])],
+            'student_id' => ['nullable', 'uuid', 'exists:students,id'],
+            'employee_id' => ['nullable', 'uuid', 'exists:employees,id'],
+            'vaccine_name' => ['required', 'string', 'max:120'],
+            'dose_number' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'administered_at' => ['required', 'date'],
+            'administered_by_employee_id' => ['nullable', 'uuid', 'exists:employees,id'],
+            'lot_number' => ['nullable', 'string', 'max:80'],
+            'expiry_date' => ['nullable', 'date'],
+            'next_due_date' => ['nullable', 'date'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
+
+        $personId = $data['patient_type'] === 'student' ? ($data['student_id'] ?? null) : ($data['employee_id'] ?? null);
+        if (! $personId) {
+            return back()->with('error', 'Pilih pasien untuk catatan imunisasi.');
+        }
+
+        Immunization::create($data);
+
+        return back()->with('success', 'Catatan imunisasi dibuat.');
+    }
+
+    public function updateImmunization(Request $request, Immunization $immunization): RedirectResponse
+    {
+        $this->ensureRecordScope($request, $immunization->school_id);
+
+        $data = $request->validate([
+            'vaccine_name' => ['required', 'string', 'max:120'],
+            'dose_number' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'administered_at' => ['required', 'date'],
+            'administered_by_employee_id' => ['nullable', 'uuid', 'exists:employees,id'],
+            'lot_number' => ['nullable', 'string', 'max:80'],
+            'expiry_date' => ['nullable', 'date'],
+            'next_due_date' => ['nullable', 'date'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $immunization->update($data);
+
+        return back()->with('success', 'Catatan imunisasi diperbarui.');
+    }
+
+    public function destroyImmunization(Request $request, Immunization $immunization): RedirectResponse
+    {
+        abort_unless($this->canAccess($request, $immunization->school_id), 403);
+        $immunization->delete();
+
+        return back()->with('success', 'Catatan imunisasi dihapus.');
+    }
+
 }

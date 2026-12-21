@@ -44,9 +44,9 @@ class PageAccessTest extends TestCase
             '/library/scan?code='.$book->barcode,
             '/library/books/'.$book->id.'/label',
             '/assets/'.$asset->id.'/label',
-            '/clinic/visits', '/clinic/visits/create', '/clinic/visits/'.$visit->id.'/edit', '/clinic/medicines', '/clinic/records',
+            '/clinic/visits', '/clinic/visits/create', '/clinic/visits/'.$visit->id.'/edit', '/clinic/medicines', '/clinic/records', '/clinic/immunizations',
             '/cafeteria/menus', '/cafeteria/inventory', '/cafeteria/meal-logs',
-            '/reports', '/reports?school_id='.$student->school_id, '/laporan/kelola', '/settings/integration',
+            '/reports', '/reports?school_id='.$student->school_id, '/laporan/kelola', '/settings/integration', '/settings/activity-logs',
         ];
 
         foreach ($pages as $page) {

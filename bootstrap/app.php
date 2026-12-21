@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'permission' => EnsureUserHasPermission::class,
+            'activity' => \App\Http\Middleware\LogActivity::class,
             'api.key' => \App\Http\Middleware\AuthenticateApiKey::class,
         ]);
 

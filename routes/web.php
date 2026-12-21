@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccessController;
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AssetLoanController;
 use App\Http\Controllers\AttendanceController;
@@ -50,7 +51,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'activity'])->group(function () {
     // Token CSRF terbaru untuk permintaan fetch (mis. pemilih sekolah PPDB) setelah
     // sesi berganti atau halaman dipulihkan dari cache browser. Hanya untuk akun
     // yang sudah masuk, dan dibatasi supaya tidak dipakai membanjiri server.
@@ -207,6 +208,11 @@ Route::delete('/clinic/facilities/{facility}', [ClinicController::class, 'destro
     Route::put('/clinic/records/{record}', [ClinicController::class, 'updateRecord'])->name('clinic.records.update')->middleware('permission:clinic.manage');
     Route::delete('/clinic/records/{record}', [ClinicController::class, 'destroyRecord'])->name('clinic.records.destroy')->middleware('permission:clinic.manage');
 
+    Route::get('/clinic/immunizations', [ClinicController::class, 'immunizations'])->name('clinic.immunizations')->middleware('permission:clinic.view');
+    Route::post('/clinic/immunizations', [ClinicController::class, 'storeImmunization'])->name('clinic.immunizations.store')->middleware('permission:clinic.manage');
+    Route::put('/clinic/immunizations/{immunization}', [ClinicController::class, 'updateImmunization'])->name('clinic.immunizations.update')->middleware('permission:clinic.manage');
+    Route::delete('/clinic/immunizations/{immunization}', [ClinicController::class, 'destroyImmunization'])->name('clinic.immunizations.destroy')->middleware('permission:clinic.manage');
+
     // Cafeteria / mess
     Route::get('/cafeteria/menus', [CafeteriaController::class, 'menus'])->name('cafeteria.menus')->middleware('permission:cafeteria.view');
     Route::post('/cafeteria/menus', [CafeteriaController::class, 'storeMenu'])->name('cafeteria.menus.store')->middleware('permission:cafeteria.manage');
@@ -277,6 +283,7 @@ Route::delete('/clinic/facilities/{facility}', [ClinicController::class, 'destro
     Route::get('/reports', ReportController::class)->name('reports.index')->middleware('permission:reports.view');
     Route::get('/reports/export', ReportExportController::class)->name('reports.export')->middleware('permission:reports.view');
     Route::get('/settings/integration', IntegrationController::class)->name('settings.integration')->middleware('permission:integrations.view');
+    Route::get('/settings/activity-logs', [ActivityLogController::class, 'index'])->name('settings.activity-logs')->middleware('permission:users.manage');
     // Presensi. Every included account records its own attendance only.
     Route::get('/attendance/me', [AttendanceController::class, 'me'])->name('attendance.me');
     Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn'])->name('attendance.check-in');
