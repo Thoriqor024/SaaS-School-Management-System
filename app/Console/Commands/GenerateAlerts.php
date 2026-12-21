@@ -4,10 +4,12 @@ namespace App\Console\Commands;
 
 use App\Models\BookLoan;
 use App\Models\CafeteriaInventoryItem;
+use App\Models\Immunization;
 use App\Models\Medicine;
 use App\Models\User;
 use App\Notifications\ExpiringInventory;
 use App\Notifications\ExpiringMedicine;
+use App\Notifications\ImmunizationDue;
 use App\Notifications\LowStockInventory;
 use App\Notifications\LowStockMedicine;
 use App\Notifications\OverdueLibraryLoan;
@@ -33,6 +35,31 @@ class GenerateAlerts extends Command
             'cafeteria.manage' => $users->filter(fn (User $u) => $u->hasPermission('cafeteria.manage')),
             'library.manage' => $users->filter(fn (User $u) => $u->hasPermission('library.manage')),
         ];
+
+        $dueImmunizations = Immunization::query()
+            ->whereNotNull('next_due_date')
+            ->whereDate('next_due_date', '<=', $soon)
+            ->with(['student:id,full_name', 'employee:id,full_name'])
+            ->get();
+        $allImmunizations = $dueImmunizations->isEmpty()
+            ? collect()
+            : Immunization::query()->get(['id', 'student_id', 'employee_id', 'vaccine_name', 'dose_number']);
+
+        foreach ($dueImmunizations as $record) {
+            $followedUp = $allImmunizations->contains(fn (Immunization $other) => $other->id !== $record->id
+                && $other->vaccine_name === $record->vaccine_name
+                && $other->dose_number > $record->dose_number
+                && ($record->student_id
+                    ? $other->student_id === $record->student_id
+                    : $other->employee_id === $record->employee_id));
+
+            if ($followedUp) {
+                continue;
+            }
+
+            $key = 'immunization:due:'.$record->id.':'.$record->next_due_date->toDateString();
+            $count += $this->notifyManagers($managers['clinic.manage'], $record->school_id, $key, new ImmunizationDue($record, $key));
+        }
 
         foreach (Medicine::query()->get() as $medicine) {
             if ($medicine->isLowStock()) {

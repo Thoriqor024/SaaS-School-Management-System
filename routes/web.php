@@ -4,6 +4,8 @@ use App\Http\Controllers\AccessController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AssetLoanController;
+use App\Http\Controllers\AssetMaintenanceController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BookController;
@@ -112,6 +114,10 @@ Route::middleware(['auth', 'activity'])->group(function () {
     Route::delete('/assets/{asset}', [AssetController::class, 'destroy'])->name('assets.destroy')->middleware('permission:assets.manage');
 
     // Asset loans (checkout / return)
+    Route::get('/assets/{asset}/maintenances', [AssetMaintenanceController::class, 'index'])->name('assets.maintenances')->middleware('permission:assets.view');
+    Route::post('/assets/{asset}/maintenances', [AssetMaintenanceController::class, 'store'])->name('assets.maintenances.store')->middleware('permission:assets.manage');
+    Route::put('/assets/maintenances/{maintenance}', [AssetMaintenanceController::class, 'update'])->name('assets.maintenances.update')->middleware('permission:assets.manage');
+    Route::delete('/assets/maintenances/{maintenance}', [AssetMaintenanceController::class, 'destroy'])->name('assets.maintenances.destroy')->middleware('permission:assets.manage');
     Route::get('/assets/loans', [AssetLoanController::class, 'index'])->name('assets.loans')->middleware('permission:assets.view');
     Route::post('/assets/loans', [AssetLoanController::class, 'store'])->name('assets.loans.store')->middleware('permission:assets.manage');
     Route::post('/assets/loans/{loan}/return', [AssetLoanController::class, 'returnLoan'])->name('assets.loans.return')->middleware('permission:assets.manage');
@@ -284,6 +290,12 @@ Route::delete('/clinic/facilities/{facility}', [ClinicController::class, 'destro
     Route::get('/reports/export', ReportExportController::class)->name('reports.export')->middleware('permission:reports.view');
     Route::get('/settings/integration', IntegrationController::class)->name('settings.integration')->middleware('permission:integrations.view');
     Route::get('/settings/activity-logs', [ActivityLogController::class, 'index'])->name('settings.activity-logs')->middleware('permission:users.manage');
+    Route::get('/settings/activity-logs/export', [ActivityLogController::class, 'export'])->name('settings.activity-logs.export')->middleware('permission:users.manage');
+    Route::get('/settings/backup', [BackupController::class, 'index'])->name('settings.backup')->middleware('permission:users.manage');
+    Route::post('/settings/backup', [BackupController::class, 'store'])->name('settings.backup.store')->middleware('permission:users.manage');
+    Route::get('/settings/backup/{name}/download', [BackupController::class, 'download'])->name('settings.backup.download')->middleware('permission:users.manage');
+    Route::delete('/settings/backup/{name}', [BackupController::class, 'destroy'])->name('settings.backup.destroy')->middleware('permission:users.manage');
+    Route::post('/settings/backup/restore', [BackupController::class, 'restore'])->name('settings.backup.restore')->middleware('permission:users.manage');
     // Presensi. Every included account records its own attendance only.
     Route::get('/attendance/me', [AttendanceController::class, 'me'])->name('attendance.me');
     Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn'])->name('attendance.check-in');

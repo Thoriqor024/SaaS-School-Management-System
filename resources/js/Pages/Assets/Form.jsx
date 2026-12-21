@@ -31,6 +31,8 @@ export default function AssetForm({ asset, schools, branches, categories, employ
         assigned_to_employee_id: asset?.assigned_to_employee_id ?? '',
         purchase_date: toDate(asset?.purchase_date),
         purchase_price: asset?.purchase_price ?? '',
+        useful_life_years: asset?.useful_life_years ?? '',
+        salvage_value: asset?.salvage_value ?? '',
         warranty_until: toDate(asset?.warranty_until),
         last_checked_at: toDate(asset?.last_checked_at),
         notes: asset?.notes ?? '',
@@ -155,6 +157,12 @@ export default function AssetForm({ asset, schools, branches, categories, employ
                         </Field>
                         <Field label="Harga pembelian (IDR)" error={errors.purchase_price}>
                             <Input type="number" min="0" step="1000" value={data.purchase_price} onChange={(e) => setData('purchase_price', e.target.value)} />
+                        </Field>
+                        <Field label="Umur ekonomis (tahun)" error={errors.useful_life_years} hint="Dipakai untuk menghitung penyusutan garis lurus.">
+                            <Input type="number" min="1" max="100" value={data.useful_life_years} onChange={(e) => setData('useful_life_years', e.target.value)} />
+                        </Field>
+                        <Field label="Nilai sisa (IDR)" error={errors.salvage_value} hint="Perkiraan nilai di akhir umur ekonomis.">
+                            <Input type="number" min="0" step="1000" value={data.salvage_value} onChange={(e) => setData('salvage_value', e.target.value)} />
                         </Field>
                         <Field label="Garansi sampai" error={errors.warranty_until}>
                             <Input type="date" value={data.warranty_until} onChange={(e) => setData('warranty_until', e.target.value)} />

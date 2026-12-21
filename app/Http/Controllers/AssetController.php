@@ -204,6 +204,8 @@ class AssetController extends Controller
             'assigned_to_employee_id' => ['nullable', 'uuid', 'exists:employees,id'],
             'purchase_date' => ['nullable', 'date'],
             'purchase_price' => ['nullable', 'numeric', 'min:0'],
+            'useful_life_years' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'salvage_value' => ['nullable', 'numeric', 'min:0'],
             'warranty_until' => ['nullable', 'date'],
             'last_checked_at' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:1000'],

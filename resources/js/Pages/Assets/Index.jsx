@@ -82,6 +82,9 @@ export default function AssetsIndex({ assets, categories, schools, filters, cond
                     <Link href={`/assets/${asset.id}/label`} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-amber-700" title="Cetak label barcode / QR">
                         <QrCode className="h-4 w-4" />
                     </Link>
+                    <Link href={`/assets/${asset.id}/maintenances`} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-sky-700" title="Riwayat pemeliharaan & penyusutan">
+                        <Wrench className="h-4 w-4" />
+                    </Link>
                     {can('assets.manage') && (
                         <>
                             <Link href={`/assets/${asset.id}/edit`} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-700" title="Ubah">

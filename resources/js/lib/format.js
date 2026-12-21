@@ -128,6 +128,9 @@ const ENUM_LABELS = {
     pending_departure: 'Menunggu berangkat',
     at_hospital: 'Di RS',
     completed_returned: 'Selesai kembali',
+    preventive: 'Preventif',
+    corrective: 'Korektif',
+    inspection: 'Inspeksi',
 };
 
 const LANGUAGE_LABELS = { Indonesian: 'Indonesia', English: 'Inggris', Arabic: 'Arab', Mandarin: 'Mandarin', Other: 'Lainnya' };

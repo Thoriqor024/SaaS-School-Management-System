@@ -1,5 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
+    Archive,
     BarChart3,
     Bell,
     BookMarked,
@@ -167,6 +168,7 @@ const NAV = [
             { label: 'Laporan', href: '/reports', icon: BarChart3, permission: 'reports.view', desc: 'Laporan semua modul' },
             { label: 'Integrasi', href: '/settings/integration', icon: Plug, permission: 'integrations.view', desc: 'Koneksi layanan luar' },
             { label: 'Log aktivitas', href: '/settings/activity-logs', icon: History, permission: 'users.manage', desc: 'Riwayat perubahan data' },
+            { label: 'Backup data', href: '/settings/backup', icon: Archive, permission: 'users.manage', desc: 'Cadangkan dan pulihkan data' },
             { label: 'Pengaturan sistem', href: '/settings/system', icon: Settings, permission: 'users.manage', desc: 'Logo, SEO, dan tahun ajaran' },
         ],
     },

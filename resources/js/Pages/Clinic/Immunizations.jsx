@@ -17,7 +17,19 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useCan } from '../../lib/auth';
-import { formatDate } from '../../lib/format';
+import { formatDate, todayISO } from '../../lib/format';
+
+function dueBadge(value) {
+    if (!value) return null;
+    const today = todayISO();
+    if (value < today) return <Badge tone="rose">Terlambat</Badge>;
+    const soon = new Date();
+    soon.setDate(soon.getDate() + 30);
+    const offset = soon.getTimezoneOffset();
+    const limit = new Date(soon.getTime() - offset * 60 * 1000).toISOString().slice(0, 10);
+    if (value <= limit) return <Badge tone="amber">Segera</Badge>;
+    return null;
+}
 
 export default function Immunizations({ records, students, employees, schools, branches }) {
     const can = useCan();
@@ -29,7 +41,16 @@ export default function Immunizations({ records, students, employees, schools, b
         { key: 'vaccine_name', label: 'Vaksin', render: (row) => <span className="text-slate-700">{row.vaccine_name}</span> },
         { key: 'dose_number', label: 'Dosis', render: (row) => <span className="text-slate-500">{row.dose_number}</span> },
         { key: 'administered_at', label: 'Diberikan', render: (row) => <span className="text-xs text-slate-500">{formatDate(row.administered_at)}</span> },
-        { key: 'next_due_date', label: 'Berikutnya', render: (row) => <span className="text-xs text-slate-500">{formatDate(row.next_due_date)}</span> },
+        {
+            key: 'next_due_date',
+            label: 'Berikutnya',
+            render: (row) => (
+                <span className="flex items-center gap-1.5 text-xs text-slate-500">
+                    {formatDate(row.next_due_date)}
+                    {dueBadge(row.next_due_date)}
+                </span>
+            ),
+        },
         {
             key: 'actions',
             label: 'Aksi',
