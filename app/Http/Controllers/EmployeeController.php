@@ -40,7 +40,8 @@ class EmployeeController extends Controller
             ->when($request->input('employment_status'), fn ($q, $v) => $q->where('employment_status', $v))
             ->orderBy('full_name')
             ->paginate(10)
-            ->withQueryString();
+            ->withQueryString()
+            ->through(fn (Employee $employee) => tap($employee, fn (Employee $e) => $e->setAttribute('photo_url', Media::photoUrl($e->photo_path))));
 
         $countsByType = Employee::query()
             ->visibleTo($user)

@@ -39,9 +39,17 @@ export default function EmployeesIndex({ employees, filters, schools, branches, 
             label: 'Pegawai',
             render: (employee) => (
                 <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[11px] font-bold text-sky-700">
-                        {employee.full_name?.slice(0, 2).toUpperCase()}
-                    </span>
+                    {employee.photo_url ? (
+                        <img
+                            src={employee.photo_url}
+                            alt={employee.full_name}
+                            className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-slate-200/70"
+                        />
+                    ) : (
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[11px] font-bold text-sky-700">
+                            {employee.full_name?.slice(0, 2).toUpperCase()}
+                        </span>
+                    )}
                     <div className="min-w-0">
                         <p className="truncate font-medium text-slate-800">{employee.full_name}</p>
                         <p className="truncate text-[11px] text-slate-500">{employee.employee_number}</p>
