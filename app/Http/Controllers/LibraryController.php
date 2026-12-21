@@ -9,6 +9,7 @@ use App\Models\LibraryMember;
 use App\Models\LibraryPolicy;
 use App\Models\LoanRenewalKey;
 use App\Models\Student;
+use App\Support\Media;
 use App\Support\OptionLists;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -30,7 +31,7 @@ class LibraryController extends Controller
 
         $members = LibraryMember::query()
             ->visibleTo($user)
-            ->with(['student:id,full_name,nisn,classroom', 'employee:id,full_name,position', 'branch:id,name'])
+            ->with(['student:id,full_name,nisn,classroom,photo_path', 'employee:id,full_name,position,photo_path', 'branch:id,name'])
             ->withCount(['activeLoans'])
             ->when($search !== '', fn ($q) => $q->where(function ($inner) use ($search) {
                 $inner->where('member_code', 'like', "%{$search}%")
@@ -55,6 +56,7 @@ class LibraryController extends Controller
                 'max_loans' => $member->max_loans,
                 'status' => $member->status,
                 'active_loans' => $member->active_loans_count,
+                'photo_url' => Media::photoUrl($member->student?->photo_path ?? $member->employee?->photo_path),
             ]);
 
         $base = LibraryMember::query()->visibleTo($user);
@@ -159,7 +161,7 @@ class LibraryController extends Controller
     {
         abort_unless($this->canAccess($request, $member->school_id), 403);
 
-        $member->load(['student:id,full_name,nisn,classroom', 'employee:id,full_name,position', 'branch:id,name']);
+        $member->load(['student:id,full_name,nisn,classroom,photo_path', 'employee:id,full_name,position,photo_path', 'branch:id,name']);
 
         $active = BookLoan::query()
             ->where('library_member_id', $member->id)
@@ -195,6 +197,7 @@ class LibraryController extends Controller
                 'expires_at' => $member->expires_at?->toDateString(),
                 'max_loans' => $member->max_loans,
                 'notes' => $member->notes,
+                'photo_url' => Media::photoUrl($member->student?->photo_path ?? $member->employee?->photo_path),
             ],
             'active_loans' => $this->memberLoanRows($active),
             'history' => $this->memberLoanRows($history),

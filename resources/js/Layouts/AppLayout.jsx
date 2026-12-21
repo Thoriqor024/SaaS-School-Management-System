@@ -595,9 +595,13 @@ export default function AppLayout({ title, children }) {
 
     const userCard = (
         <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-xs font-bold text-white">
-                {user?.initials ?? 'U'}
-            </span>
+            {user?.photo_url ? (
+                <img src={user.photo_url} alt={user?.name ?? 'Pengguna'} className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-slate-200/70" />
+            ) : (
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-xs font-bold text-white">
+                    {user?.initials ?? 'U'}
+                </span>
+            )}
             <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-slate-800">{user?.name}</p>
                 <p className="truncate text-xs text-slate-500">{user?.roles?.[0]?.name ?? 'Tanpa peran'}</p>
@@ -694,9 +698,13 @@ export default function AppLayout({ title, children }) {
                             onClick={() => setUserMenuOpen((open) => !open)}
                             className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-left transition hover:bg-slate-50"
                         >
-                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-[11px] font-bold text-white">
-                                {user?.initials ?? 'U'}
-                            </span>
+                            {user?.photo_url ? (
+                                <img src={user.photo_url} alt={user?.name ?? 'Pengguna'} className="h-7 w-7 shrink-0 rounded-lg object-cover ring-1 ring-slate-200/70" />
+                            ) : (
+                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-[11px] font-bold text-white">
+                                    {user?.initials ?? 'U'}
+                                </span>
+                            )}
                             <span className="hidden text-xs font-semibold text-slate-700 sm:block">{user?.name}</span>
                             <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
                         </button>

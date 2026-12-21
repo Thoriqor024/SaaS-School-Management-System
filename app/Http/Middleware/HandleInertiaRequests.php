@@ -54,6 +54,7 @@ class HandleInertiaRequests extends Middleware
                     'job_title' => $user->job_title,
                     'avatar_color' => $user->avatar_color,
                     'initials' => $user->initials(),
+                    'photo_url' => Media::photoUrl($user->employee?->photo_path),
                     'school' => $user->school?->only('id', 'name'),
                     'branch' => $user->branch?->only('id', 'name'),
                     'is_super_admin' => $user->isSuperAdmin(),

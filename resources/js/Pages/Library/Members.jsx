@@ -18,7 +18,7 @@ import {
     confirmDelete,
 } from '../../Components/ui';
 import { useAuthUser, useCan } from '../../lib/auth';
-import { enumLabel, formatDate, formatNumber } from '../../lib/format';
+import { enumLabel, formatDate, formatNumber, initials } from '../../lib/format';
 
 export default function Members({ members, students, employees, schools, branches, filters, counts }) {
     const can = useCan();
@@ -47,9 +47,22 @@ export default function Members({ members, students, employees, schools, branche
             key: 'name',
             label: 'Anggota',
             render: (member) => (
-                <div>
-                    <Link href={`/library/members/${member.id}`} className="font-medium text-slate-800 hover:text-violet-700 hover:underline">{member.name}</Link>
-                    <p className="text-[11px] text-slate-500">{member.member_code} · {enumLabel(member.member_type)}</p>
+                <div className="flex items-center gap-2.5">
+                    {member.photo_url ? (
+                        <img
+                            src={member.photo_url}
+                            alt={member.name}
+                            className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-slate-200/70"
+                        />
+                    ) : (
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-[11px] font-bold text-violet-700">
+                            {initials(member.name)}
+                        </span>
+                    )}
+                    <div className="min-w-0">
+                        <Link href={`/library/members/${member.id}`} className="font-medium text-slate-800 hover:text-violet-700 hover:underline">{member.name}</Link>
+                        <p className="text-[11px] text-slate-500">{member.member_code} · {enumLabel(member.member_type)}</p>
+                    </div>
                 </div>
             ),
         },

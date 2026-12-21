@@ -58,6 +58,7 @@ class StudentController extends Controller
                 'branch' => $student->branch?->name,
                 'age' => $student->age(),
                 'avatar_color' => $student->school?->logo_color,
+                'photo_url' => Media::photoUrl($student->photo_path),
             ]);
 
         return Inertia::render('Students/Index', [

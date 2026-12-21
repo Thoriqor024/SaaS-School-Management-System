@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\Media;
 use App\Support\OptionLists;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class AccessController extends Controller
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('email', 'like', "%{$search}%")
                 ->orWhere('job_title', 'like', "%{$search}%")))
-            ->with(['roles:id,name,slug', 'school:id,name', 'branch:id,name', 'employee:id,full_name'])
+            ->with(['roles:id,name,slug', 'school:id,name', 'branch:id,name', 'employee:id,full_name,photo_path'])
             ->orderBy('name')
             ->get()
             ->map(fn (User $u) => [
@@ -45,6 +46,7 @@ class AccessController extends Controller
                 'roles' => $u->roles->pluck('name'),
                 'role_ids' => $u->roles->pluck('id'),
                 'initials' => $u->initials(),
+                'photo_url' => Media::photoUrl($u->employee?->photo_path),
                 'is_self' => $u->id === $user->id,
             ]);
 

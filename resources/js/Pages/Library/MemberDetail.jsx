@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { ArrowLeft, QrCode, UserRound } from 'lucide-react';
 import AppLayout from '../../Layouts/AppLayout';
 import { Badge, Card, CardHeader, EmptyState, PageHeader, StatusBadge } from '../../Components/ui';
-import { enumLabel, formatCurrency, formatDate, formatNumber } from '../../lib/format';
+import { enumLabel, formatCurrency, formatDate, formatNumber, initials } from '../../lib/format';
 
 export default function MemberDetail({ member, active_loans, history, outstanding_fine }) {
     return (
@@ -19,6 +19,23 @@ export default function MemberDetail({ member, active_loans, history, outstandin
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
                 <Card>
                     <CardHeader title="Keanggotaan" />
+                    <div className="flex items-center gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
+                        {member.photo_url ? (
+                            <img
+                                src={member.photo_url}
+                                alt={member.name}
+                                className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-slate-200"
+                            />
+                        ) : (
+                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-bold text-violet-700">
+                                {initials(member.name)}
+                            </span>
+                        )}
+                        <div className="min-w-0">
+                            <p className="truncate font-semibold text-slate-800">{member.name}</p>
+                            <p className="text-[11px] text-slate-500">{enumLabel(member.member_type)}</p>
+                        </div>
+                    </div>
                     <dl className="grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm sm:grid-cols-3 sm:p-5">
                         <Detail label="Kode anggota" value={member.member_code} mono />
                         <Detail label="Identitas" value={member.identity} />

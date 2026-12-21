@@ -34,9 +34,17 @@ export default function Users({ users, roles, schools, branches, employees, filt
             label: 'Akun',
             render: (user) => (
                 <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-[11px] font-bold text-brand-700">
-                        {initials(user.name)}
-                    </span>
+                    {user.photo_url ? (
+                        <img
+                            src={user.photo_url}
+                            alt={user.name}
+                            className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-slate-200/70"
+                        />
+                    ) : (
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-[11px] font-bold text-brand-700">
+                            {initials(user.name)}
+                        </span>
+                    )}
                     <div className="min-w-0">
                         <p className="truncate font-medium text-slate-800">{user.name}</p>
                         <p className="truncate text-[11px] text-slate-500">{user.email}</p>
