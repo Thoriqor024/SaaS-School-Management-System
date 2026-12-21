@@ -73,6 +73,13 @@ class IntegrationApiController extends Controller
 
     public function employees(Request $request): JsonResponse
     {
+        $request->validate([
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'school_id' => ['nullable', 'uuid'],
+            'type' => ['nullable', 'string'],
+            'updated_since' => ['nullable', 'date'],
+        ]);
+
         $employees = Employee::query()
             ->when($request->input('school_id'), fn ($q, $v) => $q->where('school_id', $v))
             ->when($request->input('type'), fn ($q, $v) => $q->where('type', $v))
@@ -86,6 +93,12 @@ class IntegrationApiController extends Controller
 
     public function assets(Request $request): JsonResponse
     {
+        $request->validate([
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'school_id' => ['nullable', 'uuid'],
+            'branch_id' => ['nullable', 'uuid'],
+        ]);
+
         $assets = Asset::query()
             ->when($request->input('school_id'), fn ($q, $v) => $q->where('school_id', $v))
             ->when($request->input('branch_id'), fn ($q, $v) => $q->where('branch_id', $v))
@@ -113,6 +126,11 @@ class IntegrationApiController extends Controller
 
     public function loans(Request $request): JsonResponse
     {
+        $request->validate([
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'status' => ['nullable', 'in:borrowed,overdue,returned,lost'],
+        ]);
+
         $loans = BookLoan::query()
             ->with(['book:id,title,barcode', 'member:id,member_code,member_type,student_id,employee_id'])
             ->when($request->input('status') === 'overdue', fn ($q) => $q
@@ -137,6 +155,11 @@ class IntegrationApiController extends Controller
 
     public function visits(Request $request): JsonResponse
     {
+        $request->validate([
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'from' => ['nullable', 'date'],
+        ]);
+
         $visits = ClinicVisit::query()
             ->with(['student:id,full_name', 'employee:id,full_name'])
             ->when($request->input('from'), fn ($q, $v) => $q->where('visit_date', '>=', $v))

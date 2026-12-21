@@ -3,7 +3,7 @@
 use App\Http\Controllers\Api\V1\IntegrationApiController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->middleware('api.key')->group(function () {
+Route::prefix('v1')->middleware(['throttle:60,1', 'api.key', 'activity'])->group(function () {
     Route::get('/schools', [IntegrationApiController::class, 'schools']);
     Route::get('/students', [IntegrationApiController::class, 'students']);
     Route::get('/students/{student}', [IntegrationApiController::class, 'student']);

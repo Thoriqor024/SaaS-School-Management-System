@@ -14,7 +14,8 @@ class LogActivity
         $response = $next($request);
 
         $user = Auth::user();
-        if (! $user) {
+        $isApi = $request->is('api/*');
+        if (! $user && ! $isApi) {
             return $response;
         }
 
@@ -29,9 +30,11 @@ class LogActivity
         $route = $request->route();
         $subjectType = null;
         $subjectId = null;
+        $subject = null;
         if ($route) {
             foreach ($route->parameters() as $parameter) {
                 if (is_object($parameter) && method_exists($parameter, 'getKey')) {
+                    $subject = $parameter;
                     $subjectType = get_class($parameter);
                     $subjectId = $parameter->getKey();
                     break;
@@ -45,9 +48,9 @@ class LogActivity
 
         try {
             ActivityLog::create([
-                'user_id' => $user->id,
-                'school_id' => $user->school_id,
-                'branch_id' => $user->branch_id,
+                'user_id' => $user?->id,
+                'school_id' => $user?->school_id ?? $subject?->school_id ?? $request->input('school_id'),
+                'branch_id' => $user?->branch_id ?? $subject?->branch_id ?? $request->input('branch_id'),
                 'action' => $route?->getName() ?: $request->path(),
                 'method' => $request->method(),
                 'route_name' => $route?->getName(),
