@@ -174,21 +174,30 @@ class ClinicController extends Controller
         $medicine = Medicine::findOrFail($data['medicine_id']);
         $this->ensureRecordScope($request, $medicine->school_id);
 
-        if ($medicine->stock < $data['quantity']) {
-            return back()->with('error', 'Stok '.$medicine->name.' tidak mencukupi.');
-        }
+        // Lock the medicine row so two dispenses cannot take the same stock.
+        $error = DB::transaction(function () use ($visit, $medicine, $data) {
+            $locked = Medicine::query()->whereKey($medicine->id)->lockForUpdate()->firstOrFail();
 
-        DB::transaction(function () use ($visit, $medicine, $data) {
+            if ($locked->stock < $data['quantity']) {
+                return 'Stok '.$locked->name.' tidak mencukupi.';
+            }
+
             MedicineDispense::create([
                 'clinic_visit_id' => $visit->id,
-                'medicine_id' => $medicine->id,
+                'medicine_id' => $locked->id,
                 'quantity' => $data['quantity'],
                 'dosage_instructions' => $data['dosage_instructions'] ?? null,
                 'dispensed_at' => now(),
             ]);
 
-            $medicine->decrement('stock', $data['quantity']);
+            $locked->decrement('stock', $data['quantity']);
+
+            return null;
         });
+
+        if ($error !== null) {
+            return back()->with('error', $error);
+        }
 
         return back()->with('success', 'Obat diberikan kepada pasien.');
     }
@@ -336,12 +345,23 @@ class ClinicController extends Controller
 
     public function storeRecord(Request $request): RedirectResponse
     {
+        $schoolId = $request->input('school_id');
+        $patientType = $request->input('patient_type');
+
         $data = $request->validate([
             'school_id' => ['required', 'uuid', 'exists:schools,id'],
             'branch_id' => ['nullable', 'uuid', 'exists:branches,id'],
             'patient_type' => ['required', Rule::in(['student', 'employee'])],
-            'student_id' => ['nullable', 'uuid', 'exists:students,id'],
-            'employee_id' => ['nullable', 'uuid', 'exists:employees,id'],
+            'student_id' => [
+                Rule::requiredIf(fn () => $patientType === 'student'),
+                'nullable', 'uuid',
+                Rule::exists('students', 'id')->where('school_id', $schoolId),
+            ],
+            'employee_id' => [
+                Rule::requiredIf(fn () => $patientType === 'employee'),
+                'nullable', 'uuid',
+                Rule::exists('employees', 'id')->where('school_id', $schoolId),
+            ],
             'blood_type' => ['nullable', 'string', 'max:8'],
             'allergies' => ['nullable', 'string', 'max:1000'],
             'chronic_conditions' => ['nullable', 'string', 'max:1000'],
@@ -603,12 +623,23 @@ class ClinicController extends Controller
 
     protected function validateVisit(Request $request): array
     {
+        $schoolId = $request->input('school_id');
+        $patientType = $request->input('patient_type');
+
         return $request->validate([
             'school_id' => ['required', 'uuid', 'exists:schools,id'],
             'branch_id' => ['nullable', 'uuid', 'exists:branches,id'],
             'patient_type' => ['required', Rule::in(['student', 'employee'])],
-            'student_id' => ['nullable', 'uuid', 'exists:students,id'],
-            'employee_id' => ['nullable', 'uuid', 'exists:employees,id'],
+            'student_id' => [
+                Rule::requiredIf(fn () => $patientType === 'student'),
+                'nullable', 'uuid',
+                Rule::exists('students', 'id')->where('school_id', $schoolId),
+            ],
+            'employee_id' => [
+                Rule::requiredIf(fn () => $patientType === 'employee'),
+                'nullable', 'uuid',
+                Rule::exists('employees', 'id')->where('school_id', $schoolId),
+            ],
             'visit_date' => ['required', 'date'],
             'complaint' => ['required', 'string', 'max:255'],
             'temperature' => ['nullable', 'numeric', 'between:30,45'],
@@ -618,14 +649,14 @@ class ClinicController extends Controller
             'height' => ['nullable', 'numeric', 'min:20', 'max:300'],
             'diagnosis' => ['nullable', 'string', 'max:1000'],
             'treatment' => ['nullable', 'string', 'max:1000'],
-            'practitioner_id' => ['nullable', 'uuid', 'exists:medical_practitioners,id'],
+            'practitioner_id' => ['nullable', 'uuid', Rule::exists('medical_practitioners', 'id')->where('school_id', $schoolId)],
             'icd10_id' => ['nullable', 'uuid', 'exists:icd10_codes,id'],
             'subjective' => ['nullable', 'string', 'max:5000'],
             'objective' => ['nullable', 'string', 'max:5000'],
             'assessment_notes' => ['nullable', 'string', 'max:5000'],
             'plan' => ['nullable', 'string', 'max:5000'],
             'disposition' => ['required', Rule::in(['returned_to_class', 'sent_home', 'referred_to_hospital', 'observation'])],
-            'attended_by_employee_id' => ['nullable', 'uuid', 'exists:employees,id'],
+            'attended_by_employee_id' => ['nullable', 'uuid', Rule::exists('employees', 'id')->where('school_id', $schoolId)],
             'follow_up_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
@@ -670,16 +701,27 @@ class ClinicController extends Controller
 
     public function storeImmunization(Request $request): RedirectResponse
     {
+        $schoolId = $request->input('school_id');
+        $patientType = $request->input('patient_type');
+
         $data = $request->validate([
             'school_id' => ['required', 'uuid', 'exists:schools,id'],
             'branch_id' => ['nullable', 'uuid', 'exists:branches,id'],
             'patient_type' => ['required', Rule::in(['student', 'employee'])],
-            'student_id' => ['nullable', 'uuid', 'exists:students,id'],
-            'employee_id' => ['nullable', 'uuid', 'exists:employees,id'],
+            'student_id' => [
+                Rule::requiredIf(fn () => $patientType === 'student'),
+                'nullable', 'uuid',
+                Rule::exists('students', 'id')->where('school_id', $schoolId),
+            ],
+            'employee_id' => [
+                Rule::requiredIf(fn () => $patientType === 'employee'),
+                'nullable', 'uuid',
+                Rule::exists('employees', 'id')->where('school_id', $schoolId),
+            ],
             'vaccine_name' => ['required', 'string', 'max:120'],
             'dose_number' => ['nullable', 'integer', 'min:1', 'max:20'],
             'administered_at' => ['required', 'date'],
-            'administered_by_employee_id' => ['nullable', 'uuid', 'exists:employees,id'],
+            'administered_by_employee_id' => ['nullable', 'uuid', Rule::exists('employees', 'id')->where('school_id', $schoolId)],
             'lot_number' => ['nullable', 'string', 'max:80'],
             'expiry_date' => ['nullable', 'date'],
             'next_due_date' => ['nullable', 'date'],

@@ -353,13 +353,17 @@ class LibraryController extends Controller
                     return ['outcome' => 'unavailable'];
                 }
 
+                // Lock the member row too: a count() lock alone cannot stop two
+                // first loans from both passing the max_loans check.
+                $lockedMember = LibraryMember::query()->whereKey($member->id)->lockForUpdate()->firstOrFail();
+
                 $activeLoans = BookLoan::query()
                     ->where('library_member_id', $member->id)
                     ->whereIn('status', ['borrowed', 'overdue'])
                     ->lockForUpdate()
                     ->count();
 
-                if ($activeLoans >= $member->max_loans) {
+                if ($activeLoans >= $lockedMember->max_loans) {
                     return ['outcome' => 'limit'];
                 }
 

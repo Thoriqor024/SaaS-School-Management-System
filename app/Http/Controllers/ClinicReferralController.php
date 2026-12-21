@@ -12,6 +12,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -61,41 +62,68 @@ class ClinicReferralController extends Controller
 
         $data = $request->validated();
 
-        $practitioner = MedicalPractitioner::findOrFail($data['practitioner_id']);
-        if ($practitioner->role_type !== 'partner_doctor' || empty($practitioner->sip_number)) {
-            abort(422, 'Dokter penerbit harus partner doctor dengan SIP.');
+        if (($data['school_id'] ?? null) || ($data['branch_id'] ?? null)) {
+            $this->ensureRecordScope($request, $data['school_id'] ?? null, $data['branch_id'] ?? null);
         }
 
-        $this->ensureRecordScope($request, $data['school_id'] ?? null, $data['branch_id'] ?? null);
-
-        // resolve school/branch from visit if not provided
+        // Resolve school/branch from the visit, then require every linked
+        // record to belong to that same school.
         $visit = ClinicVisit::findOrFail($data['clinic_visit_id']);
         $this->ensureRecordScope($request, $visit->school_id, $visit->branch_id);
 
-        $sequence = ClinicReferral::query()
-            ->whereYear('created_at', now()->year)
-            ->whereMonth('created_at', now()->month)
-            ->count() + 1;
+        if (($data['school_id'] ?? null) && $data['school_id'] !== $visit->school_id) {
+            abort(422, 'Sekolah rujukan harus sama dengan sekolah kunjungan.');
+        }
 
-        $referral = ClinicReferral::create([
-            'school_id' => $visit->school_id,
-            'branch_id' => $visit->branch_id,
-            'clinic_visit_id' => $visit->id,
-            'referral_facility_id' => $data['referral_facility_id'],
-            'practitioner_id' => $data['practitioner_id'],
-            'referral_number' => 'SR-UKS/'.now()->format('Y').'/'.now()->format('m').'/'.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT),
-            'referral_type' => $data['referral_type'],
-            'requested_exams' => $data['requested_exams'] ?? null,
-            'clinical_summary' => $data['clinical_summary'],
-            'billing_guarantor' => $data['billing_guarantor'],
-            'escort_name' => $data['escort_name'] ?? null,
-            'escort_phone' => $data['escort_phone'] ?? null,
-            'guardian_consent_given' => $data['guardian_consent_given'] ?? false,
-            'guardian_contacted_name' => $data['guardian_contacted_name'] ?? null,
-            'guardian_contacted_at' => $data['guardian_contacted_at'] ?? null,
-            'consent_channel' => $data['consent_channel'] ?? null,
-            'status' => 'pending_departure',
-        ]);
+        $practitioner = MedicalPractitioner::query()
+            ->whereKey($data['practitioner_id'])
+            ->where('school_id', $visit->school_id)
+            ->first();
+
+        if (! $practitioner || $practitioner->role_type !== 'partner_doctor' || empty($practitioner->sip_number)) {
+            abort(422, 'Dokter penerbit harus partner doctor dengan SIP dari sekolah yang sama.');
+        }
+
+        $facility = ReferralFacility::query()
+            ->whereKey($data['referral_facility_id'])
+            ->where('school_id', $visit->school_id)
+            ->first();
+
+        if (! $facility) {
+            abort(422, 'Fasilitas rujukan harus berasal dari sekolah yang sama dengan kunjungan.');
+        }
+
+        // Serialize number generation per month and take the highest existing
+        // number, so concurrent requests never collide or reuse a deleted number.
+        $referral = Cache::lock('clinic-referral-number:'.now()->format('Ym'), 10)->block(5, function () use ($visit, $data, $practitioner, $facility) {
+            $prefix = 'SR-UKS/'.now()->format('Y/m').'/';
+
+            $highest = ClinicReferral::query()
+                ->where('referral_number', 'like', $prefix.'%')
+                ->pluck('referral_number')
+                ->map(fn ($number) => (int) substr((string) $number, strlen($prefix)))
+                ->max() ?? 0;
+
+            return ClinicReferral::create([
+                'school_id' => $visit->school_id,
+                'branch_id' => $visit->branch_id,
+                'clinic_visit_id' => $visit->id,
+                'referral_facility_id' => $facility->id,
+                'practitioner_id' => $practitioner->id,
+                'referral_number' => $prefix.str_pad((string) ($highest + 1), 4, '0', STR_PAD_LEFT),
+                'referral_type' => $data['referral_type'],
+                'requested_exams' => $data['requested_exams'] ?? null,
+                'clinical_summary' => $data['clinical_summary'],
+                'billing_guarantor' => $data['billing_guarantor'],
+                'escort_name' => $data['escort_name'] ?? null,
+                'escort_phone' => $data['escort_phone'] ?? null,
+                'guardian_consent_given' => $data['guardian_consent_given'] ?? false,
+                'guardian_contacted_name' => $data['guardian_contacted_name'] ?? null,
+                'guardian_contacted_at' => $data['guardian_contacted_at'] ?? null,
+                'consent_channel' => $data['consent_channel'] ?? null,
+                'status' => 'pending_departure',
+            ]);
+        });
 
         return redirect()->route('clinic.referrals.show', $referral)->with('success', 'Surat rujukan dibuat.');
     }

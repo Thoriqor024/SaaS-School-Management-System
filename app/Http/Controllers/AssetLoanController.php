@@ -140,29 +140,38 @@ class AssetLoanController extends Controller
             }
         }
 
-        $borrowedQty = (int) AssetLoan::query()
-            ->where('asset_id', $asset->id)
-            ->whereIn('status', ['borrowed', 'overdue'])
-            ->sum('quantity');
+        // Lock the asset row so two requests cannot borrow the same units.
+        $error = DB::transaction(function () use ($asset, $data, $borrowerId, $user) {
+            $locked = Asset::query()->whereKey($asset->id)->lockForUpdate()->firstOrFail();
 
-        if ($data['quantity'] > $asset->quantity - $borrowedQty) {
-            throw ValidationException::withMessages([
-                'quantity' => 'Jumlah melebihi stok tersedia ('.max(0, $asset->quantity - $borrowedQty).').',
+            $borrowedQty = (int) AssetLoan::query()
+                ->where('asset_id', $locked->id)
+                ->whereIn('status', ['borrowed', 'overdue'])
+                ->sum('quantity');
+
+            if ($data['quantity'] > $locked->quantity - $borrowedQty) {
+                return 'Jumlah melebihi stok tersedia ('.max(0, $locked->quantity - $borrowedQty).').';
+            }
+
+            AssetLoan::create([
+                'school_id' => $locked->school_id,
+                'asset_id' => $locked->id,
+                'employee_id' => $data['borrower_type'] === 'employee' ? $borrowerId : null,
+                'student_id' => $data['borrower_type'] === 'student' ? $borrowerId : null,
+                'quantity' => $data['quantity'],
+                'borrowed_at' => $data['borrowed_at'],
+                'due_at' => $data['due_at'] ?? null,
+                'status' => 'borrowed',
+                'notes' => $data['notes'] ?? null,
+                'recorded_by' => $user->id,
             ]);
-        }
 
-        AssetLoan::create([
-            'school_id' => $asset->school_id,
-            'asset_id' => $asset->id,
-            'employee_id' => $data['borrower_type'] === 'employee' ? $borrowerId : null,
-            'student_id' => $data['borrower_type'] === 'student' ? $borrowerId : null,
-            'quantity' => $data['quantity'],
-            'borrowed_at' => $data['borrowed_at'],
-            'due_at' => $data['due_at'] ?? null,
-            'status' => 'borrowed',
-            'notes' => $data['notes'] ?? null,
-            'recorded_by' => $user->id,
-        ]);
+            return null;
+        });
+
+        if ($error !== null) {
+            throw ValidationException::withMessages(['quantity' => $error]);
+        }
 
         return back()->with('success', 'Aset berhasil dipinjamkan.');
     }

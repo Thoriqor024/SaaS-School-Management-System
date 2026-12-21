@@ -6,6 +6,7 @@ use App\Models\Attendance;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Support\OptionLists;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -95,18 +96,26 @@ class AttendanceController extends Controller
 
         $status = $remote ? 'remote' : ($lateMinutes > 0 ? 'late' : 'present');
 
-        Attendance::create([
-            'user_id' => $user->id,
-            'employee_id' => $user->employee_id,
-            'school_id' => $user->school_id,
-            'branch_id' => $user->branch_id,
-            'work_date' => $today->toDateString(),
-            'status' => $status,
-            'check_in_at' => $now,
-            'late_minutes' => $status === 'late' ? $lateMinutes : 0,
-            'source' => 'self',
-            'ip_address' => $request->ip(),
-        ]);
+        try {
+            Attendance::create([
+                'user_id' => $user->id,
+                'employee_id' => $user->employee_id,
+                'school_id' => $user->school_id,
+                'branch_id' => $user->branch_id,
+                'work_date' => $today->toDateString(),
+                'status' => $status,
+                'check_in_at' => $now,
+                'late_minutes' => $status === 'late' ? $lateMinutes : 0,
+                'source' => 'self',
+                'ip_address' => $request->ip(),
+            ]);
+        } catch (QueryException $exception) {
+            if (Attendance::query()->where('user_id', $user->id)->whereDate('work_date', $today)->exists()) {
+                return back()->with('error', 'Presensi hari ini sudah tercatat.');
+            }
+
+            throw $exception;
+        }
 
         return back()->with('success', 'Presensi masuk tercatat pukul '.$now->format('H:i').'.');
     }
@@ -152,17 +161,25 @@ class AttendanceController extends Controller
             return back()->with('error', 'Presensi hari ini sudah tercatat.');
         }
 
-        Attendance::create([
-            'user_id' => $user->id,
-            'employee_id' => $user->employee_id,
-            'school_id' => $user->school_id,
-            'branch_id' => $user->branch_id,
-            'work_date' => $today->toDateString(),
-            'status' => $data['status'],
-            'source' => 'self',
-            'notes' => $data['notes'],
-            'ip_address' => $request->ip(),
-        ]);
+        try {
+            Attendance::create([
+                'user_id' => $user->id,
+                'employee_id' => $user->employee_id,
+                'school_id' => $user->school_id,
+                'branch_id' => $user->branch_id,
+                'work_date' => $today->toDateString(),
+                'status' => $data['status'],
+                'source' => 'self',
+                'notes' => $data['notes'],
+                'ip_address' => $request->ip(),
+            ]);
+        } catch (QueryException $exception) {
+            if (Attendance::query()->where('user_id', $user->id)->whereDate('work_date', $today)->exists()) {
+                return back()->with('error', 'Presensi hari ini sudah tercatat.');
+            }
+
+            throw $exception;
+        }
 
         return back()->with('success', 'Presensi '.($data['status'] === 'sick' ? 'sakit' : 'izin').' tercatat.');
     }

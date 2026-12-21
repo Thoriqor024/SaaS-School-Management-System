@@ -18,6 +18,22 @@ if [ -z "$APP_URL" ] && [ -n "$RENDER_EXTERNAL_URL" ]; then
     export APP_URL="$RENDER_EXTERNAL_URL"
 fi
 
+# A custom command (for example a Render cron job running `php artisan
+# schedule:run`) runs directly instead of starting Apache.
+if [ "$#" -gt 0 ]; then
+    mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views \
+        storage/logs storage/fonts bootstrap/cache storage/app/public \
+        storage/app/public/photos/employees storage/app/public/photos/students \
+        storage/app/public/photos/system
+    chown -R www-data:www-data storage bootstrap/cache
+
+    if [ "$#" -eq 1 ]; then
+        exec su -s /bin/sh www-data -c "$1"
+    fi
+
+    exec "$@"
+fi
+
 mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views \
     storage/logs storage/fonts bootstrap/cache storage/app/public \
     storage/app/public/photos/employees storage/app/public/photos/students \
