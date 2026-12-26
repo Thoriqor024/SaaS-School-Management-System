@@ -93,6 +93,9 @@ Route::middleware(['auth', 'activity'])->group(function () {
     // Global identity - students
     Route::get('/students', [StudentController::class, 'index'])->name('students.index')->middleware('permission:students.view');
     Route::get('/students/create', [StudentController::class, 'create'])->name('students.create')->middleware('permission:students.manage');
+    Route::get('/students/import', [StudentController::class, 'importForm'])->name('students.import')->middleware('permission:students.manage');
+    Route::post('/students/import', [StudentController::class, 'import'])->name('students.import.store')->middleware('permission:students.manage');
+    Route::get('/students/import/template', [StudentController::class, 'importTemplate'])->name('students.import.template')->middleware('permission:students.manage');
     Route::post('/students', [StudentController::class, 'store'])->name('students.store')->middleware('permission:students.manage');
     Route::get('/students/{student}/edit', [StudentController::class, 'edit'])->name('students.edit')->middleware('permission:students.manage');
     Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update')->middleware('permission:students.manage');

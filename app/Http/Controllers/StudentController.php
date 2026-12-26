@@ -4,17 +4,35 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\HandlesPhotos;
 use App\Models\Student;
+use App\Support\Csv;
 use App\Support\Media;
 use App\Support\OptionLists;
 use App\Support\StudentRules;
+use App\Support\XlsxReader;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StudentController extends Controller
 {
     use HandlesPhotos;
+
+    /** Columns accepted in the student import file, in template order. */
+    protected const IMPORT_COLUMNS = [
+        'full_name', 'nickname', 'gender', 'nisn', 'nis', 'grade_level', 'classroom',
+        'enrollment_year', 'status', 'birth_place', 'birth_date', 'religion', 'blood_type',
+        'email', 'phone', 'address', 'guardian_name', 'guardian_relation', 'guardian_phone',
+        'guardian_email', 'guardian_occupation', 'notes',
+    ];
+
+    protected const IMPORT_ROW_LIMIT = 2000;
+
+    protected const IMPORT_FAILURE_LIMIT = 100;
 
     public function index(Request $request): Response
     {
@@ -182,6 +200,199 @@ class StudentController extends Controller
         $student->delete();
 
         return redirect()->route('students.index')->with('success', $name.' dihapus dari data siswa.');
+    }
+
+    public function importForm(Request $request): Response
+    {
+        $user = $request->user();
+
+        return Inertia::render('Students/Import', [
+            'schools' => OptionLists::schools($user),
+            'branches' => OptionLists::branches($user),
+            'failures' => $request->session()->get('student_import_failures', []),
+        ]);
+    }
+
+    /**
+     * Excel (.xlsx) or CSV import. Each row is validated with the same rules as
+     * the student form. Cells are stored as plain text, and the template is
+     * written through Csv::write so spreadsheet formulas stay text.
+     */
+    public function import(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'school_id' => ['required', 'uuid', 'exists:schools,id'],
+            'branch_id' => ['nullable', 'uuid', 'exists:branches,id'],
+            'file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'max:2048'],
+        ]);
+
+        $this->ensureRecordScope($request, $data['school_id'], $data['branch_id'] ?? null);
+
+        $file = $request->file('file');
+
+        try {
+            $rows = strtolower($file->getClientOriginalExtension()) === 'xlsx'
+                ? XlsxReader::rows($file->getRealPath())
+                : $this->readCsvRows($file->getRealPath());
+        } catch (\RuntimeException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        $header = array_shift($rows);
+        $columns = array_map(fn ($value) => strtolower(trim((string) $value)), $header ?: []);
+        $missing = array_diff(['full_name', 'gender', 'status'], $columns);
+
+        if ($missing !== []) {
+            return back()->with('error', 'File harus memiliki kolom "'.implode('", "', $missing).'". Unduh templat untuk format yang diharapkan.');
+        }
+
+        $index = array_flip($columns);
+        $rules = Arr::except(StudentRules::rules(), ['school_id', 'branch_id', 'admission_date', 'photo', 'remove_photo']);
+        $created = 0;
+        $failedCount = 0;
+        $failures = [];
+        $seenNisn = [];
+        $row = 1;
+        $truncated = false;
+
+        foreach ($rows as $line) {
+            $row++;
+
+            if ($row > self::IMPORT_ROW_LIMIT + 1) {
+                $truncated = true;
+                break;
+            }
+
+            if (implode('', array_map(fn ($value) => trim((string) $value), $line)) === '') {
+                continue;
+            }
+
+            $value = fn (string $key) => isset($index[$key], $line[$index[$key]])
+                ? trim((string) $line[$index[$key]])
+                : '';
+
+            $payload = [];
+            foreach (self::IMPORT_COLUMNS as $column) {
+                $raw = $value($column);
+                $payload[$column] = $raw === '' ? null : $raw;
+            }
+
+            $payload['birth_date'] = $this->normalizeImportDate($payload['birth_date']);
+            $name = trim((string) ($payload['full_name'] ?? ''));
+            $nisn = trim((string) ($payload['nisn'] ?? ''));
+            $problems = [];
+
+            if ($nisn !== '' && isset($seenNisn[$nisn])) {
+                $problems[] = 'NISN sudah dipakai baris lain di file ini.';
+            }
+
+            $validator = Validator::make($payload, $rules, StudentRules::messages());
+
+            if ($validator->fails() || $problems !== []) {
+                $failedCount++;
+
+                if (count($failures) < self::IMPORT_FAILURE_LIMIT) {
+                    $failures[] = [
+                        'row' => $row,
+                        'name' => $name !== '' ? $name : '(tanpa nama)',
+                        'errors' => array_values(array_merge($problems, $validator->errors()->all())),
+                    ];
+                }
+
+                continue;
+            }
+
+            try {
+                Student::create([
+                    ...$validator->validated(),
+                    'school_id' => $data['school_id'],
+                    'branch_id' => $data['branch_id'] ?? null,
+                ]);
+
+                $created++;
+
+                if ($nisn !== '') {
+                    $seenNisn[$nisn] = true;
+                }
+            } catch (\Throwable) {
+                $failedCount++;
+
+                if (count($failures) < self::IMPORT_FAILURE_LIMIT) {
+                    $failures[] = [
+                        'row' => $row,
+                        'name' => $name !== '' ? $name : '(tanpa nama)',
+                        'errors' => ['Gagal disimpan.'],
+                    ];
+                }
+            }
+        }
+
+        $summary = "Berhasil mengimpor {$created} siswa, {$failedCount} baris gagal.";
+
+        if ($failedCount > count($failures)) {
+            $summary .= ' Laporan menampilkan '.count($failures).' baris gagal pertama.';
+        }
+
+        if ($truncated) {
+            $summary .= ' Dihentikan setelah '.self::IMPORT_ROW_LIMIT.' baris.';
+        }
+
+        return back()
+            ->with($created > 0 ? 'success' : 'error', $summary)
+            ->with('student_import_failures', $failures);
+    }
+
+    public function importTemplate(): StreamedResponse
+    {
+        return response()->streamDownload(function () {
+            $out = fopen('php://output', 'w');
+            Csv::write($out, self::IMPORT_COLUMNS);
+            Csv::write($out, [
+                'Contoh Siswa', '', 'male', '0012345678', '2026001', '7', '7A', '2026', 'active',
+                'Bandung', '2013-05-01', 'Islam', 'O', '', '081200000000', '', 'Nama Wali',
+                'Ayah', '081200000001', '', 'Wiraswasta', '',
+            ]);
+            fclose($out);
+        }, 'students-import-template.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** @return array<int, array<int, string|null>> */
+    protected function readCsvRows(string $path): array
+    {
+        $handle = fopen($path, 'r');
+
+        if (! $handle) {
+            throw new \RuntimeException('File yang diunggah tidak dapat dibaca.');
+        }
+
+        $rows = [];
+
+        while (($line = fgetcsv($handle, null, ',', '"', '')) !== false) {
+            $rows[] = $line;
+        }
+
+        fclose($handle);
+
+        return $rows;
+    }
+
+    /**
+     * Excel stores dates as day numbers. Convert those to YYYY-MM-DD; plain
+     * text dates pass through for validation.
+     */
+    protected function normalizeImportDate(?string $value): ?string
+    {
+        if ($value === null || ! preg_match('/^\d+(\.\d+)?$/', $value)) {
+            return $value;
+        }
+
+        $days = (float) $value;
+
+        if ($days < 20000 || $days > 60000) {
+            return $value;
+        }
+
+        return Carbon::create(1899, 12, 30)->addDays((int) $days)->toDateString();
     }
 
     protected function gradeLevels(): array

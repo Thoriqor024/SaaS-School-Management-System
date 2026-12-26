@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { Download, Eye, GraduationCap, Pencil, Plus, Trash2, UserRound } from 'lucide-react';
+import { Download, Eye, GraduationCap, Pencil, Plus, Trash2, Upload, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import AppLayout from '../../Layouts/AppLayout';
 import {
@@ -145,9 +145,14 @@ export default function StudentsIndex({ students, filters, schools, branches, gr
                 description="Data identitas siswa terpusat yang dipakai semua sekolah dan cabang. Dirancang dengan kunci UUID untuk pemetaan sistem lama."
             >
                 {can('students.manage') && (
-                    <Link href="/students/create" className="btn-primary">
-                        <Plus className="h-4 w-4" /> Tambah siswa
-                    </Link>
+                    <>
+                        <Link href="/students/import" className="btn-secondary">
+                            <Upload className="h-4 w-4" /> Impor Excel
+                        </Link>
+                        <Link href="/students/create" className="btn-primary">
+                            <Plus className="h-4 w-4" /> Tambah siswa
+                        </Link>
+                    </>
                 )}
             </PageHeader>
 
